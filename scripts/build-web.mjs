@@ -8,7 +8,7 @@ import { join } from "node:path";
 await rm("dist", { recursive: true, force: true });
 const tmp = "dist/a/tmp";
 await mkdir(join(tmp, "src"), { recursive: true });
-for (const f of ["app.js", "online.js", "legend.js", "trainer.js", "charmap.js", "words.js", "style.css"]) await cp(join("web", f), join(tmp, f));
+for (const f of ["app.js", "online.js", "legend.js", "trainer.js", "ai.js", "charmap.js", "words.js", "style.css"]) await cp(join("web", f), join(tmp, f));
 await cp("keymaps/lily58.example.keymap", join(tmp, "lily58.example.keymap"));
 await cp("src/layout", join(tmp, "src/layout"), { recursive: true });
 await cp("src/keymap", join(tmp, "src/keymap"), { recursive: true, filter: (p) => !p.endsWith("cheatsheet.js") }); // só Node

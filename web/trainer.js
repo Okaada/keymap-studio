@@ -1,19 +1,36 @@
 // Treino de digitação no SEU keymap: mostra no teclado onde está o próximo caractere,
 // qual layer segurar e se precisa de Shift. Só no modo online (usa o perfil do editor).
-import { api } from "./online.js";
+import { initCoach } from "./ai.js";
 import { boardHtml } from "./legend.js";
 import { buildCharMap, locate, layerKeyPos } from "./charmap.js";
 import { WORDS, SYMBOL_TOKENS, CODE_LINES } from "./words.js";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// Online: `online.js` (perfil do editor no browser). Local: a API do servidor Node.
+const online = await import("./online.js").catch(() => null);
+const api = online ? online.api : async (path) => {
+  const res = await fetch(path);
+  return { ok: res.ok, json: await res.json().catch(() => ({})) };
+};
+if (!online) document.querySelector('.nav a[href="/"]')?.remove(); // local não tem home
+
+// Histórico por caractere (acertos/erros), acumulado entre rodadas: alimenta o coach.
+const STATS_KEY = "ks.train.stats";
+const stats = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+function record(ch, hit) {
+  const s = (stats[ch] ??= { h: 0, m: 0 });
+  hit ? s.h++ : s.m++;
+  localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+}
+
 const MODES = { words: "Palavras", symbols: "Números e símbolos", code: "Código" };
 
 const st = {
   data: null, map: null, shiftPos: new Set(),
   mode: localStorage.getItem("ks.train.mode") || "words",
   lang: localStorage.getItem("ks.train.lang") || "pt",
-  text: "", i: 0, errors: 0, miss: new Map(), start: null, end: null,
+  text: "", i: 0, errors: 0, miss: new Map(), start: null, end: null, custom: null,
 };
 
 const pick = (list, n) => Array.from({ length: n }, () => list[Math.floor(Math.random() * list.length)]);
@@ -23,7 +40,9 @@ function newRound() {
   const source = st.mode === "words" ? WORDS[st.lang] : st.mode === "symbols" ? SYMBOL_TOKENS : CODE_LINES;
   const usable = source.filter(reachable); // só o que este keymap consegue digitar
   const n = st.mode === "words" ? 24 : st.mode === "symbols" ? 14 : 3;
-  Object.assign(st, { text: usable.length ? pick(usable, n).join(" ") : "", i: 0, errors: 0, miss: new Map(), start: null, end: null });
+  const text = st.custom ?? (usable.length ? pick(usable, n).join(" ") : ""); // `custom`: treino do coach, uma vez
+  st.custom = null;
+  Object.assign(st, { text, i: 0, errors: 0, miss: new Map(), start: null, end: null });
   $("#tr-result").classList.add("hidden");
   $("#tr-text").classList.remove("miss");
   render();
@@ -97,11 +116,13 @@ function finish() {
 
 window.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey) return; // atalhos do navegador seguem funcionando
+  if (e.target.closest?.("input, select, textarea, summary")) return; // digitando no painel do coach
   if (e.key === "Escape" || e.key === "Tab" || (e.key === "Enter" && st.end)) { e.preventDefault(); return newRound(); }
   if (e.key.length !== 1 || st.end || !st.text) return;
   e.preventDefault(); // espaço não rola a página; ' e / não abrem a busca
   st.start ??= Date.now();
   const want = st.text[st.i];
+  record(want, e.key === want);
   if (e.key === want) {
     st.i++;
     $("#tr-text").classList.remove("miss");
@@ -137,6 +158,24 @@ if (ok) {
   json.layers[0].bindings.forEach((b, pos) => b.params.some((p) => /SHIFT|SHFT/.test(p)) && st.shiftPos.add(pos));
   $("#tr-profile").textContent = json.profile.name === "demo" ? "keymap de exemplo" : json.profile.name;
   newRound();
+  initCoach({
+    // O que sai da máquina: keymap, onde ficam as teclas mais erradas e os contadores. Nada pessoal.
+    payload() {
+      const erros = Object.entries(stats).filter(([c, s]) => s.m && locate(st.map, c))
+        .sort((a, b) => b[1].m / (b[1].m + b[1].h) - a[1].m / (a[1].m + a[1].h)).slice(0, 25)
+        .map(([c, s]) => ({ char: c, acertos: s.h, erros: s.m, ...locate(st.map, c) }));
+      if (!erros.length) return null;
+      return {
+        teclado: json.profile.keyboard,
+        linhas_por_posicao: json.layout.rows,
+        layers: json.layers.map((l) => ({ nome: l.displayName || l.name, teclas: l.bindings.map((b) => `&${b.ref} ${b.params.join(" ")}`.trim()) })),
+        erros,
+        caracteres_disponiveis: [...st.map.keys()].join(""),
+      };
+    },
+    usable: (text) => text.split(/\s+/).filter((t) => t && reachable(t)).join(" ").slice(0, 400),
+    startDrill(text) { st.custom = text; newRound(); },
+  });
 } else {
   $("#tr-text").textContent = "Não consegui carregar o keymap: " + (json.error || "erro desconhecido");
 }

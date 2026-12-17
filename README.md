@@ -153,3 +153,18 @@ em disco continuam exclusivos do modo local.
 
 O token do GitHub fica num cookie `HttpOnly` e só é usado pelo proxy `functions/api/gh`,
 restrito a `user` e `repos/*`. Teclados suportados online: os layouts em `src/layout/`.
+
+## Treino e coach com IA
+
+`/trainer` treina digitação no keymap do perfil ativo e guarda, no navegador, acertos e erros por
+tecla. O **coach com IA** é opcional e usa a conta do próprio usuário no
+[OpenRouter](https://openrouter.ai), por três caminhos:
+
+- **Conectar com OpenRouter** (OAuth PKCE): o OpenRouter cria uma chave só para o KeebHub, com teto
+  de gasto e validade que o usuário confirma. Sem registro de app nem segredo no servidor.
+- **Colar uma chave** `sk-or-…`.
+- **Modo local**: `OPENROUTER_API_KEY=sk-or-… npm start`. A chave não sai da máquina.
+
+No site, a chave fica num cookie `HttpOnly` com `Path=/api/ai`; `functions/api/ai` só repassa a
+chamada e não grava nem registra a chave. São enviados apenas o keymap e os contadores de erro
+(o painel mostra o conteúdo exato antes do envio). A resposta do modelo é tratada como texto.

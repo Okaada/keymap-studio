@@ -36,6 +36,47 @@
         <div class="sc-bar"><span id="tr-tabs" class="sc-tabs"></span><span id="tr-profile" class="sc-file"></span></div>
         <div id="tr-board" class="sc-board"></div>
       </div>
+      <section id="coach" class="coach">
+        <h2>Coach com IA <span class="soon">opcional</span></h2>
+        <div id="coach-off">
+          <p>Um modelo de IA analisa seus erros, monta um treino sob medida e sugere mudanças no keymap.
+            Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>; o KeebHub não cobra nem guarda nada.</p>
+          <div id="coach-web">
+            <div class="cta">
+              <a class="btn-primary" href="/api/ai/login">Conectar com OpenRouter</a>
+            </div>
+            <form id="coach-key" class="coach-key">
+              <input type="text" name="username" autocomplete="username" value="openrouter" hidden />
+              <label for="coach-key-input">ou cole uma chave (<code>sk-or-…</code>)</label>
+              <div class="row">
+                <input id="coach-key-input" type="password" name="password" autocomplete="current-password" required />
+                <button>Usar chave</button>
+              </div>
+              <p id="coach-key-msg" class="pos"></p>
+            </form>
+            <details>
+              <summary>Como sua chave é tratada</summary>
+              <ul>
+                <li>Ao conectar, o OpenRouter cria uma chave só para o KeebHub. Sugerimos teto de US$ 5 e validade de 30 dias; você ajusta na tela de autorização e revoga quando quiser no painel deles.</li>
+                <li>A chave fica num cookie que o JavaScript da página não consegue ler e que só é enviado para <code>/api/ai</code>. O servidor repassa a chamada e não grava nem registra a chave.</li>
+                <li>Só são enviados o keymap e os contadores de erro por tecla. Veja o conteúdo exato em “O que será enviado”, depois de conectar.</li>
+                <li>Prefere não mandar a chave pra cá? Rode o KeebHub na sua máquina (<code>npm start</code> com <code>OPENROUTER_API_KEY</code>): a chave não sai do seu computador.</li>
+              </ul>
+            </details>
+          </div>
+          <p id="coach-local" class="pos hidden">Modo local: defina a variável de ambiente <code>OPENROUTER_API_KEY</code> e reinicie o servidor.</p>
+        </div>
+        <div id="coach-on" class="hidden">
+          <div class="row">
+            <select id="coach-model" aria-label="Modelo"></select>
+            <button id="coach-run" class="primary">Analisar meus erros</button>
+            <button id="coach-out">Desconectar</button>
+          </div>
+          <details id="coach-sent"><summary>O que será enviado</summary><pre id="coach-sent-body" class="diff"></pre></details>
+          <div id="coach-result" class="coach-result"></div>
+        </div>
+      </section>
+
       <p class="hint">Digite o texto acima. O teclado mostra a tecla do seu keymap:
         <span class="chip k-hold">próxima tecla</span><span class="chip k-layer">layer a segurar</span><span class="chip k-mod">Shift</span>
         · <kbd>Esc</kbd> ou <kbd>Tab</kbd> sorteia outro texto. O keymap é o do perfil ativo no Editor.</p>

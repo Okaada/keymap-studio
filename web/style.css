@@ -287,3 +287,19 @@ kbd { display: inline-block; min-width: 1.7em; padding: 1px 7px; border-radius: 
 .showcase .key.via { box-shadow: 0 0 0 .28cqw var(--k-layer), 0 0 2.2cqw rgba(45,212,191,.5); }
 .showcase .key.shift { box-shadow: 0 0 0 .28cqw var(--k-mod), 0 0 2.2cqw rgba(167,139,250,.45); }
 .booting main.trainer { visibility: hidden; }
+
+/* ---- coach com IA ---- */
+.coach { margin-top: 40px; padding: clamp(20px, 2.2vw, 32px); border-radius: 18px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.coach h2 { margin: 0 0 10px; font-size: 18px; font-weight: 650; }
+.coach p { margin: 0 0 14px; color: var(--muted); max-width: 62em; }
+.coach .cta { justify-content: flex-start; margin: 0 0 18px; }
+.coach .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.coach .row input, .coach .row select { flex: 1; min-width: 220px; max-width: 460px; }
+.coach details { margin-top: 16px; color: var(--muted); font-size: 13.5px; }
+.coach summary { cursor: pointer; color: var(--text); }
+.coach details ul { padding-left: 20px; line-height: 1.7; }
+.coach details pre { margin-top: 10px; max-height: 300px; white-space: pre-wrap; }
+.coach-result { margin-top: 18px; }
+.coach-result p { color: var(--text); white-space: pre-wrap; }
+.coach-result h3 { margin: 16px 0 6px; font-size: 14px; }
+.coach-result ul { margin: 0 0 16px; padding-left: 20px; color: var(--muted); line-height: 1.7; }

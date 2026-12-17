@@ -12,6 +12,7 @@ import { buildCheatsheet } from "./keymap/cheatsheet.js";
 import { preview as syncPreview, sync as syncRun, pullFromBuild, resolveBuildRepo } from "./sync/repo.js";
 import { buildStatus, buildLogFailed, listFirmware, findUf2 } from "./sync/build.js";
 import * as profiles from "./profiles/profiles.js";
+import { chat as aiChat, listModels } from "./ai/openrouter.js";
 import { existsSync } from "node:fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -254,15 +255,37 @@ async function handleApi(req, res, url) {
   sendJson(res, 404, { error: "rota desconhecida" });
 }
 
+// Arquivos servidos (lista explícita). `online.js` fica de fora de propósito: é a
+// ausência dele que faz a UI usar esta API em vez do backend do browser.
+const STATIC = { "/": "index.html", "/index.html": "index.html", "/editor": "index.html", "/trainer": "trainer.html" };
+for (const f of ["app.js", "legend.js", "trainer.js", "ai.js", "charmap.js", "words.js", "style.css"]) STATIC["/" + f] = f;
+
+// Coach com IA no modo local: a chave vem de OPENROUTER_API_KEY e nunca sai da máquina.
+async function handleAi(req, res, url) {
+  const key = process.env.OPENROUTER_API_KEY;
+  // Um site qualquer aberto no navegador não pode gastar a chave via 127.0.0.1.
+  if (req.method === "POST" && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) {
+    return sendJson(res, 403, { error: "Origem inválida." });
+  }
+  if (req.method === "GET" && url.pathname === "/api/ai/status") return sendJson(res, 200, { connected: !!key, local: true });
+  if (req.method === "GET" && url.pathname === "/api/ai/models") return sendJson(res, 200, { models: await listModels() });
+  if (req.method === "POST" && url.pathname === "/api/ai/chat") {
+    if (!key) return sendJson(res, 401, { error: "Defina OPENROUTER_API_KEY e reinicie o servidor." });
+    let body = null;
+    try { body = JSON.parse(await readBody(req)); } catch { /* validChat recusa */ }
+    const r = await aiChat(key, body);
+    return sendJson(res, r.status, r.json);
+  }
+  return sendJson(res, 404, { error: "rota desconhecida" });
+}
+
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
+    if (url.pathname.startsWith("/api/ai/")) return await handleAi(req, res, url);
     if (url.pathname.startsWith("/api/")) return await handleApi(req, res, url);
 
-    if (url.pathname === "/" || url.pathname === "/index.html") return serveStatic(res, join(WEB, "index.html"));
-    if (url.pathname === "/app.js") return serveStatic(res, join(WEB, "app.js"));
-    if (url.pathname === "/legend.js") return serveStatic(res, join(WEB, "legend.js"));
-    if (url.pathname === "/style.css") return serveStatic(res, join(WEB, "style.css"));
+    if (STATIC[url.pathname]) return serveStatic(res, join(WEB, STATIC[url.pathname]));
 
     res.writeHead(404);
     res.end("Not found");
