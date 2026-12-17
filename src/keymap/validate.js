@@ -1,5 +1,5 @@
 // Validação (task 3.3 / capability agent-keymap-editing):
-// - contagem de bindings por layer == nº de posições físicas do Lily58;
+// - contagem de bindings por layer == nº de posições físicas do teclado;
 // - aridade de cada binding cujo behavior está no catálogo (behaviors custom e
 //   desconhecidos são opacos: não travam, mas ainda contam como 1 posição).
 
@@ -16,7 +16,7 @@ export function validateKeymap(model, keyCount) {
       errors.push({
         layer: label,
         kind: "layer-size",
-        message: `Layer "${label}" tem ${layer.bindings.length} bindings, esperado ${keyCount} (posições do Lily58).`,
+        message: `Layer "${label}" tem ${layer.bindings.length} bindings, esperado ${keyCount} (posições do teclado).`,
       });
     }
 

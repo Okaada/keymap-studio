@@ -514,6 +514,7 @@ async function openSync() {
   $("#sync-status").classList.remove("hidden");
   $("#sync-status").textContent = "Calculando diff…";
   $("#sync-confirm").disabled = true;
+  $("#sync-msg").value = `Update ${state.data.profile.keyboard} keymap`;
   dlg.showModal();
 
   const { ok, json } = await api("/api/sync/preview");
@@ -876,9 +877,9 @@ function renderTesterPanel(el) {
     <div class="tester-metric"><span>Total de toques</span><b>${m.total}</b></div>
     <div class="tester-metric"><span>Último hold</span><b>${m.lastHold == null ? "—" : m.lastHold + " ms"}</b></div>
     <div class="tester-metric"><span>Posições tocadas</span><b>${touched}</b></div>
-    <div class="tester-metric"><span>Mapeáveis nesta layer</span><b>${mappable}/58</b></div>
+    <div class="tester-metric"><span>Mapeáveis nesta layer</span><b>${mappable}/${state.data.layout.keyCount}</b></div>
     ${m.chatter.length ? `<div class="chatter">⚠ chatter:<br>${m.chatter.map(escapeHtml).join("<br>")}</div>` : ""}
-    <p class="pos" style="margin-top:12px">Sem medição de pressão analógica — o Lily58 usa switches digitais.
+    <p class="pos" style="margin-top:12px">Sem medição de pressão analógica — os switches são digitais.
       O foco é registro/resposta/tempo e repique.</p>
   `;
 }

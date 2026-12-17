@@ -9,7 +9,7 @@ await rm("dist", { recursive: true, force: true });
 const tmp = "dist/a/tmp";
 await mkdir(join(tmp, "src"), { recursive: true });
 for (const f of ["app.js", "online.js", "legend.js", "trainer.js", "ai.js", "charmap.js", "words.js", "header.js", "i18n.js", "en.js", "style.css"]) await cp(join("web", f), join(tmp, f));
-await cp("keymaps/lily58.example.keymap", join(tmp, "lily58.example.keymap"));
+for (const f of (await readdir("keymaps")).filter((n) => n.endsWith(".example.keymap"))) await cp(join("keymaps", f), join(tmp, f));
 await cp("src/layout", join(tmp, "src/layout"), { recursive: true });
 await cp("src/keymap", join(tmp, "src/keymap"), { recursive: true, filter: (p) => !p.endsWith("cheatsheet.js") }); // só Node
 
