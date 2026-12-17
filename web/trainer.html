@@ -42,25 +42,37 @@
           <p>Um modelo de IA analisa seus erros, monta um treino sob medida e sugere mudanças no keymap.
             Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>; o KeebHub não cobra nem guarda nada.</p>
           <div id="coach-web">
-            <div class="cta">
-              <a class="btn-primary" href="/api/ai/login">Conectar com OpenRouter</a>
+            <div class="ways">
+              <article>
+                <h3>1 · Conectar com OpenRouter</h3>
+                <p>Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</p>
+                <a class="btn-primary" href="/api/ai/login">Conectar</a>
+              </article>
+              <article>
+                <h3>2 · Colar uma chave</h3>
+                <p>Já tem uma chave <code>sk-or-…</code>? Cole aqui. Seu gerenciador de senhas pode guardá-la.</p>
+                <form id="coach-key" class="row">
+                  <input type="text" name="username" autocomplete="username" value="openrouter" hidden />
+                  <input id="coach-key-input" type="password" name="password" autocomplete="current-password" aria-label="Chave do OpenRouter" placeholder="sk-or-…" required />
+                  <button>Usar chave</button>
+                </form>
+                <p id="coach-key-msg" class="pos"></p>
+              </article>
+              <article>
+                <h3>3 · Rodar na sua máquina</h3>
+                <p>A chave não passa pelo KeebHub: fica numa variável de ambiente no seu computador.</p>
+                <pre class="diff">git clone https://github.com/Okaada/keymap-studio
+cd keymap-studio
+OPENROUTER_API_KEY=sk-or-… npm start</pre>
+                <p class="pos">Depois abra <code>http://127.0.0.1:5173/trainer</code>.</p>
+              </article>
             </div>
-            <form id="coach-key" class="coach-key">
-              <input type="text" name="username" autocomplete="username" value="openrouter" hidden />
-              <label for="coach-key-input">ou cole uma chave (<code>sk-or-…</code>)</label>
-              <div class="row">
-                <input id="coach-key-input" type="password" name="password" autocomplete="current-password" required />
-                <button>Usar chave</button>
-              </div>
-              <p id="coach-key-msg" class="pos"></p>
-            </form>
             <details>
               <summary>Como sua chave é tratada</summary>
               <ul>
-                <li>Ao conectar, o OpenRouter cria uma chave só para o KeebHub. Sugerimos teto de US$ 5 e validade de 30 dias; você ajusta na tela de autorização e revoga quando quiser no painel deles.</li>
-                <li>A chave fica num cookie que o JavaScript da página não consegue ler e que só é enviado para <code>/api/ai</code>. O servidor repassa a chamada e não grava nem registra a chave.</li>
+                <li>Nos caminhos 1 e 2 a chave fica num cookie que o JavaScript da página não consegue ler e que só é enviado para <code>/api/ai</code>. O servidor repassa a chamada e não grava nem registra a chave.</li>
+                <li>No caminho 1 sugerimos teto de US$ 5 e validade de 30 dias; você ajusta na tela de autorização e revoga quando quiser no painel do OpenRouter. No caminho 2, crie uma chave só para o KeebHub, com teto baixo.</li>
                 <li>Só são enviados o keymap e os contadores de erro por tecla. Veja o conteúdo exato em “O que será enviado”, depois de conectar.</li>
-                <li>Prefere não mandar a chave pra cá? Rode o KeebHub na sua máquina (<code>npm start</code> com <code>OPENROUTER_API_KEY</code>): a chave não sai do seu computador.</li>
               </ul>
             </details>
           </div>
