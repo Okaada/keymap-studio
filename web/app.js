@@ -37,6 +37,7 @@ async function load() {
   await refreshProfiles();
   render();
   document.body.classList.remove("booting"); // só mostra a interface com os dados prontos
+  if (json.notice) flash(json.notice, true);
 }
 
 // ---- perfis ----
@@ -346,6 +347,7 @@ async function pullFromBuildUI() {
   const { json } = await api("/api/build/pull", {
     method: "POST", headers: { "content-type": "application/json" }, body: "{}",
   });
+  if (json.code === "no-repo") return needRepo(json);
   if (!json.ok) return flash("Puxar do build falhou: " + (json.message || json.error || ""), true);
   if (!json.changed) return flash("⬇ Já está igual ao repo de build.");
   const visual = json.visual || { layers: [], behaviors: [], renames: [] };
@@ -504,6 +506,29 @@ async function cheatsheet() {
   if (json.warning) flash(json.warning, true);
 }
 
+// Build pedido sem repositório ativo (demo ou sem login): em vez de um erro, o próximo passo.
+function needRepo({ user, repos }) {
+  const body = $("#need-repo-body");
+  if (!user) {
+    body.innerHTML = `<p>O firmware é compilado pelo GitHub Actions do seu repositório <code>zmk-config</code>. Entre com o GitHub para conectar o seu.</p>
+      <a class="btn-primary" href="/api/auth/login">Entrar com GitHub</a>`;
+  } else if (!repos.length) {
+    body.innerHTML = `<p>Você entrou, mas o KeebHub ainda não foi instalado em nenhum repositório. Instale só no seu <code>zmk-config</code> e volte para esta página.</p>
+      <a class="btn-primary" href="/api/auth/install">Instalar no GitHub</a>
+      <p class="pos">Já instalou? Recarregue a página.</p>`;
+  } else {
+    body.innerHTML = `<p>Você está no keymap de exemplo. Escolha o repositório para editar e enviar ao build:</p>
+      <div class="repo-list">${repos.map((r) => `<button data-repo="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("")}</div>
+      <p class="pos">Falta algum? <a href="/api/auth/install">Instale o app nele</a>.</p>`;
+    body.querySelector(".repo-list").onclick = async (e) => {
+      if (!e.target.dataset.repo) return;
+      $("#need-repo-dialog").close();
+      await selectProfile(e.target.dataset.repo);
+    };
+  }
+  $("#need-repo-dialog").showModal();
+}
+
 async function openSync() {
   const dlg = $("#sync-dialog");
   $("#sync-toolbar").classList.add("hidden");
@@ -518,6 +543,7 @@ async function openSync() {
   dlg.showModal();
 
   const { ok, json } = await api("/api/sync/preview");
+  if (json.code === "no-repo") { dlg.close(); return needRepo(json); }
   if (!ok) {
     $("#sync-status").textContent = "Erro: " + (json.error || "preview falhou");
     return;
@@ -916,6 +942,7 @@ $("#sync-visual-btn").onclick = () => setSyncView("visual");
 $("#sync-text-btn").onclick = () => setSyncView("text");
 $("#sync-confirm").onclick = confirmSync;
 $("#close-sync").onclick = () => $("#sync-dialog").close();
+$("#close-need-repo").onclick = () => $("#need-repo-dialog").close();
 $("#profile-select").onchange = (e) => selectProfile(e.target.value);
 $("#new-profile").onclick = openNewProfile;
 $("#create-profile").onclick = createProfile;

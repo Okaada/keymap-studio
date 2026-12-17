@@ -56,10 +56,29 @@ async function remoteFile(p) {
   return { text: b64decode(f.content), sha: f.sha };
 }
 
+// Perfil inicial: o que o usuário escolheu, se ainda está acessível; senão o primeiro
+// repositório dele; senão o demo. Sem "ks.pick" o valor salvo é de uma versão antiga,
+// que gravava o demo sozinha quando a sessão caía: não conta como escolha.
+function startProfile() {
+  const saved = localStorage.getItem("ks.pick") ? localStorage.getItem("ks.active") : null;
+  if (saved && (demoKeyboard(saved) || st.repos.includes(saved))) return saved;
+  return st.repos[0] || DEMO;
+}
+
+// Sem `name`: abertura automática, que cai no demo se o repositório não puder ser aberto
+// (e avisa por `st.notice`). Com `name`: escolha explícita, erro vai pra quem chamou.
 async function activate(name) {
   await whoami();
-  if (!name) name = localStorage.getItem("ks.active") || DEMO;
-  if (!demoKeyboard(name) && !st.repos.includes(name)) name = DEMO;
+  if (name) return open(name);
+  const start = startProfile();
+  try { await open(start); } catch (e) {
+    if (demoKeyboard(start)) throw e;
+    st.notice = e.message;
+    await open(DEMO);
+  }
+}
+
+async function open(name) {
   let p, base;
   const demo = demoKeyboard(name);
   if (demo) {
@@ -82,7 +101,6 @@ async function activate(name) {
     localStorage.getItem(draftKey(name)) ?? base(),
   ]);
   Object.assign(st, { profile: p, layout, text, session: openSession(text) });
-  localStorage.setItem("ks.active", name);
 }
 
 function setText(text) {
@@ -92,6 +110,7 @@ function setText(text) {
 }
 
 const payload = () => sessionPayload(st.session, st.layout, {
+  notice: st.notice,
   keymapPath: st.profile.keymapPath,
   profile: { name: st.profile.name, keyboard: st.profile.keyboard },
 });
@@ -136,7 +155,13 @@ async function route(method, path, q, body) {
   if (key === "GET /api/profiles") {
     return { active: st.profile.name, user: st.user, profiles: [...LAYOUTS.map((kb) => ({ name: demoName(kb), keyboard: kb })), ...st.repos.map((name) => ({ name, keyboard: "GitHub" }))] };
   }
-  if (key === "POST /api/profiles/select") { await activate(body.name); return { ok: true, ...payload() }; }
+  if (key === "POST /api/profiles/select") {
+    await activate(body.name);
+    st.notice = null;
+    localStorage.setItem("ks.active", body.name); // só a escolha explícita é lembrada
+    localStorage.setItem("ks.pick", "1");
+    return { ok: true, ...payload() };
+  }
 
   if (key === "POST /api/keymap") {
     const r = applyEdits(st.session, body, st.layout);
@@ -147,7 +172,7 @@ async function route(method, path, q, body) {
   if (key === "POST /api/keymap/preview") return previewEdits(st.session, body, st.layout, st.text);
 
   // Daqui pra baixo: precisa de um repo de build (login + repo escolhido).
-  if (!isRepo()) return { ok: false, error: NO_REPO, message: NO_REPO };
+  if (!isRepo()) return { ok: false, code: "no-repo", user: st.user, repos: st.repos, error: NO_REPO, message: NO_REPO };
 
   if (key === "GET /api/sync/preview") {
     return { ok: true, ...(await compareTexts((await remoteFile(st.profile)).text, st.text, { labelA: "build-repo", labelB: "editor" })) };
