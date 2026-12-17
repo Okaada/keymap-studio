@@ -261,6 +261,7 @@ const server = createServer(async (req, res) => {
 
     if (url.pathname === "/" || url.pathname === "/index.html") return serveStatic(res, join(WEB, "index.html"));
     if (url.pathname === "/app.js") return serveStatic(res, join(WEB, "app.js"));
+    if (url.pathname === "/legend.js") return serveStatic(res, join(WEB, "legend.js"));
     if (url.pathname === "/style.css") return serveStatic(res, join(WEB, "style.css"));
 
     res.writeHead(404);
