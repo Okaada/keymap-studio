@@ -62,9 +62,12 @@ async function activate(name) {
     p = { name, keyboard: "lily58", keymapPath: "lily58.keymap" };
     base = () => fetch("/lily58.example.keymap").then((r) => r.text());
   } else {
-    const [repo, dir] = await Promise.all([gh(`repos/${name}`), gh(`repos/${name}/contents/config`)]);
+    const [repo, dir] = await Promise.all([
+      gh(`repos/${name}`),
+      gh(`repos/${name}/contents/config`).catch((e) => { if (e.status === 404) return []; throw e; }), // sem pasta config/
+    ]);
     const file = dir.find((f) => LAYOUTS.includes(f.name.replace(/\.keymap$/, "")) && f.name.endsWith(".keymap"));
-    if (!file) throw new Error(`Nenhum keymap suportado em config/ de ${name} (teclados disponíveis: ${LAYOUTS.join(", ")}).`);
+    if (!file) throw new Error(`${name} não tem um keymap suportado em config/ (teclados disponíveis: ${LAYOUTS.join(", ")}). Instale o app no seu repo zmk-config.`);
     p = { name, keyboard: file.name.replace(/\.keymap$/, ""), keymapPath: file.path, baseBranch: repo.default_branch };
     base = async () => (await remoteFile(p)).text;
   }
