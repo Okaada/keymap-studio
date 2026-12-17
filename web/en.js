@@ -66,8 +66,8 @@ export const EXACT = {
   "(o firmware decide o keycode enviado).": "(the firmware decides which keycode is sent).",
   "Última tecla": "Last key", "Total de toques": "Total presses", "Último hold": "Last hold", "Posições tocadas": "Positions pressed",
   "Mapeáveis nesta layer": "Mappable on this layer", "⚠ chatter:": "⚠ chatter:",
-  "Sem medição de pressão analógica — o Lily58 usa switches digitais. O foco é registro/resposta/tempo e repique.":
-    "No analog pressure measurement — the Lily58 uses digital switches. The focus is registration, response, timing and chatter.",
+  "Sem medição de pressão analógica — os switches são digitais. O foco é registro/resposta/tempo e repique.":
+    "No analog pressure measurement — the switches are digital. The focus is registration, response, timing and chatter.",
   // catálogo de behaviors
   "Envia uma tecla enquanto pressionada.": "Sends a key while held.",
   "Segurar = modificador; tocar = tecla.": "Hold = modifier; tap = key.",
@@ -166,7 +166,7 @@ export const PATTERNS = [
   [/^(.+) \(grudenta\)$/, "$1 (sticky)"],
   [/^(.+) \(ações por nº de toques\)$/, "$1 (actions by tap count)"],
   [/^(.+) \(sequência de teclas\)$/, "$1 (key sequence)"],
-  [/^Layer "(.+)" tem (\d+) bindings, esperado (\d+) \(posições do Lily58\)\.$/, 'Layer "$1" has $2 bindings, expected $3 (Lily58 positions).'],
+  [/^Layer "(.+)" tem (\d+) bindings, esperado (\d+) \(posições do teclado\)\.$/, 'Layer "$1" has $2 bindings, expected $3 (keyboard positions).'],
   [/^Layer "(.+)", posição (\d+): (\S+) recebeu (\d+) parâmetro\(s\), esperado (.+)\.$/, 'Layer "$1", position $2: $3 got $4 parameter(s), expected $5.'],
   [/^(.+) deve ser um inteiro ≥ 0 \(recebido "(.*)"\)\.$/, '$1 must be an integer ≥ 0 (got "$2").'],
   [/^(.+) inválido "(.*)" \(use (.+)\)\.$/, '$1 invalid "$2" (use $3).'],

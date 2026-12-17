@@ -1,0 +1,38 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { parseKeymap } from "../src/keymap/parser.js";
+import { serializeKeymap, snapshotBindings, snapshotDisplayNames } from "../src/keymap/serializer.js";
+import { validateKeymap, effectiveCatalog } from "../src/keymap/validate.js";
+import { buildCharMap, layerKeyPos } from "../web/charmap.js";
+
+const read = (p) => readFile(new URL(p, import.meta.url), "utf8");
+const layouts = (await readdir(new URL("../src/layout/", import.meta.url))).filter((f) => f.endsWith(".layout.json")).map((f) => f.replace(".layout.json", ""));
+
+test("há layout para os cinco teclados", () => {
+  assert.deepEqual(layouts.sort(), ["avalanche", "corne", "lily58", "roBa", "sofle"]);
+});
+
+for (const kb of layouts) {
+  test(`${kb}: layout coerente e keymap de exemplo válido`, async () => {
+    const layout = JSON.parse(await read(`../src/layout/${kb}.layout.json`));
+    assert.equal(layout.keys.length, layout.keyCount);
+    // as linhas cobrem todas as posições, em ordem e sem buraco
+    assert.deepEqual(layout.rows.flat(), layout.rows.flatMap(([a, b], i) => [i ? layout.rows[i - 1][1] : 0, b]));
+    assert.equal(layout.rows.at(-1)[1], layout.keyCount);
+    // nenhuma tecla em cima de outra (centros distintos) e todas dentro do viewBox
+    assert.equal(new Set(layout.keys.map((k) => `${k.x},${k.y}`)).size, layout.keyCount);
+    for (const k of layout.keys) assert.ok(k.x - k.w / 2 >= 0 && k.x + k.w / 2 <= layout.viewBox.w && k.y + k.h / 2 <= layout.viewBox.h);
+
+    const text = await read(`../keymaps/${kb}.example.keymap`);
+    const model = parseKeymap(text);
+    const v = validateKeymap(model, layout.keyCount);
+    assert.ok(v.valid, JSON.stringify(v.errors));
+    assert.equal(serializeKeymap(model, snapshotBindings(model), layout.rows, snapshotDisplayNames(model)), text, "round-trip");
+    // o treino funciona: letras alcançáveis e toda layer usada tem tecla de acesso
+    const catalog = effectiveCatalog(model.customBehaviors);
+    const map = buildCharMap(model.layers, catalog);
+    for (const c of "abcdefghijklmnopqrstuvwxyz ") assert.ok(map.has(c), `falta "${c}"`);
+    for (const { layer } of map.values()) if (layer) assert.notEqual(layerKeyPos(model.layers, catalog, layer), null, `layer ${layer}`);
+  });
+}

@@ -23,7 +23,7 @@ Para quem ainda não tem teclado, a referência no Brasil é a [Tupinikeebs](htt
 (detalhes em [keebhub.dev/docs#buy](https://keebhub.dev/docs#buy)).
 
 O site tem versão em inglês em [keebhub.dev/en](https://keebhub.dev/en/) e um guia de uso em
-[keebhub.dev/docs](https://keebhub.dev/docs). Teclado suportado hoje: **Lily58**. Para adicionar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
+[keebhub.dev/docs](https://keebhub.dev/docs). Teclados suportados: **Lily58, Corne, Sofle, Avalanche e roBa**. Para adicionar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
 
 ## Dois jeitos de usar
 
@@ -130,9 +130,18 @@ opcional: sem ele, editor, behaviors, tester e cheatsheet funcionam; só o envio
 
 ## Adicionar um teclado
 
-Crie `src/layout/<teclado>.layout.json` com as posições das teclas **na ordem exata dos
-`bindings`**, mais `keyCount`, `rows` e `viewBox` (use `lily58.layout.json` como modelo). No modo
-local, aponte um perfil para ele. No modo online, inclua o nome em `LAYOUTS` (`web/online.js`).
+O layout (`src/layout/<teclado>.layout.json`) traz as posições das teclas **na ordem exata dos
+`bindings`**, mais `keyCount`, `rows` e `viewBox`. Gere com o `keymap-drawer`:
+
+```sh
+# teclado que o keymap-drawer já conhece
+uvx --from keymap-drawer python scripts/gen-layout.py corne --zmk corne
+# ou a partir do physical layout (devicetree) do shield
+uvx --from keymap-drawer python scripts/gen-layout.py avalanche --dts caminho/avalanche.dtsi --source "de onde veio"
+```
+
+No modo local, aponte um perfil para ele. No modo online, inclua o nome em `LAYOUTS`
+(`web/online.js`) e crie `keymaps/<teclado>.example.keymap` (o exemplo do modo demo).
 
 ## Desenvolvimento
 

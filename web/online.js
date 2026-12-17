@@ -6,9 +6,11 @@ import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts } f
 
 // shortcut: só os layouts empacotados em /src/layout; derivar do physical layout do
 // ZMK quando houver demanda por outros teclados.
-const LAYOUTS = ["lily58"];
+const LAYOUTS = ["lily58", "corne", "sofle", "avalanche", "roBa"];
 const asset = (path) => new URL(path, import.meta.url); // mesma pasta versionada deste módulo
-const DEMO = "demo";
+const DEMO = "demo"; // exemplo do Lily58; os demais teclados são "demo:<teclado>"
+const demoName = (kb) => (kb === "lily58" ? DEMO : `${DEMO}:${kb}`);
+const demoKeyboard = (name) => LAYOUTS.find((kb) => demoName(kb) === name) ?? null; // null = perfil de repositório
 const NO_REPO = "Entre com o GitHub e escolha um repositório zmk-config para usar o build.";
 
 const st = { user: undefined, repos: [], profile: null, layout: null, session: null, text: null };
@@ -57,19 +59,22 @@ async function remoteFile(p) {
 async function activate(name) {
   await whoami();
   if (!name) name = localStorage.getItem("ks.active") || DEMO;
-  if (name !== DEMO && !st.repos.includes(name)) name = DEMO;
+  if (!demoKeyboard(name) && !st.repos.includes(name)) name = DEMO;
   let p, base;
-  if (name === DEMO) {
-    p = { name, keyboard: "lily58", keymapPath: "lily58.keymap" };
-    base = () => fetch(asset("lily58.example.keymap")).then((r) => r.text());
+  const demo = demoKeyboard(name);
+  if (demo) {
+    p = { name, keyboard: demo, keymapPath: `${demo}.keymap` };
+    base = () => fetch(asset(`${demo}.example.keymap`)).then((r) => r.text());
   } else {
     const [repo, dir] = await Promise.all([
       gh(`repos/${name}`),
       gh(`repos/${name}/contents/config`).catch((e) => { if (e.status === 404) return []; throw e; }), // sem pasta config/
     ]);
-    const file = dir.find((f) => LAYOUTS.includes(f.name.replace(/\.keymap$/, "")) && f.name.endsWith(".keymap"));
+    // config/<teclado>.keymap, sem diferenciar maiúsculas (roBa.keymap, roba.keymap).
+    const layoutOf = (f) => f.name.endsWith(".keymap") && LAYOUTS.find((kb) => kb.toLowerCase() === f.name.slice(0, -7).toLowerCase());
+    const file = dir.find(layoutOf);
     if (!file) throw new Error(`${name} não tem um keymap suportado em config/ (teclados disponíveis: ${LAYOUTS.join(", ")}). Instale o app no seu repo zmk-config.`);
-    p = { name, keyboard: file.name.replace(/\.keymap$/, ""), keymapPath: file.path, baseBranch: repo.default_branch };
+    p = { name, keyboard: layoutOf(file), keymapPath: file.path, baseBranch: repo.default_branch };
     base = async () => (await remoteFile(p)).text;
   }
   const [layout, text] = await Promise.all([
@@ -91,7 +96,7 @@ const payload = () => sessionPayload(st.session, st.layout, {
   profile: { name: st.profile.name, keyboard: st.profile.keyboard },
 });
 
-const isRepo = () => st.profile.name !== DEMO;
+const isRepo = () => !demoKeyboard(st.profile.name);
 
 async function sync(message) {
   const p = st.profile, api = repoApi(p);
@@ -129,7 +134,7 @@ async function route(method, path, q, body) {
 
   if (key === "GET /api/keymap") return payload();
   if (key === "GET /api/profiles") {
-    return { active: st.profile.name, user: st.user, profiles: [{ name: DEMO, keyboard: "lily58" }, ...st.repos.map((name) => ({ name, keyboard: "GitHub" }))] };
+    return { active: st.profile.name, user: st.user, profiles: [...LAYOUTS.map((kb) => ({ name: demoName(kb), keyboard: kb })), ...st.repos.map((name) => ({ name, keyboard: "GitHub" }))] };
   }
   if (key === "POST /api/profiles/select") { await activate(body.name); return { ok: true, ...payload() }; }
 

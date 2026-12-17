@@ -27,13 +27,13 @@
         <h3>Começando</h3>
         <p>O KeebHub edita keymaps de teclados com firmware <a href="https://zmk.dev" rel="noopener">ZMK</a>. Ele não compila nada: quem compila é o GitHub Actions do <strong>seu</strong> repositório <code>zmk-config</code>.</p>
         <ol>
-          <li>Não tem um <code>zmk-config</code>? Crie um seguindo o <a href="https://zmk.dev/docs/user-setup" rel="noopener">ZMK User Setup</a>. O keymap precisa estar em <code>config/lily58.keymap</code>.</li>
+          <li>Não tem um <code>zmk-config</code>? Crie um seguindo o <a href="https://zmk.dev/docs/user-setup" rel="noopener">ZMK User Setup</a>. O keymap precisa estar em <code>config/&lt;teclado&gt;.keymap</code> (por exemplo <code>config/corne.keymap</code>).</li>
           <li>Clique <strong>Entrar com GitHub</strong> e autorize.</li>
           <li>Instale o app <strong>somente</strong> no repositório <code>zmk-config</code>.</li>
           <li>Abra o <a href="/editor">Editor</a> e escolha o repositório no seletor ao lado do nome.</li>
         </ol>
         <p>Sem login, o Editor e o Treino abrem com um keymap de exemplo: dá para explorar tudo, menos o build.</p>
-        <p class="note">Teclado suportado hoje: <strong>Lily58</strong>.</p>
+        <p class="note">Teclados suportados: <strong>Lily58, Corne, Sofle, Avalanche e roBa</strong>. Sem login, o seletor de perfil do Editor tem um keymap de exemplo de cada um.</p>
       </section>
 
       <section id="editor">
@@ -134,7 +134,7 @@ npm start</pre>
           <dt>Meu repositório não aparece no seletor.</dt>
           <dd>O app não está instalado nele. GitHub → Settings → Applications → Installed GitHub Apps → Configure → marque o <code>zmk-config</code>.</dd>
           <dt>Aparece “não tem um keymap suportado”.</dt>
-          <dd>O KeebHub procura <code>config/lily58.keymap</code>. Outros teclados ainda não são suportados.</dd>
+          <dd>O KeebHub procura em <code>config/</code> um keymap com o nome de um teclado suportado (Lily58, Corne, Sofle, Avalanche e roBa), como <code>config/sofle.keymap</code>. Variações com outra quantidade de teclas (por exemplo Corne de 36) ainda não são suportadas.</dd>
           <dt>Fui deslogado.</dt>
           <dd>A sessão dura 8 horas. Entre de novo: o rascunho continua no navegador.</dd>
           <dt>Perco o rascunho se fechar a aba?</dt>

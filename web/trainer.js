@@ -155,7 +155,7 @@ if (ok) {
   st.data = json;
   st.map = buildCharMap(json.layers, json.catalog);
   json.layers[0].bindings.forEach((b, pos) => b.params.some((p) => /SHIFT|SHFT/.test(p)) && st.shiftPos.add(pos));
-  $("#tr-profile").textContent = json.profile.name === "demo" ? "keymap de exemplo" : json.profile.name;
+  $("#tr-profile").textContent = json.profile.name.startsWith("demo") ? "keymap de exemplo" : json.profile.name;
   newRound();
   initCoach({
     // O que sai da máquina: keymap, onde ficam as teclas mais erradas e os contadores. Nada pessoal.
