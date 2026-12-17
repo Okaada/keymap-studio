@@ -10,6 +10,8 @@ GitHub → Settings → Developer settings → **GitHub Apps** → New (não *OA
 - **Callback URL**: `https://<domínio>/api/auth/callback`
 - **Repository permissions**: Contents (read/write), Pull requests (read/write), Actions (read)
 - Webhook: desativado
+- **Setup URL**: `https://<domínio>/editor`, com "Redirect on update" marcado: depois de instalar, o
+  usuário volta direto para o editor
 - Gere um **client secret**
 
 Cada usuário instala o app apenas no repositório `zmk-config` dele; o KeebHub só enxerga os
@@ -28,6 +30,7 @@ No painel do projeto → Settings → Variables and Secrets (Production):
 |---|---|
 | `GITHUB_CLIENT_ID` | Client ID do GitHub App (começa com `Iv`) |
 | `GITHUB_CLIENT_SECRET` | client secret (tipo *Secret*) |
+| `GITHUB_APP_SLUG` | o nome do app na URL `github.com/apps/<slug>`; usado pelo botão "Instalar no GitHub" |
 
 O coach com IA não precisa de variável: cada usuário traz a própria chave.
 

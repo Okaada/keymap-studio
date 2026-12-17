@@ -356,3 +356,11 @@ main.prose { display: block; max-width: min(820px, 92vw); margin: 0 auto; paddin
 .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 26px; }
 .toc a { padding: 5px 12px; border-radius: 99px; font-size: 13px; color: var(--muted); text-decoration: none; background: var(--panel); border: 1px solid var(--line); }
 .toc a:hover { color: var(--text); border-color: var(--key-border); }
+
+/* ---- sem repositório de build: próximo passo ---- */
+#need-repo-dialog { max-width: 560px; }
+.need-repo p { margin: 0 0 16px; color: var(--muted); line-height: 1.6; }
+.need-repo .btn-primary { display: inline-block; font-size: 15px; }
+.need-repo .pos { margin: 16px 0 0; }
+.repo-list { display: grid; gap: 8px; }
+.repo-list button { padding: 11px 14px; text-align: left; font-family: var(--mono); font-size: 14px; }
