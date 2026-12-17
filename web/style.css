@@ -337,7 +337,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 1px 7px; border-radius: 
 /* ---- idioma, rodapé, documentação ---- */
 .lang { padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); text-decoration: none; border: 1px solid var(--line); }
 .lang:hover { color: var(--text); border-color: var(--key-border); }
-.site-foot { max-width: min(1320px, 92vw); margin: 0 auto; padding: 24px 0 40px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--muted); }
+.site-foot { max-width: min(1320px, 92vw); margin: 0 auto; padding: 24px 0 76px; /* folga pro chip de status fixo no rodapé */ border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--muted); }
 .booting .site-foot { visibility: hidden; }
 main.prose { display: block; max-width: min(820px, 92vw); margin: 0 auto; padding: clamp(36px, 5vw, 72px) 0 72px; animation: none; font-size: 16px; line-height: 1.7; color: #c9cedb; }
 .prose h2 { margin: 0; font-size: clamp(30px, 4vw, 48px); letter-spacing: -.03em; color: var(--text); }
