@@ -30,7 +30,7 @@ async function load() {
   if (!json.layers) {
     // Sem keymap não há o que desenhar: mostra o erro em vez de ficar carregando pra sempre.
     document.body.classList.remove("booting");
-    return flash("Não consegui carregar o keymap: " + (json.error || "erro desconhecido"), true);
+    return showValidation({ valid: false, errors: [{ message: "Não consegui carregar o keymap: " + (json.error || "erro desconhecido") }] });
   }
   state.data = json;
   state.selected = null;
