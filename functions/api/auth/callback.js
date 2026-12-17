@@ -16,7 +16,7 @@ export async function onRequestGet({ env, request }) {
   const { access_token } = await res.json().catch(() => ({}));
   if (!access_token) return new Response("O GitHub recusou o login.", { status: 400 });
 
-  const headers = new Headers({ location: "/" });
+  const headers = new Headers({ location: "/editor" });
   // shortcut: sem refresh token; 8h = validade do token de usuário de GitHub App. Depois
   // disso o usuário entra de novo (o rascunho fica no localStorage, nada se perde).
   headers.append("set-cookie", `__Host-ks_token=${access_token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=28800`);

@@ -6,10 +6,11 @@
     <title>KeebHub — editor de keymap</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
-  <body>
+  <body class="booting">
     <header>
       <div class="topbar">
         <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub <span class="sub" id="profile-sub">—</span></h1>
+        <nav id="nav" class="nav hidden"><a href="/">Início</a><a href="/editor" class="active" aria-current="page">Editor</a></nav>
         <span class="profiles">
           <select id="profile-select" title="Perfil ativo"></select>
           <button id="new-profile" title="Criar um novo perfil de teclado">+ Perfil</button>
@@ -36,29 +37,6 @@
     </header>
 
     <div id="validation" class="validation hidden"></div>
-
-    <section id="landing" class="landing-hero">
-      <p class="eyebrow">Teclados custom · ZMK</p>
-      <h2>Seu teclado, do seu jeito.<br />Sem editar <code>.keymap</code> na mão.</h2>
-      <p class="lede">O KeebHub é um editor visual de keymaps ZMK que roda no navegador. Você mexe nas teclas,
-        ele abre o pull request no seu repositório e o GitHub Actions compila o firmware.</p>
-      <div class="cta">
-        <a class="btn-primary" href="/api/auth/login">Entrar com GitHub</a>
-        <button id="landing-demo">Experimentar sem login</button>
-      </div>
-      <ul class="features">
-        <li><strong>Editor visual</strong>Layers, hold-tap, macros e behaviors direto no desenho do teclado, com diff visual antes de salvar.</li>
-        <li><strong>Build no seu GitHub</strong>Cada mudança vira um PR no seu <code>zmk-config</code>. O firmware sai do seu próprio Actions, pronto pra baixar.</li>
-        <li><strong>Guias e onde encomendar <span class="soon">em breve</span></strong>Dicas de montagem e indicações de quem monta e vende, em português e inglês.</li>
-      </ul>
-      <ol class="steps">
-        <li>Entre com sua conta do GitHub.</li>
-        <li>Instale o app só no repositório <code>zmk-config</code>.</li>
-        <li>Edite, envie e baixe o firmware.</li>
-      </ol>
-      <p class="fine">O acesso vale apenas para o repositório que você escolher. Código aberto:
-        <a href="https://github.com/Okaada/keymap-studio" rel="noopener">github.com/Okaada/keymap-studio</a>. Hoje com suporte ao Lily58.</p>
-    </section>
 
     <main>
       <section class="board-wrap">

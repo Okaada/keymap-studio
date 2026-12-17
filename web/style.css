@@ -205,17 +205,15 @@ dialog input, dialog select { width: 100%; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* ---- tela inicial (online, sem login) ---- */
-.landing-hero { display: none; }
-body.landing .landing-hero { display: block; max-width: 1000px; margin: 0 auto; padding: 72px 24px 8px; text-align: center; }
-body.landing .toolbar, body.landing .palette, body.landing .hint, body.landing .validation, body.landing .profiles, body.landing h1 .sub { display: none; }
-body.landing main { padding-top: 32px; }
-body.landing .board-wrap { pointer-events: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.landing-hero { display: block; max-width: 1000px; margin: 0 auto; padding: 72px 24px 64px; text-align: center; }
+.btn-ghost { color: var(--text); background: var(--panel-2); border: 1px solid var(--key-border); text-decoration: none; transition: background .12s, border-color .12s; }
+.btn-ghost:hover { border-color: #47506a; background: #20242f; }
 .eyebrow { margin: 0 0 14px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 .landing-hero h2 { margin: 0; font-size: clamp(30px, 5.2vw, 54px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
 .landing-hero h2 code { font-size: .82em; color: var(--accent); }
 .lede { max-width: 640px; margin: 20px auto 0; font-size: 17px; color: var(--muted); text-wrap: pretty; }
 .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 30px 0 52px; }
-.cta button, .btn-primary { padding: 11px 20px; font-size: 15px; border-radius: 10px; }
+.btn-ghost, .btn-primary { padding: 11px 20px; font-size: 15px; border-radius: 10px; }
 .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; text-decoration: none; box-shadow: 0 6px 24px rgba(245,165,36,.3); transition: background .12s; }
 .btn-primary:hover { background: #ffb84a; }
 .features { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; text-align: left; }
@@ -226,3 +224,13 @@ body.landing .board-wrap { pointer-events: none; -webkit-mask-image: linear-grad
 .steps li { counter-increment: s; }
 .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; font-size: 12px; font-weight: 650; color: var(--accent-ink); background: var(--accent); }
 .fine { margin: 26px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ---- navegação e carregamento ---- */
+.nav { display: flex; gap: 2px; margin-left: 8px; }
+.nav a { padding: 5px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color .12s, background .12s; }
+.nav a:hover { color: var(--text); background: var(--panel-2); }
+.nav a.active { color: var(--text); background: var(--panel); box-shadow: inset 0 -2px 0 var(--accent); }
+/* Até os dados chegarem, só o cabeçalho com a marca: nada de interface pela metade. */
+.booting .toolbar, .booting .profiles, .booting #auth, .booting main, .booting .validation { visibility: hidden; }
+main, .toolbar { animation: fade .18s ease-out; }
+@keyframes fade { from { opacity: 0; } }
