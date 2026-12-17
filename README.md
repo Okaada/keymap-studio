@@ -48,8 +48,8 @@ repositório precisa ter o keymap em `config/<teclado>.keymap`.
 Requisitos: **Node ≥ 20**. Sem dependências npm.
 
 ```sh
-git clone https://github.com/Okaada/keymap-studio
-cd keymap-studio
+git clone https://github.com/Okaada/keebhub
+cd keebhub
 cp config.example.json config.json
 npm start                # http://127.0.0.1:5173
 ```

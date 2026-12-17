@@ -78,5 +78,5 @@ que um site aberto no navegador não gaste a sua chave.
 
 ## Relatar um problema
 
-Abra uma issue em <https://github.com/Okaada/keymap-studio/issues>. Para algo sensível, use o
+Abra uma issue em <https://github.com/Okaada/keebhub/issues>. Para algo sensível, use o
 relato privado de vulnerabilidade do GitHub (aba *Security* do repositório), se estiver habilitado.
