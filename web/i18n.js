@@ -5,7 +5,7 @@ import { EXACT, PATTERNS } from "./en.js";
 
 const ATTRS = ["title", "placeholder", "aria-label"];
 // Conteúdo do usuário ou do modelo: nunca traduzir.
-const SKIP = ".key, pre, code, kbd, #tr-text, #coach-model, .coach-result, #layers, .sc-tabs, #profile-select, input, textarea";
+const SKIP = ".key, pre, code, #tr-text, #coach-model, .coach-result, #layers, .sc-tabs, #profile-select, input, textarea";
 export const missing = new Set(); // diagnóstico: `(await import(<url deste módulo>)).missing`
 
 // Tradução de um texto já sem espaços nas pontas; null se não há.

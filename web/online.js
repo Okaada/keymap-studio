@@ -210,7 +210,9 @@ export async function api(path, opts = {}) {
   const url = new URL(path, location.origin);
   try {
     const json = await route(opts.method || "GET", url.pathname, url.searchParams, opts.body ? JSON.parse(opts.body) : {});
-    return { ok: json.ok !== false, json };
+    // Cópia, como numa resposta HTTP: a interface edita o que recebe, e sem isso alteraria
+    // o modelo da sessão por referência (o diff de "antes × depois" saía sempre vazio).
+    return { ok: json.ok !== false, json: structuredClone(json) };
   } catch (e) {
     const msg = e.status === 401 ? "Sessão do GitHub expirada: entre novamente." : e.message;
     return { ok: false, json: { ok: false, error: msg, message: msg } };
