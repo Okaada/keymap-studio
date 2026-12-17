@@ -9,7 +9,8 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:web": "rm -rf dist && mkdir -p dist/src && cp -R web/. dist/ && cp -R src/keymap src/layout dist/src/ && rm dist/src/keymap/cheatsheet.js && cp keymaps/lily58.example.keymap dist/"
   },
   "engines": {
     "node": ">=20"

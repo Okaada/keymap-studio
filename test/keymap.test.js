@@ -357,3 +357,11 @@ test("sync preview: destino ausente → visual null, sem crash", async () => {
   assert.equal(r.visual, null);
   assert.equal(r.changed, true); // local existe, destino não → há diferença
 });
+
+test("diffText: diff unificado com contexto, remoção antes da adição", async () => {
+  const a = ["1", "2", "3", "4", "5", "6", "7", "8", "9"].join("\n");
+  const b = a.replace("5", "cinco");
+  const d = await diffText(a, b, { labelA: "x", labelB: "y" });
+  assert.equal(d.diff, ["--- x", "+++ y", "@@ -2,7 +2,7 @@", " 2", " 3", " 4", "-5", "+cinco", " 6", " 7", " 8"].join("\n"));
+  assert.equal((await diffText(null, "a\nb")).diff, "--- a\n+++ b\n@@ -1,1 +1,2 @@\n-\n+a\n+b");
+});

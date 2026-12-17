@@ -3,28 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ZMK Visual Configurator — Lily58</title>
+    <title>KeebHub — editor de keymap</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
-      <h1>ZMK Visual Configurator <span class="sub" id="profile-sub">—</span>
+      <div class="topbar">
+        <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub <span class="sub" id="profile-sub">—</span></h1>
         <span class="profiles">
           <select id="profile-select" title="Perfil ativo"></select>
           <button id="new-profile" title="Criar um novo perfil de teclado">+ Perfil</button>
         </span>
-      </h1>
+        <span class="spacer"></span>
+        <a id="auth" class="hidden" href="/api/auth/login">Entrar com GitHub</a>
+      </div>
       <div class="toolbar">
         <div id="layers" class="layers"></div>
         <div class="spacer"></div>
-        <button id="tester" title="Modo de teste: pressione as teclas físicas">🧪 Tester</button>
-        <button id="reload" title="Recarregar o arquivo do disco (reflete edições do agente)">↻ Recarregar</button>
-        <button id="pull-build" title="Puxar o keymap do repo de build (fonte da verdade após merge)">⬇ Puxar do build</button>
-        <button id="preview" title="Ver o diff das mudanças pendentes antes de salvar">👁️ Pré-visualizar</button>
-        <button id="save" class="primary">💾 Salvar</button>
-        <button id="behaviors">⚙️ Behaviors</button>
-        <button id="cheatsheet">🖨️ Cheatsheet</button>
-        <button id="sync">⬆️ Enviar pro build</button>
+        <div class="group">
+          <button id="tester" title="Modo de teste: pressione as teclas físicas">Tester</button>
+          <button id="behaviors">Behaviors</button>
+          <button id="cheatsheet">Cheatsheet</button>
+          <button id="reload" title="Recarregar o arquivo do disco (reflete edições do agente)">Recarregar</button>
+        </div>
+        <div class="group">
+          <button id="pull-build" title="Puxar o keymap do repo de build (fonte da verdade após merge)">Puxar do build</button>
+          <button id="preview" title="Ver o diff das mudanças pendentes antes de salvar">Pré-visualizar</button>
+        </div>
+        <button id="save" class="primary">Salvar</button>
+        <button id="sync" class="ship">Enviar pro build</button>
       </div>
     </header>
 
@@ -33,7 +40,9 @@
     <main>
       <section class="board-wrap">
         <div id="board" class="board"></div>
-        <p class="hint">Clique numa tecla para editar. <span class="legend-trans">▽</span> = transparente, <span class="legend-none">∅</span> = none.</p>
+        <p class="hint">Clique numa tecla para editar.
+          <span class="chip k-key">tecla</span><span class="chip k-mod">modificador</span><span class="chip k-hold">hold-tap</span><span class="chip k-layer">layer</span><span class="chip k-fn">firmware</span>
+          <span class="legend-trans">▽</span> transparente · <span class="legend-none">∅</span> none</p>
       </section>
 
       <aside id="palette" class="palette">

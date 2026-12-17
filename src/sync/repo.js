@@ -4,9 +4,7 @@
 import { execFile } from "node:child_process";
 import { copyFile, readFile } from "node:fs/promises";
 import { join, isAbsolute, resolve } from "node:path";
-import { diffText } from "../keymap/diff.js";
-import { parseKeymap } from "../keymap/parser.js";
-import { visualDiff } from "../keymap/visualDiff.js";
+import { compareTexts } from "../keymap/session.js";
 
 function git(cfg, args, opts = {}) {
   return exec("git", args, { cwd: cfg.path, ...opts });
@@ -62,30 +60,7 @@ export async function preview(cfg, localKeymapPath) {
     readFile(dest, "utf8").catch(() => null),
     readFile(localKeymapPath, "utf8"),
   ]);
-  const { changed, diff } = await diffText(a, b, { labelA: "build-repo", labelB: "local" });
-  // Diff visual: antes = repo de build (a), depois = local (b). Nulo se destino
-  // ausente ou se algum .keymap não parsear (cai no textual na UI).
-  let visual = null;
-  if (a != null) {
-    try {
-      const before = parseKeymap(a);
-      const after = parseKeymap(b);
-      visual = {
-        ...visualDiff({
-          layersBefore: before.layers,
-          layersAfter: after.layers,
-          dnBefore: before.layers.map((l) => l.displayName ?? null),
-          dnAfter: after.layers.map((l) => l.displayName ?? null),
-          behaviorsBefore: before.behaviors,
-          behaviorsAfter: after.behaviors,
-        }),
-        afterLayers: after.layers.map((l) => ({ name: l.name, displayName: l.displayName ?? null, bindings: l.bindings })),
-      };
-    } catch {
-      visual = null;
-    }
-  }
-  return { changed, diff, visual };
+  return compareTexts(a, b, { labelA: "build-repo", labelB: "local" });
 }
 
 // Reconciliação build→editor: atualiza o clone (fetch + ff-only da base) e traz o
@@ -115,23 +90,7 @@ export async function pullFromBuild(cfg, localKeymapPath, { adopt = false } = {}
   }
 
   // Preview (sem sobrescrever): o que adotar do repo mudaria no editor (antes=local, depois=repo).
-  const { diff } = await diffText(localText, repoText, { labelA: "editor", labelB: "build-repo" });
-  let visual = null;
-  try {
-    const before = parseKeymap(localText ?? "");
-    const after = parseKeymap(repoText);
-    visual = {
-      ...visualDiff({
-        layersBefore: before.layers,
-        layersAfter: after.layers,
-        dnBefore: before.layers.map((l) => l.displayName ?? null),
-        dnAfter: after.layers.map((l) => l.displayName ?? null),
-        behaviorsBefore: before.behaviors,
-        behaviorsAfter: after.behaviors,
-      }),
-      afterLayers: after.layers.map((l) => ({ name: l.name, displayName: l.displayName ?? null, bindings: l.bindings })),
-    };
-  } catch { visual = null; }
+  const { diff, visual } = await compareTexts(localText, repoText, { labelA: "editor", labelB: "build-repo" });
   return { ok: true, changed: true, adopted: false, diff, visual };
 }
 

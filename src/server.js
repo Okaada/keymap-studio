@@ -7,14 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, extname, resolve, isAbsolute } from "node:path";
 
-import { parseKeymap } from "./keymap/parser.js";
-import { serializeKeymap, snapshotBindings, snapshotDisplayNames } from "./keymap/serializer.js";
-import { validateKeymap, validateBehaviors, effectiveCatalog, FLAVOR_OPTIONS } from "./keymap/validate.js";
-import { PARAM_OPTIONS, PARAM_TYPE_DESC } from "./keymap/catalog.js";
-import { BEHAVIOR_TYPES, behaviorTypeOptions } from "./keymap/behaviorTypes.js";
-import { applyIncoming } from "./keymap/apply.js";
-import { diffText } from "./keymap/diff.js";
-import { visualDiff } from "./keymap/visualDiff.js";
+import { openSession, sessionPayload, applyEdits, previewEdits } from "./keymap/session.js";
 import { buildCheatsheet } from "./keymap/cheatsheet.js";
 import { preview as syncPreview, sync as syncRun, pullFromBuild, resolveBuildRepo } from "./sync/repo.js";
 import { buildStatus, buildLogFailed, listFirmware, findUf2 } from "./sync/build.js";
@@ -27,7 +20,7 @@ const WEB = join(__dirname, "..", "web");
 const CACHE = join(ROOT, ".cache");
 
 // --- estado em memória: perfil ativo (layout/keymap/buildRepo) + modelo + snapshot ---
-const state = { profile: null, layout: null, buildRepo: null, model: null, original: null, originalDN: null };
+const state = { profile: null, layout: null, buildRepo: null, session: null };
 
 // Ativa um perfil (ou resolve o ativo), carregando layout + buildRepo + keymap.
 async function activate(name) {
@@ -52,33 +45,14 @@ async function activate(name) {
 }
 
 async function loadModel() {
-  const text = await readFile(state.profile.keymapPath, "utf8");
-  state.model = parseKeymap(text);
-  state.original = snapshotBindings(state.model);
-  state.originalDN = snapshotDisplayNames(state.model);
-  return state.model;
+  state.session = openSession(await readFile(state.profile.keymapPath, "utf8"));
 }
 
 function modelPayload() {
-  const m = state.model;
-  return {
+  return sessionPayload(state.session, state.layout, {
     keymapPath: state.profile.keymapPath,
     profile: { name: state.profile.name, keyboard: state.profile.keyboard },
-    layout: state.layout,
-    catalog: effectiveCatalog(m.customBehaviors),
-    paramOptions: PARAM_OPTIONS,
-    flavorOptions: FLAVOR_OPTIONS,
-    behaviorTypes: BEHAVIOR_TYPES,
-    behaviorTypeOptions: behaviorTypeOptions(),
-    paramTypeDesc: PARAM_TYPE_DESC,
-    behaviors: m.behaviors.map((b) => ({ ref: b.ref, compatible: b.compatible, isHoldTap: b.isHoldTap, config: b.config })),
-    layers: m.layers.map((l) => ({
-      name: l.name,
-      displayName: l.displayName,
-      bindings: l.bindings,
-    })),
-    validation: validateKeymap(m, state.layout.keyCount),
-  };
+  });
 }
 
 // --- helpers HTTP ---
@@ -114,13 +88,13 @@ async function serveStatic(res, file) {
 async function handleApi(req, res, url) {
   // Ler modelo atual
   if (req.method === "GET" && url.pathname === "/api/keymap") {
-    if (!state.model) await activate();
+    if (!state.session) await activate();
     return sendJson(res, 200, modelPayload());
   }
 
   // Listar perfis (+ qual é o ativo)
   if (req.method === "GET" && url.pathname === "/api/profiles") {
-    if (!state.model) await activate();
+    if (!state.session) await activate();
     const list = (await profiles.listProfiles(ROOT)).map((p) => ({ name: p.name, keyboard: p.keyboard }));
     return sendJson(res, 200, { active: state.profile.name, profiles: list });
   }
@@ -159,45 +133,20 @@ async function handleApi(req, res, url) {
 
   // Salvar edições (round-trip)
   if (req.method === "POST" && url.pathname === "/api/keymap") {
-    if (!state.model) await activate();
-    const incoming = JSON.parse(await readBody(req));
-    const { newBehaviorErrors } = applyIncoming(state.model, incoming);
-    const validation = validateKeymap(state.model, state.layout.keyCount);
-    const behaviorValidation = validateBehaviors(state.model);
-    if (!validation.valid || !behaviorValidation.valid || newBehaviorErrors.length) {
-      state.model.newBehaviors = []; // descarta tentativa inválida
-      return sendJson(res, 400, { ok: false, validation, behaviorValidation, newBehaviorErrors });
-    }
-    const text = serializeKeymap(state.model, state.original, state.layout.rows, state.originalDN);
-    await writeFile(state.profile.keymapPath, text);
+    if (!state.session) await activate();
+    const r = applyEdits(state.session, JSON.parse(await readBody(req)), state.layout);
+    if (!r.ok) return sendJson(res, 400, { ok: false, ...r.errors });
+    await writeFile(state.profile.keymapPath, r.text);
     await loadModel(); // reset baseline a partir do arquivo salvo
-    return sendJson(res, 200, { ok: true, validation, ...modelPayload() });
+    return sendJson(res, 200, { ok: true, validation: r.errors.validation, ...modelPayload() });
   }
 
   // Dry-run do save: aplica o payload numa CÓPIA do modelo, valida e devolve o diff
-  // (arquivo salvo atual × serialização pendente). Nunca grava nem muta state.model.
+  // (arquivo salvo atual × serialização pendente). Nunca grava nem muta a sessão.
   if (req.method === "POST" && url.pathname === "/api/keymap/preview") {
-    if (!state.model) await activate();
-    const incoming = JSON.parse(await readBody(req));
-    const draft = structuredClone(state.model);
-    const { newBehaviorErrors } = applyIncoming(draft, incoming);
-    const validation = validateKeymap(draft, state.layout.keyCount);
-    const behaviorValidation = validateBehaviors(draft);
-    if (!validation.valid || !behaviorValidation.valid || newBehaviorErrors.length) {
-      return sendJson(res, 200, { ok: false, changed: false, diff: "", validation, behaviorValidation, newBehaviorErrors });
-    }
-    const pending = serializeKeymap(draft, state.original, state.layout.rows, state.originalDN);
+    if (!state.session) await activate();
     const current = await readFile(state.profile.keymapPath, "utf8");
-    const { changed, diff } = await diffText(current, pending, { labelA: "atual", labelB: "pendente" });
-    const visual = visualDiff({
-      layersBefore: state.model.layers,
-      layersAfter: draft.layers,
-      dnBefore: state.model.layers.map((l) => l.displayName ?? null),
-      dnAfter: draft.layers.map((l) => l.displayName ?? null),
-      behaviorsBefore: state.model.behaviors,
-      behaviorsAfter: draft.behaviors,
-    });
-    return sendJson(res, 200, { ok: true, changed, diff, visual, validation, behaviorValidation, newBehaviorErrors });
+    return sendJson(res, 200, await previewEdits(state.session, JSON.parse(await readBody(req)), state.layout, current));
   }
 
   // Gerar cheatsheet (SVG + PDF)

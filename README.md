@@ -133,3 +133,23 @@ Especificações e decisões em `openspec/`. Contribuições: veja `CONTRIBUTING
 ## Licença
 
 MIT — veja `LICENSE`. Ajuste o titular do copyright para o seu nome/organização ao publicar.
+
+## Modo online (Cloudflare Pages + login com GitHub)
+
+O mesmo editor roda como site estático: o keymap em edição fica como rascunho no navegador
+e o repo de build é acessado pela API do GitHub (branch + PR, status do Actions, download do
+firmware). Sem login, abre em modo **demo** com o keymap de exemplo. Cheatsheet/PDF e perfis
+em disco continuam exclusivos do modo local.
+
+1. **GitHub App** (Settings → Developer settings → GitHub Apps → New):
+   - Callback URL: `https://<seu-domínio>/api/auth/callback`
+   - Permissões de repositório: **Contents** e **Pull requests** (read/write), **Actions** (read)
+   - Gere um *client secret*. Cada usuário instala o app só no repo `zmk-config` dele.
+2. **Cloudflare Pages** (integração Git com este repo):
+   - Build command: `npm run build:web` · Output directory: `dist`
+   - Variáveis: `GITHUB_CLIENT_ID` e `GITHUB_CLIENT_SECRET` (secret)
+3. Local: crie `.dev.vars` com as duas variáveis e rode
+   `npm run build:web && npx wrangler pages dev dist`.
+
+O token do GitHub fica num cookie `HttpOnly` e só é usado pelo proxy `functions/api/gh`,
+restrito a `user` e `repos/*`. Teclados suportados online: os layouts em `src/layout/`.

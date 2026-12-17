@@ -1,5 +1,8 @@
 node_modules/
 .cache/
+dist/
+.wrangler/
+.dev.vars
 *.log
 
 # Estado local do Claude Code (permissões/escolhas da máquina)

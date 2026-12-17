@@ -36,7 +36,12 @@ function prettyKey(tok) {
   return tok;
 }
 
+// Modo online (site estático): `/online.js` implementa as rotas no browser. O servidor
+// local não serve esse arquivo, então o import falha e a API é o próprio servidor.
+const online = await import("/online.js").catch(() => null);
+
 async function api(path, opts) {
+  if (online) return online.api(path, opts);
   const res = await fetch(path, opts);
   const json = await res.json().catch(() => ({}));
   return { ok: res.ok, json };
@@ -58,6 +63,11 @@ async function refreshProfiles() {
     .map((p) => `<option value="${escapeHtml(p.name)}" ${p.name === json.active ? "selected" : ""}>${escapeHtml(p.name)} (${escapeHtml(p.keyboard)})</option>`)
     .join("");
   $("#profile-sub").textContent = "— " + (state.data?.profile?.keyboard || json.active || "");
+  if (online) {
+    const auth = $("#auth");
+    auth.textContent = json.user ? `Sair (${json.user})` : "Entrar com GitHub";
+    auth.href = json.user ? "/api/auth/logout" : "/api/auth/login";
+  }
 }
 
 async function selectProfile(name) {
@@ -67,7 +77,7 @@ async function selectProfile(name) {
   if (ok) {
     state.data = json; state.active = 0; state.selected = null;
     await refreshProfiles(); render(); flash("Perfil ativo: " + name);
-  } else flash("Falha ao trocar de perfil: " + (json.error || ""), true);
+  } else { flash("Falha ao trocar de perfil: " + (json.error || ""), true); refreshProfiles(); }
 }
 
 function openNewProfile() {
@@ -116,7 +126,18 @@ function legend(b) {
   if (entry && entry.params[0] && entry.params[0].type === "layer") {
     return { tap: `→L${p[0]}`, hold: b.ref };
   }
-  return { tap: p.map(prettyKey).join(" "), hold: entry ? b.ref : undefined };
+  // `kp` é o caso comum: sem rótulo de behavior pra não poluir o board.
+  return { tap: p.map(prettyKey).join(" "), hold: entry && b.ref !== "kp" ? b.ref : undefined };
+}
+
+// Família da tecla (só cor no board): layer, hold-tap, modificador ou função do firmware.
+const MOD_KEY = /SHIFT|SHFT|CTRL|CONTROL|ALT|GUI|CMD|COMMAND/;
+function keyKind(b) {
+  const entry = behaviorEntry(b.ref);
+  if (entry?.params.some((p) => p.type === "layer")) return "k-layer";
+  if (b.params.length >= 2) return "k-hold";
+  if (b.ref === "kp" || b.ref === "sk") return MOD_KEY.test(b.params[0] || "") ? "k-mod" : "k-key";
+  return "k-fn";
 }
 
 // ---- render ----
@@ -202,6 +223,9 @@ function boardSize(el) {
   const vb = state.data.layout.viewBox;
   el.style.width = vb.w * SCALE + "px";
   el.style.height = vb.h * SCALE + "px";
+  // Ocupa a largura disponível (0 = contêiner ainda oculto, ex.: diálogo fechado).
+  const room = el.parentElement.clientWidth;
+  el.style.zoom = room ? Math.min(1.6, Math.max(0.4, room / (vb.w * SCALE))) : 1;
 }
 
 function renderBoard() {
@@ -216,7 +240,7 @@ function renderBoard() {
     const div = document.createElement("div");
     const leg = legend(b);
     const cls = ["key"];
-    if (leg.cls) cls.push(leg.cls);
+    cls.push(leg.cls || keyKind(b));
     if (!state.tester && state.selected === pos) cls.push("selected");
     if (state.tester && state.pressed.has(pos)) cls.push("pressed");
     div.className = cls.join(" ");
@@ -492,7 +516,7 @@ function drawVisualBoard(board, layer, layerDiff) {
     const div = document.createElement("div");
     const leg = legend(b);
     const cls = ["key"];
-    if (leg.cls) cls.push(leg.cls);
+    cls.push(leg.cls || keyKind(b));
     const ch = changeByPos.get(pos);
     if (ch) cls.push("diff-" + ch.kind);
     div.className = cls.join(" ");
@@ -625,7 +649,7 @@ async function monitorBuild(branch) {
       const { json: fw } = await api(`/api/build/firmware?run=${json.runId}`);
       const box = $("#build-firmware");
       box.innerHTML = fw.ok && fw.files.length
-        ? "Firmware: " + fw.files.map((n) => `<a href="/api/build/firmware/download?run=${json.runId}&name=${encodeURIComponent(n)}">⬇ ${escapeHtml(n)}</a>`).join(" · ")
+        ? "Firmware: " + fw.files.map((n) => `<a href="${escapeHtml(fw.urls?.[n] || `/api/build/firmware/download?run=${json.runId}&name=${encodeURIComponent(n)}`)}">⬇ ${escapeHtml(n)}</a>`).join(" · ")
         : `Sem artefato pra baixar (expirado ou sem permissão).${runLink}`;
     } else {
       area.innerHTML = `<p class="pos">❌ Build falhou (${escapeHtml(json.conclusion || "")})${runLink} · <a id="build-log-link">ver erro</a></p><pre id="build-log" class="diff hidden"></pre>`;
@@ -948,5 +972,13 @@ $("#pv-visual").onclick = () => setPreviewView("visual");
 $("#pv-text").onclick = () => setPreviewView("text");
 $("#preview-save").onclick = async () => { await save(); $("#preview-dialog").close(); };
 $("#close-preview").onclick = () => $("#preview-dialog").close();
+
+// Online: sem disco nem perfis locais; o repo vem do login com GitHub.
+if (online) {
+  for (const id of ["#cheatsheet", "#new-profile", "#reload"]) $(id).classList.add("hidden");
+  $("#auth").classList.remove("hidden");
+}
+
+window.addEventListener("resize", () => state.data && boardSize($("#board")));
 
 load();
