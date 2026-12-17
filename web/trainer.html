@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KeebHub — treino de digitação</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="booting">
+    <header>
+      <div class="topbar">
+        <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
+        <nav class="nav"><a href="/">Início</a><a href="/editor">Editor</a><a href="/trainer" class="active" aria-current="page">Treino</a></nav>
+      </div>
+    </header>
+
+    <main class="trainer">
+      <div class="tr-bar">
+        <div id="tr-modes" class="layers"></div>
+        <select id="tr-lang" aria-label="Idioma das palavras"><option value="pt">Português</option><option value="en">English</option></select>
+        <dl class="tr-stats">
+          <div><dt>ppm</dt><dd id="tr-wpm">0</dd></div>
+          <div><dt>precisão</dt><dd id="tr-acc">100%</dd></div>
+          <div><dt>melhor</dt><dd id="tr-best">—</dd></div>
+        </dl>
+      </div>
+
+      <div id="tr-text" class="tr-text" aria-live="off"></div>
+      <div id="tr-result" class="tr-result hidden">
+        <p id="tr-summary"></p>
+        <button id="tr-again" class="primary">De novo (Enter)</button>
+      </div>
+      <p id="tr-hint" class="tr-hint"></p>
+
+      <div class="showcase flat">
+        <div class="sc-bar"><span id="tr-tabs" class="sc-tabs"></span><span id="tr-profile" class="sc-file"></span></div>
+        <div id="tr-board" class="sc-board"></div>
+      </div>
+      <p class="hint">Digite o texto acima. O teclado mostra a tecla do seu keymap:
+        <span class="chip k-hold">próxima tecla</span><span class="chip k-layer">layer a segurar</span><span class="chip k-mod">Shift</span>
+        · <kbd>Esc</kbd> ou <kbd>Tab</kbd> sorteia outro texto. O keymap é o do perfil ativo no Editor.</p>
+    </main>
+
+    <script type="module" src="/trainer.js"></script>
+  </body>
+</html>

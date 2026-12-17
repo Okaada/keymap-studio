@@ -53,3 +53,31 @@ export function kindOf(b, catalog) {
   if (b.ref === "kp" || b.ref === "sk") return MOD_KEY.test(b.params[0] || "") ? "k-mod" : "k-key";
   return "k-fn";
 }
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (n) => +n.toFixed(3) + "%";
+
+// Teclado como HTML fluido (posições em %): escala com a largura do contêiner sem
+// script. `extra(pos)` devolve classes adicionais por tecla. → { html, ratio }.
+export function boardHtml(layout, bindings, catalog, extra = () => "") {
+  const GAP = 6, PAD = 22;
+  // Recorta no retângulo que as teclas ocupam (o viewBox do layout sobra embaixo).
+  const x0 = Math.min(...layout.keys.map((k) => k.x - k.w / 2)) - PAD;
+  const y0 = Math.min(...layout.keys.map((k) => k.y - k.h / 2)) - PAD;
+  const W = Math.max(...layout.keys.map((k) => k.x + k.w / 2)) + PAD - x0;
+  const H = Math.max(...layout.keys.map((k) => k.y + k.h / 2)) + PAD * 1.6 - y0; // folga: teclas de polegar giradas
+  const keys = layout.keys.map((k, pos) => {
+    const b = bindings[pos] || { ref: "none", params: [] };
+    const leg = legendOf(b, catalog);
+    const style = [
+      `left:${pct(((k.x - k.w / 2 + GAP / 2 - x0) / W) * 100)}`,
+      `top:${pct(((k.y - k.h / 2 + GAP / 2 - y0) / H) * 100)}`,
+      `width:${pct(((k.w - GAP) / W) * 100)}`,
+      `height:${pct(((k.h - GAP) / H) * 100)}`,
+      k.r ? `rotate:${k.r}deg` : "",
+    ].filter(Boolean).join(";");
+    return `<span class="key ${leg.cls || kindOf(b, catalog)} ${extra(pos)}" style="${style}"><span class="tap">${esc(leg.tap)}</span>` +
+      (leg.hold ? `<span class="hold">${esc(leg.hold)}</span>` : "") + "</span>";
+  });
+  return { html: keys.join(""), ratio: `${Math.round(W)}/${Math.round(H)}` };
+}
