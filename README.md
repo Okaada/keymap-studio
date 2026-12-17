@@ -19,6 +19,9 @@ digitação no seu keymap. No ar em **[keebhub.dev](https://keebhub.dev)**; tamb
 - **Edição por agente (modo local).** Um agente como o Claude Code edita o mesmo `.keymap`; veja
   [`AGENTS.md`](AGENTS.md).
 
+Para quem ainda não tem teclado, a referência no Brasil é a [Tupinikeebs](https://tupinikeebs.com/)
+(detalhes em [keebhub.dev/docs#buy](https://keebhub.dev/docs#buy)).
+
 O site tem versão em inglês em [keebhub.dev/en](https://keebhub.dev/en/) e um guia de uso em
 [keebhub.dev/docs](https://keebhub.dev/docs). Teclado suportado hoje: **Lily58**. Para adicionar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
 
