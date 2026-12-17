@@ -2,11 +2,12 @@
 // local. O keymap em edição é um rascunho no localStorage; o repo de build é acessado
 // pela API do GitHub via proxy `/api/gh/*` (o token fica num cookie HttpOnly).
 
-import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts } from "/src/keymap/session.js";
+import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts } from "./src/keymap/session.js";
 
 // shortcut: só os layouts empacotados em /src/layout; derivar do physical layout do
 // ZMK quando houver demanda por outros teclados.
 const LAYOUTS = ["lily58"];
+const asset = (path) => new URL(path, import.meta.url); // mesma pasta versionada deste módulo
 const DEMO = "demo";
 const NO_REPO = "Entre com o GitHub e escolha um repositório zmk-config para usar o build.";
 
@@ -60,7 +61,7 @@ async function activate(name) {
   let p, base;
   if (name === DEMO) {
     p = { name, keyboard: "lily58", keymapPath: "lily58.keymap" };
-    base = () => fetch("/lily58.example.keymap").then((r) => r.text());
+    base = () => fetch(asset("lily58.example.keymap")).then((r) => r.text());
   } else {
     const [repo, dir] = await Promise.all([
       gh(`repos/${name}`),
@@ -72,7 +73,7 @@ async function activate(name) {
     base = async () => (await remoteFile(p)).text;
   }
   const [layout, text] = await Promise.all([
-    fetch(`/src/layout/${p.keyboard}.layout.json`).then((r) => r.json()),
+    fetch(asset(`src/layout/${p.keyboard}.layout.json`)).then((r) => r.json()),
     localStorage.getItem(draftKey(name)) ?? base(),
   ]);
   Object.assign(st, { profile: p, layout, text, session: openSession(text) });

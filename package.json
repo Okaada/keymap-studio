@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "build:web": "rm -rf dist && mkdir -p dist/src && cp -R web/. dist/ && cp -R src/keymap src/layout dist/src/ && rm dist/src/keymap/cheatsheet.js && cp keymaps/lily58.example.keymap dist/ && mv dist/index.html dist/editor.html && mv dist/home.html dist/index.html && node scripts/render-home.mjs"
+    "build:web": "node scripts/build-web.mjs && node scripts/render-home.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -1,5 +1,5 @@
 // Frontend do configurador visual (vanilla ES modules).
-import { legendOf, kindOf } from "/legend.js";
+import { legendOf, kindOf } from "./legend.js";
 const SCALE = 1.0;
 const KEY_GAP = 6; // espaçamento visual entre teclas (tecla desenhada menor que a célula)
 
@@ -14,9 +14,9 @@ const state = {
 
 const $ = (sel) => document.querySelector(sel);
 
-// Modo online (site estático): `/online.js` implementa as rotas no browser. O servidor
-// local não serve esse arquivo, então o import falha e a API é o próprio servidor.
-const online = await import("/online.js").catch(() => null);
+// Modo online (site estático): `online.js`, ao lado deste arquivo, implementa as rotas no
+// browser. O servidor local não serve esse arquivo: o import falha e a API é o servidor.
+const online = await import("./online.js").catch(() => null);
 
 async function api(path, opts) {
   if (online) return online.api(path, opts);
