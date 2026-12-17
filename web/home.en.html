@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KeebHub — custom keyboards, your way</title>
+    <meta name="description" content="A visual ZMK keymap editor in the browser: edit your keys, KeebHub opens the PR on your repository and GitHub Actions builds the firmware." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="https://keebhub.dev/en/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
+        <nav class="nav"><a href="/en/" class="active" aria-current="page">Home</a><a href="/en/editor">Editor</a><a href="/en/trainer">Trainer</a><a href="/en/docs">Docs</a></nav>
+        <span class="spacer"></span>
+        <a id="lang" class="lang" href="/" title="Ver em português">PT</a>
+        <a id="auth" class="hidden" href="/api/auth/login">Sign in with GitHub</a>
+      </div>
+    </header>
+
+    <main class="home">
+      <section class="hero">
+        <p class="eyebrow">Custom keyboards · ZMK</p>
+        <h2>Your keyboard, your way.<br />No hand-editing <code>.keymap</code> files.</h2>
+        <p class="lede">KeebHub is a visual ZMK keymap editor that runs in the browser. You change the keys,
+          it opens the pull request on your repository and GitHub Actions builds the firmware.</p>
+        <div class="cta">
+          <a class="btn-primary" href="/api/auth/login">Sign in with GitHub</a>
+          <a class="btn-ghost" href="/en/editor">Try it without signing in</a>
+        </div>
+      </section>
+
+      <!--SHOWCASE-->
+
+      <section class="features">
+        <article>
+          <span class="glyph k-hold" aria-hidden="true">⌥</span>
+          <h3>Visual editor</h3>
+          <p>Layers, hold-tap, macros and behaviors right on the keyboard drawing, with a visual diff before you save.</p>
+        </article>
+        <article>
+          <span class="glyph k-layer" aria-hidden="true">↑</span>
+          <h3>Builds on your GitHub</h3>
+          <p>Every change becomes a PR on your <code>zmk-config</code>. The firmware comes from your own Actions, ready to download.</p>
+        </article>
+        <article>
+          <span class="glyph k-mod" aria-hidden="true">✦</span>
+          <h3>Guides and where to order <span class="soon">soon</span></h3>
+          <p>Build tips and pointers to builders and shops, in Portuguese and English.</p>
+        </article>
+      </section>
+
+      <section class="how">
+        <h3>How it works</h3>
+        <ol class="steps">
+          <li><strong>Sign in with GitHub</strong>No new account: your GitHub account is the login.</li>
+          <li><strong>Pick the repository</strong>Install the app on your <code>zmk-config</code> only. It is the only one KeebHub can see.</li>
+          <li><strong>Edit and download</strong>Change the keys, send the PR and download the firmware when the build finishes.</li>
+        </ol>
+      </section>
+
+      <p class="fine">Lily58 is supported today. Questions about usage: <a href="/en/docs">documentation</a>.</p>
+    </main>
+    <footer class="site-foot">For professional inquiries or to see my work:
+      <a href="https://okadasystems.com.br/en/" rel="noopener">okadasystems.com.br</a> ·
+      <a href="https://github.com/Okaada/keebhub" rel="noopener">open source</a></footer>
+
+    <script type="module" src="/header.js"></script>
+  </body>
+</html>

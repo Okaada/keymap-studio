@@ -13,7 +13,6 @@ const api = online ? online.api : async (path) => {
   const res = await fetch(path);
   return { ok: res.ok, json: await res.json().catch(() => ({})) };
 };
-if (!online) document.querySelector('.nav a[href="/"]')?.remove(); // local não tem home
 
 // Histórico por caractere (acertos/erros), acumulado entre rodadas: alimenta o coach.
 const STATS_KEY = "ks.train.stats";
@@ -29,7 +28,7 @@ const MODES = { words: "Palavras", symbols: "Números e símbolos", code: "Códi
 const st = {
   data: null, map: null, shiftPos: new Set(),
   mode: localStorage.getItem("ks.train.mode") || "words",
-  lang: localStorage.getItem("ks.train.lang") || "pt",
+  lang: localStorage.getItem("ks.train.lang") || (document.documentElement.lang === "en" ? "en" : "pt"),
   text: "", i: 0, errors: 0, miss: new Map(), start: null, end: null, custom: null,
 };
 
