@@ -311,3 +311,25 @@ kbd { display: inline-block; min-width: 1.7em; padding: 1px 7px; border-radius: 
 .ways .row { margin-top: auto; }
 .ways .row input { min-width: 0; }
 .ways pre { margin: 0; white-space: pre-wrap; word-break: break-all; }
+
+/* ---- carregando: quatro keycaps sendo digitadas em sequência ---- */
+.loader { display: none; }
+.booting .loader {
+  display: flex; gap: 10px; position: fixed; inset: 0; align-items: center; justify-content: center;
+  animation: fade .25s .12s both; /* pequeno atraso: carga rápida não pisca o loader */
+}
+.loader span {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 11px;
+  font-family: var(--mono); font-size: 20px; font-weight: 600; color: #cfd4e2;
+  background: linear-gradient(180deg, #2b303d, #1e222c); border: 1px solid rgba(0,0,0,.55);
+  box-shadow: 0 5px 0 #0a0c10, 0 9px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.1);
+  animation: keypress 1.2s ease-in-out infinite;
+}
+.loader span:nth-child(2) { animation-delay: .15s; }
+.loader span:nth-child(3) { animation-delay: .3s; }
+.loader span:nth-child(4) { animation-delay: .45s; }
+@keyframes keypress {
+  0%, 40%, 100% { translate: 0 0; }
+  20% { translate: 0 5px; color: var(--accent-ink); background: var(--accent);
+        box-shadow: 0 0 0 #0a0c10, 0 0 26px rgba(245,165,36,.6), inset 0 1px 0 rgba(255,255,255,.3); }
+}
