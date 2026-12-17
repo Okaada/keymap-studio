@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KeebHub — documentation</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
+        <nav class="nav"><a href="/en/">Home</a><a href="/en/editor">Editor</a><a href="/en/trainer">Trainer</a><a href="/en/docs" class="active" aria-current="page">Docs</a></nav>
+        <span class="spacer"></span>
+        <a id="lang" class="lang" href="/docs" title="Ver em português">PT</a>
+        <a id="auth" class="hidden" href="/api/auth/login">Sign in with GitHub</a>
+      </div>
+    </header>
+
+    <main class="prose">
+      <h2>Documentation</h2>
+      <p class="lede">How to use KeebHub: from the first sign-in to firmware on your keyboard.</p>
+      <nav class="toc" aria-label="On this page"><a href="#start">Getting started</a><a href="#editor">Editor</a><a href="#build">Build</a><a href="#flash">Flashing the firmware</a><a href="#trainer">Trainer</a><a href="#coach">AI coach</a><a href="#privacy">Privacy</a><a href="#local">Running locally</a><a href="#faq">FAQ</a></nav>
+
+      <section id="start">
+        <h3>Getting started</h3>
+        <p>KeebHub edits keymaps for keyboards running <a href="https://zmk.dev" rel="noopener">ZMK</a> firmware. It does not compile anything: the GitHub Actions of <strong>your</strong> <code>zmk-config</code> repository does.</p>
+        <ol>
+          <li>No <code>zmk-config</code> yet? Create one with the <a href="https://zmk.dev/docs/user-setup" rel="noopener">ZMK User Setup</a>. The keymap must live at <code>config/lily58.keymap</code>.</li>
+          <li>Click <strong>Sign in with GitHub</strong> and authorize.</li>
+          <li>Install the app on the <code>zmk-config</code> repository <strong>only</strong>.</li>
+          <li>Open the <a href="/en/editor">Editor</a> and pick the repository in the selector next to the name.</li>
+        </ol>
+        <p>Without signing in, the Editor and the Trainer open with a sample keymap: you can explore everything except the build.</p>
+        <p class="note">Keyboard supported today: <strong>Lily58</strong>.</p>
+      </section>
+
+      <section id="editor">
+        <h3>Editor</h3>
+        <ul>
+          <li><strong>Layers</strong>: the tabs switch layers; double-click renames.</li>
+          <li><strong>Keys</strong>: click a key, choose the function and its parameters in the panel, then apply.</li>
+          <li><strong>Colours</strong>: grey = plain key, violet = modifier, amber = hold-tap, teal = layer, pink = firmware function (Bluetooth, reset).</li>
+          <li><strong>Behaviors</strong>: tune hold-tap timings or create macros, mod-morph and tap-dance.</li>
+          <li><strong>Preview</strong>: shows what will change, on the board or as text, before you save.</li>
+          <li><strong>Save</strong>: stores a draft in your browser. Nothing goes to GitHub yet.</li>
+          <li><strong>Tester</strong>: press the physical keys and see which positions respond.</li>
+        </ul>
+      </section>
+
+      <section id="build">
+        <h3>Build</h3>
+        <ol>
+          <li><strong>Send to build</strong> shows the difference between your draft and the repository.</li>
+          <li>When you confirm, KeebHub creates a branch, writes the keymap and opens a pull request.</li>
+          <li>The GitHub Actions of your repository builds it. The editor follows along and tells you when it is done (usually a few minutes).</li>
+          <li>Download <code>firmware.zip</code>. It holds one <code>.uf2</code> per half.</li>
+          <li>Happy with it? Merge the pull request on GitHub. Then use <strong>Pull from build</strong> to line your draft up with the repository.</li>
+        </ol>
+        <p class="note">Build failed? The editor shows the failing step and a link to the run. The most common cause is the <code>board</code> in <code>build.yaml</code> not matching your ZMK version.</p>
+      </section>
+
+      <section id="flash">
+        <h3>Flashing the firmware</h3>
+        <ol>
+          <li>Plug one half in over USB and double-press its reset button. It shows up as a USB drive.</li>
+          <li>Drag the <code>.uf2</code> for that half onto the drive. It ejects itself when done.</li>
+          <li>Repeat with the other half and the other file.</li>
+        </ol>
+        <p>Details and troubleshooting in the <a href="https://zmk.dev/docs/user-setup#flash-uf2-files" rel="noopener">ZMK documentation</a>.</p>
+      </section>
+
+      <section id="trainer">
+        <h3>Trainer</h3>
+        <p>The <a href="/en/trainer">Trainer</a> uses the keymap of the profile active in the Editor. For each character the board shows the key to press, the layer key to hold and whether Shift is needed.</p>
+        <ul>
+          <li><strong>Words</strong> (Portuguese or English), <strong>Numbers and symbols</strong> and <strong>Code</strong>.</li>
+          <li><kbd>Esc</kbd> or <kbd>Tab</kbd> draws a new text; <kbd>Enter</kbd> repeats at the end of a round.</li>
+          <li>Only text your keymap can actually type is shown.</li>
+          <li>Portuguese comes without accents: accents depend on the system layout, not on the keymap.</li>
+        </ul>
+      </section>
+
+      <section id="coach">
+        <h3>AI coach</h3>
+        <p>Optional. An AI model reads your typing mistakes, builds a tailored drill and suggests keymap changes. You use your own <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> account and pay only for what you use there.</p>
+        <ol>
+          <li><strong>Connect with OpenRouter</strong>: one click. OpenRouter creates a key just for KeebHub, with a spend limit and expiry you confirm.</li>
+          <li><strong>Paste a key</strong> <code>sk-or-…</code>. Create one just for KeebHub, with a low limit.</li>
+          <li><strong>Run it on your machine</strong>: the key stays in an environment variable and never passes through the site. See <a href="#local">Running locally</a>.</li>
+        </ol>
+        <p>Before sending, open <strong>What will be sent</strong> to see the exact content.</p>
+      </section>
+
+      <section id="privacy">
+        <h3>Privacy</h3>
+        <ul>
+          <li>KeebHub has no database. Drafts and training stats stay in your browser.</li>
+          <li>Sign-in is a GitHub App: it only sees the repositories you install it on.</li>
+          <li>The GitHub token and the OpenRouter key live in cookies that page JavaScript cannot read. The server relays calls and stores neither.</li>
+          <li>The coach sends only the keymap and per-key error counts.</li>
+          <li>To revoke: GitHub → Settings → Applications; OpenRouter → Keys.</li>
+        </ul>
+        <p>Technical details in <a href="https://github.com/Okaada/keymap-studio/blob/main/docs/seguranca.md" rel="noopener">docs/seguranca.md</a> (in Portuguese).</p>
+      </section>
+
+      <section id="local">
+        <h3>Running locally</h3>
+        <p>The same editor runs on your machine, editing a <code>.keymap</code> file on disk. Needs Node 20 or newer.</p>
+        <pre class="diff">git clone https://github.com/Okaada/keymap-studio
+cd keymap-studio
+cp config.example.json config.json
+npm start</pre>
+        <p>Open <code>http://127.0.0.1:5173</code>. Local mode also has a PDF cheatsheet and AI-agent editing; the repository README covers profiles and the build repository. The local interface is in Portuguese.</p>
+      </section>
+
+      <section id="faq">
+        <h3>FAQ</h3>
+        <dl>
+          <dt>My repository is not in the selector.</dt>
+          <dd>The app is not installed on it. GitHub → Settings → Applications → Installed GitHub Apps → Configure → tick <code>zmk-config</code>.</dd>
+          <dt>It says there is no supported keymap.</dt>
+          <dd>KeebHub looks for <code>config/lily58.keymap</code>. Other keyboards are not supported yet.</dd>
+          <dt>I got signed out.</dt>
+          <dd>A session lasts 8 hours. Sign in again: your draft is still in the browser.</dd>
+          <dt>Do I lose my draft if I close the tab?</dt>
+          <dd>No, as long as you clicked Save. It stays in the browser on that computer; clearing site data removes it.</dd>
+          <dt>The PR changed more lines than the key I edited.</dt>
+          <dd>Known: when a layer changes, its <code>bindings</code> block is rewritten without the column alignment. The result is equivalent.</dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="site-foot">For professional inquiries or to see my work:
+      <a href="https://okadasystems.com.br/en/" rel="noopener">okadasystems.com.br</a> ·
+      <a href="https://github.com/Okaada/keymap-studio" rel="noopener">open source</a></footer>
+
+    <script type="module" src="/header.js"></script>
+  </body>
+</html>

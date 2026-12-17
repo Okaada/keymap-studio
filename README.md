@@ -19,7 +19,8 @@ digitação no seu keymap. No ar em **[keebhub.dev](https://keebhub.dev)**; tamb
 - **Edição por agente (modo local).** Um agente como o Claude Code edita o mesmo `.keymap`; veja
   [`AGENTS.md`](AGENTS.md).
 
-Teclado suportado hoje: **Lily58**. Para adicionar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
+O site tem versão em inglês em [keebhub.dev/en](https://keebhub.dev/en/) e um guia de uso em
+[keebhub.dev/docs](https://keebhub.dev/docs). Teclado suportado hoje: **Lily58**. Para adicionar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
 
 ## Dois jeitos de usar
 
@@ -149,6 +150,13 @@ Para testar contra uma cópia do keymap: `ZMK_KEYMAP_PATH=/tmp/x.keymap npm star
 - [`AGENTS.md`](AGENTS.md): regras para editar o `.keymap` por agente.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): convenções e pull requests.
 - `openspec/`: especificações do editor local.
+
+### Idiomas
+
+O português é a fonte. Home e docs têm um arquivo por idioma (`web/home.en.html`,
+`web/docs.en.html`). Editor e treino são traduzidos em tempo de execução por `web/i18n.js`, a
+partir do dicionário `web/en.js`: um texto novo no app aparece em português em `/en/` até ganhar
+uma entrada lá.
 
 ## Licença
 

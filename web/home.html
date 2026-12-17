@@ -5,15 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>KeebHub — teclados custom, do seu jeito</title>
     <meta name="description" content="Editor visual de keymaps ZMK no navegador: edite as teclas, o KeebHub abre o PR no seu repositório e o GitHub Actions compila o firmware." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="https://keebhub.dev/en/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/" />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
       <div class="topbar">
         <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
-        <nav id="nav" class="nav"><a href="/" class="active" aria-current="page">Início</a><a href="/editor">Editor</a><a href="/trainer">Treino</a></nav>
+        <nav class="nav"><a href="/" class="active" aria-current="page">Início</a><a href="/editor">Editor</a><a href="/trainer">Treino</a><a href="/docs">Docs</a></nav>
         <span class="spacer"></span>
-        <a id="auth" href="/api/auth/login">Entrar com GitHub</a>
+        <a id="lang" class="lang" href="/en/" title="Switch to English">EN</a>
+        <a id="auth" class="hidden" href="/api/auth/login">Entrar com GitHub</a>
       </div>
     </header>
 
@@ -58,8 +62,12 @@
         </ol>
       </section>
 
-      <footer class="fine">Código aberto em
-        <a href="https://github.com/Okaada/keymap-studio" rel="noopener">github.com/Okaada/keymap-studio</a> · hoje com suporte ao Lily58.</footer>
+      <p class="fine">Hoje com suporte ao Lily58. Dúvidas de uso: <a href="/docs">documentação</a>.</p>
     </main>
+    <footer class="site-foot">Contato profissional ou para conhecer meu trabalho:
+      <a href="https://okadasystems.com.br" rel="noopener">okadasystems.com.br</a> ·
+      <a href="https://github.com/Okaada/keymap-studio" rel="noopener">código aberto</a></footer>
+
+    <script type="module" src="/header.js"></script>
   </body>
 </html>

@@ -42,14 +42,6 @@ async function refreshProfiles() {
     .map((p) => `<option value="${escapeHtml(p.name)}" ${p.name === json.active ? "selected" : ""}>${escapeHtml(p.name)} (${escapeHtml(p.keyboard)})</option>`)
     .join("");
   $("#profile-sub").textContent = "— " + (state.data?.profile?.keyboard || json.active || "");
-  if (online) {
-    const auth = $("#auth");
-    auth.textContent = json.user ? `Sair (${json.user})` : "Entrar com GitHub";
-    // Sair é POST (o endpoint recusa GET e outras origens); entrar é navegação normal.
-    auth.onclick = json.user
-      ? async (e) => { e.preventDefault(); await fetch("/api/auth/logout", { method: "POST" }); location.reload(); }
-      : null;
-  }
 }
 
 async function selectProfile(name) {
@@ -931,7 +923,6 @@ $("#close-preview").onclick = () => $("#preview-dialog").close();
 // Online: sem disco nem perfis locais; o repo vem do login com GitHub.
 if (online) {
   for (const id of ["#cheatsheet", "#new-profile", "#reload"]) $(id).classList.add("hidden");
-  for (const id of ["#auth", "#nav"]) $(id).classList.remove("hidden");
 }
 
 window.addEventListener("resize", () => state.data && boardSize($("#board")));

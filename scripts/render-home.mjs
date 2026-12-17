@@ -20,8 +20,9 @@ const html = `<div class="showcase" aria-hidden="true">
         <div class="sc-board" style="aspect-ratio:${board.ratio}">${board.html}</div>
       </div>`;
 
-const file = "dist/index.html";
-const page = await readFile(file, "utf8");
-if (!page.includes(MARK)) throw new Error(`${file}: marcador ${MARK} não encontrado`);
-await writeFile(file, page.replace(MARK, html));
+for (const file of ["dist/index.html", "dist/en/index.html"]) {
+  const page = await readFile(file, "utf8");
+  if (!page.includes(MARK)) throw new Error(`${file}: marcador ${MARK} não encontrado`);
+  await writeFile(file, page.replace(MARK, html));
+}
 console.log(`home: teclado de vitrine com ${layout.keys.length} teclas`);

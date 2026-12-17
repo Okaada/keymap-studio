@@ -4,13 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>KeebHub — treino de digitação</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body class="booting">
     <header>
       <div class="topbar">
         <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
-        <nav class="nav"><a href="/">Início</a><a href="/editor">Editor</a><a href="/trainer" class="active" aria-current="page">Treino</a></nav>
+        <nav class="nav"><a href="/">Início</a><a href="/editor">Editor</a><a href="/trainer" class="active" aria-current="page">Treino</a><a href="/docs">Docs</a></nav>
+        <span class="spacer"></span>
+        <a id="lang" class="lang" href="/en/trainer" title="Switch to English">EN</a>
+        <a id="auth" class="hidden" href="/api/auth/login">Entrar com GitHub</a>
       </div>
     </header>
 
@@ -98,6 +102,12 @@ OPENROUTER_API_KEY=sk-or-… npm start</pre>
         · <kbd>Esc</kbd> ou <kbd>Tab</kbd> sorteia outro texto. O keymap é o do perfil ativo no Editor.</p>
     </main>
 
+    <footer class="site-foot">Contato profissional ou para conhecer meu trabalho:
+      <a href="https://okadasystems.com.br" rel="noopener">okadasystems.com.br</a> ·
+      <a href="https://github.com/Okaada/keymap-studio" rel="noopener">código aberto</a></footer>
+
+    <script type="module" src="/i18n.js"></script>
+    <script type="module" src="/header.js"></script>
     <script type="module" src="/trainer.js"></script>
   </body>
 </html>

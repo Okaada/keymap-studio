@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KeebHub — documentação</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
+        <nav class="nav"><a href="/">Início</a><a href="/editor">Editor</a><a href="/trainer">Treino</a><a href="/docs" class="active" aria-current="page">Docs</a></nav>
+        <span class="spacer"></span>
+        <a id="lang" class="lang" href="/en/docs" title="Switch to English">EN</a>
+        <a id="auth" class="hidden" href="/api/auth/login">Entrar com GitHub</a>
+      </div>
+    </header>
+
+    <main class="prose">
+      <h2>Documentação</h2>
+      <p class="lede">Como usar o KeebHub: do primeiro login ao firmware no teclado.</p>
+      <nav class="toc" aria-label="Nesta página"><a href="#start">Começando</a><a href="#editor">Editor</a><a href="#build">Build</a><a href="#flash">Gravar o firmware</a><a href="#trainer">Treino</a><a href="#coach">Coach com IA</a><a href="#privacy">Privacidade</a><a href="#local">Rodar local</a><a href="#faq">FAQ</a></nav>
+
+      <section id="start">
+        <h3>Começando</h3>
+        <p>O KeebHub edita keymaps de teclados com firmware <a href="https://zmk.dev" rel="noopener">ZMK</a>. Ele não compila nada: quem compila é o GitHub Actions do <strong>seu</strong> repositório <code>zmk-config</code>.</p>
+        <ol>
+          <li>Não tem um <code>zmk-config</code>? Crie um seguindo o <a href="https://zmk.dev/docs/user-setup" rel="noopener">ZMK User Setup</a>. O keymap precisa estar em <code>config/lily58.keymap</code>.</li>
+          <li>Clique <strong>Entrar com GitHub</strong> e autorize.</li>
+          <li>Instale o app <strong>somente</strong> no repositório <code>zmk-config</code>.</li>
+          <li>Abra o <a href="/editor">Editor</a> e escolha o repositório no seletor ao lado do nome.</li>
+        </ol>
+        <p>Sem login, o Editor e o Treino abrem com um keymap de exemplo: dá para explorar tudo, menos o build.</p>
+        <p class="note">Teclado suportado hoje: <strong>Lily58</strong>.</p>
+      </section>
+
+      <section id="editor">
+        <h3>Editor</h3>
+        <ul>
+          <li><strong>Layers</strong>: as abas trocam de layer; duplo-clique renomeia.</li>
+          <li><strong>Teclas</strong>: clique numa tecla, escolha a função e os parâmetros no painel e aplique.</li>
+          <li><strong>Cores</strong>: cinza = tecla comum, violeta = modificador, âmbar = hold-tap, verde-água = layer, rosa = função do firmware (Bluetooth, reset).</li>
+          <li><strong>Behaviors</strong>: ajuste tempos de hold-tap ou crie macros, mod-morph e tap-dance.</li>
+          <li><strong>Pré-visualizar</strong>: mostra o que vai mudar, no teclado ou em texto, antes de salvar.</li>
+          <li><strong>Salvar</strong>: guarda um rascunho no seu navegador. Nada vai para o GitHub ainda.</li>
+          <li><strong>Tester</strong>: aperte as teclas físicas e veja quais posições respondem.</li>
+        </ul>
+      </section>
+
+      <section id="build">
+        <h3>Build</h3>
+        <ol>
+          <li><strong>Enviar pro build</strong> mostra a diferença entre o rascunho e o repositório.</li>
+          <li>Ao confirmar, o KeebHub cria um branch, grava o keymap e abre um pull request.</li>
+          <li>O GitHub Actions do seu repositório compila. O editor acompanha e avisa quando terminar (costuma levar poucos minutos).</li>
+          <li>Baixe o <code>firmware.zip</code>. Dentro há um <code>.uf2</code> para cada metade.</li>
+          <li>Gostou do resultado? Faça o merge do pull request no GitHub. Depois use <strong>Puxar do build</strong> para alinhar o rascunho com o repositório.</li>
+        </ol>
+        <p class="note">Build falhou? O editor mostra o passo que quebrou e o link do run. O erro mais comum é o <code>board</code> do <code>build.yaml</code> não casar com a versão do ZMK.</p>
+      </section>
+
+      <section id="flash">
+        <h3>Gravar o firmware</h3>
+        <ol>
+          <li>Conecte uma metade por USB e aperte o botão de reset duas vezes. Ela aparece como um pendrive.</li>
+          <li>Arraste o <code>.uf2</code> daquela metade para o pendrive. Ele some sozinho quando termina.</li>
+          <li>Repita com a outra metade e o outro arquivo.</li>
+        </ol>
+        <p>Detalhes e solução de problemas na <a href="https://zmk.dev/docs/user-setup#flash-uf2-files" rel="noopener">documentação do ZMK</a>.</p>
+      </section>
+
+      <section id="trainer">
+        <h3>Treino</h3>
+        <p>O <a href="/trainer">Treino</a> usa o keymap do perfil ativo no Editor. A cada caractere o teclado mostra a tecla a apertar, a tecla de layer a segurar e se precisa de Shift.</p>
+        <ul>
+          <li><strong>Palavras</strong> (português ou inglês), <strong>Números e símbolos</strong> e <strong>Código</strong>.</li>
+          <li><kbd>Esc</kbd> ou <kbd>Tab</kbd> sorteia outro texto; <kbd>Enter</kbd> repete ao fim da rodada.</li>
+          <li>Só aparecem textos que o seu keymap consegue digitar.</li>
+          <li>O português vem sem acentos: acento depende do layout do sistema, não do keymap.</li>
+        </ul>
+      </section>
+
+      <section id="coach">
+        <h3>Coach com IA</h3>
+        <p>Opcional. Um modelo de IA lê seus erros de digitação, monta um treino sob medida e sugere mudanças no keymap. Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> e paga só o que consumir lá.</p>
+        <ol>
+          <li><strong>Conectar com OpenRouter</strong>: um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</li>
+          <li><strong>Colar uma chave</strong> <code>sk-or-…</code>. Crie uma só para o KeebHub, com teto baixo.</li>
+          <li><strong>Rodar na sua máquina</strong>: a chave fica numa variável de ambiente e não passa pelo site. Veja <a href="#local">Rodar local</a>.</li>
+        </ol>
+        <p>Antes de enviar, abra <strong>O que será enviado</strong> para ver o conteúdo exato.</p>
+      </section>
+
+      <section id="privacy">
+        <h3>Privacidade</h3>
+        <ul>
+          <li>O KeebHub não tem banco de dados. Rascunhos e estatísticas de treino ficam no seu navegador.</li>
+          <li>O login é um GitHub App: ele só enxerga os repositórios em que você o instalar.</li>
+          <li>O token do GitHub e a chave do OpenRouter ficam em cookies que o JavaScript da página não lê. O servidor repassa as chamadas e não grava nenhum dos dois.</li>
+          <li>O coach envia só o keymap e os contadores de erro por tecla.</li>
+          <li>Para revogar: GitHub → Settings → Applications; OpenRouter → Keys.</li>
+        </ul>
+        <p>Detalhes técnicos em <a href="https://github.com/Okaada/keymap-studio/blob/main/docs/seguranca.md" rel="noopener">docs/seguranca.md</a>.</p>
+      </section>
+
+      <section id="local">
+        <h3>Rodar local</h3>
+        <p>O mesmo editor roda na sua máquina, editando um arquivo <code>.keymap</code> em disco. Requer Node 20 ou mais novo.</p>
+        <pre class="diff">git clone https://github.com/Okaada/keymap-studio
+cd keymap-studio
+cp config.example.json config.json
+npm start</pre>
+        <p>Abra <code>http://127.0.0.1:5173</code>. O modo local tem ainda cheatsheet em PDF e edição por agente de IA; o README do repositório explica perfis e o repositório de build.</p>
+      </section>
+
+      <section id="faq">
+        <h3>FAQ</h3>
+        <dl>
+          <dt>Meu repositório não aparece no seletor.</dt>
+          <dd>O app não está instalado nele. GitHub → Settings → Applications → Installed GitHub Apps → Configure → marque o <code>zmk-config</code>.</dd>
+          <dt>Aparece “não tem um keymap suportado”.</dt>
+          <dd>O KeebHub procura <code>config/lily58.keymap</code>. Outros teclados ainda não são suportados.</dd>
+          <dt>Fui deslogado.</dt>
+          <dd>A sessão dura 8 horas. Entre de novo: o rascunho continua no navegador.</dd>
+          <dt>Perco o rascunho se fechar a aba?</dt>
+          <dd>Não, desde que tenha clicado em Salvar. Ele fica no navegador daquele computador; limpar os dados do site apaga.</dd>
+          <dt>O PR mudou mais linhas do que a tecla que eu troquei.</dt>
+          <dd>Conhecido: ao alterar uma layer, o bloco de <code>bindings</code> dela é reescrito sem o alinhamento em colunas. O resultado é equivalente.</dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="site-foot">Contato profissional ou para conhecer meu trabalho:
+      <a href="https://okadasystems.com.br" rel="noopener">okadasystems.com.br</a> ·
+      <a href="https://github.com/Okaada/keymap-studio" rel="noopener">código aberto</a></footer>
+
+    <script type="module" src="/header.js"></script>
+  </body>
+</html>

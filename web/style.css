@@ -333,3 +333,26 @@ kbd { display: inline-block; min-width: 1.7em; padding: 1px 7px; border-radius: 
   20% { translate: 0 5px; color: var(--accent-ink); background: var(--accent);
         box-shadow: 0 0 0 #0a0c10, 0 0 26px rgba(245,165,36,.6), inset 0 1px 0 rgba(255,255,255,.3); }
 }
+
+/* ---- idioma, rodapé, documentação ---- */
+.lang { padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); text-decoration: none; border: 1px solid var(--line); }
+.lang:hover { color: var(--text); border-color: var(--key-border); }
+.site-foot { max-width: min(1320px, 92vw); margin: 0 auto; padding: 24px 0 40px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--muted); }
+.booting .site-foot { visibility: hidden; }
+main.prose { display: block; max-width: min(820px, 92vw); margin: 0 auto; padding: clamp(36px, 5vw, 72px) 0 72px; animation: none; font-size: 16px; line-height: 1.7; color: #c9cedb; }
+.prose h2 { margin: 0; font-size: clamp(30px, 4vw, 48px); letter-spacing: -.03em; color: var(--text); }
+.prose .lede { margin: 12px 0 0; }
+.prose h3 { margin: 0 0 12px; font-size: 22px; letter-spacing: -.01em; color: var(--text); }
+.prose section { margin-top: 48px; scroll-margin-top: 80px; }
+.prose p { margin: 0 0 14px; }
+.prose li { margin-bottom: 8px; }
+.prose ol, .prose ul { margin: 0 0 14px; padding-left: 22px; }
+.prose strong { color: var(--text); }
+.prose code { padding: 1px 6px; border-radius: 6px; font-size: .9em; background: var(--panel-2); border: 1px solid var(--line); }
+.prose pre { margin: 0 0 14px; }
+.prose dt { margin-top: 16px; font-weight: 600; color: var(--text); }
+.prose dd { margin: 4px 0 0; color: var(--muted); }
+.note { padding: 12px 16px; border-radius: 12px; background: rgba(245,165,36,.07); border: 1px solid rgba(245,165,36,.25); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 26px; }
+.toc a { padding: 5px 12px; border-radius: 99px; font-size: 13px; color: var(--muted); text-decoration: none; background: var(--panel); border: 1px solid var(--line); }
+.toc a:hover { color: var(--text); border-color: var(--key-border); }

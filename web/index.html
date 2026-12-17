@@ -4,18 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>KeebHub — editor de keymap</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body class="booting">
     <header>
       <div class="topbar">
         <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub <span class="sub" id="profile-sub">—</span></h1>
-        <nav id="nav" class="nav hidden"><a href="/">Início</a><a href="/editor" class="active" aria-current="page">Editor</a><a href="/trainer">Treino</a></nav>
+        <nav class="nav"><a href="/">Início</a><a href="/editor" class="active" aria-current="page">Editor</a><a href="/trainer">Treino</a><a href="/docs">Docs</a></nav>
         <span class="profiles">
           <select id="profile-select" title="Perfil ativo"></select>
           <button id="new-profile" title="Criar um novo perfil de teclado">+ Perfil</button>
         </span>
         <span class="spacer"></span>
+        <a id="lang" class="lang" href="/en/editor" title="Switch to English">EN</a>
         <a id="auth" class="hidden" href="/api/auth/login">Entrar com GitHub</a>
       </div>
       <div class="toolbar">
@@ -193,6 +195,12 @@
       <button id="behaviors-save" class="primary apply">Salvar behaviors</button>
     </dialog>
 
+    <footer class="site-foot">Contato profissional ou para conhecer meu trabalho:
+      <a href="https://okadasystems.com.br" rel="noopener">okadasystems.com.br</a> ·
+      <a href="https://github.com/Okaada/keymap-studio" rel="noopener">código aberto</a></footer>
+
+    <script type="module" src="/i18n.js"></script>
+    <script type="module" src="/header.js"></script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>
