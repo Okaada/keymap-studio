@@ -81,3 +81,15 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'origin: https://evil.exampl
 ```
 
 `curl` não substitui abrir as páginas no navegador: ele não pega CSS ou script bloqueado por CSP.
+
+## Integração Git: atenção às configurações de build
+
+Se o projeto Pages estiver ligado ao repositório, **todo push na `main` dispara um deploy**. Ele só
+funciona com:
+
+- Build command: `npm run build:web`
+- Build output directory: `dist`
+
+Sem isso o Cloudflare publica a raiz do repositório: `/` responde 404 e o site sai do ar. Sintoma:
+`curl -s https://<domínio>/editor | grep -c '/a/'` devolve `0`. Para recuperar na hora, rode o
+deploy manual da seção 3; para corrigir de vez, ajuste os dois campos em Settings → Builds.
