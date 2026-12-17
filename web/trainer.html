@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KeebHub — treino de digitação</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="booting">
+    <header>
+      <div class="topbar">
+        <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
+        <nav class="nav"><a href="/">Início</a><a href="/editor">Editor</a><a href="/trainer" class="active" aria-current="page">Treino</a></nav>
+      </div>
+    </header>
+
+    <div class="loader" role="status" aria-label="Carregando">
+      <span>K</span><span>E</span><span>E</span><span>B</span>
+    </div>
+
+    <main class="trainer">
+      <div class="tr-bar">
+        <div id="tr-modes" class="layers"></div>
+        <select id="tr-lang" aria-label="Idioma das palavras"><option value="pt">Português</option><option value="en">English</option></select>
+        <dl class="tr-stats">
+          <div><dt>ppm</dt><dd id="tr-wpm">0</dd></div>
+          <div><dt>precisão</dt><dd id="tr-acc">100%</dd></div>
+          <div><dt>melhor</dt><dd id="tr-best">—</dd></div>
+        </dl>
+      </div>
+
+      <div id="tr-text" class="tr-text" aria-live="off"></div>
+      <div id="tr-result" class="tr-result hidden">
+        <p id="tr-summary"></p>
+        <button id="tr-again" class="primary">De novo (Enter)</button>
+      </div>
+      <p id="tr-hint" class="tr-hint"></p>
+
+      <div class="showcase flat">
+        <div class="sc-bar"><span id="tr-tabs" class="sc-tabs"></span><span id="tr-profile" class="sc-file"></span></div>
+        <div id="tr-board" class="sc-board"></div>
+      </div>
+      <section id="coach" class="coach">
+        <h2>Coach com IA <span class="soon">opcional</span></h2>
+        <div id="coach-off">
+          <p>Um modelo de IA analisa seus erros, monta um treino sob medida e sugere mudanças no keymap.
+            Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>; o KeebHub não cobra nem guarda nada.</p>
+          <div id="coach-web">
+            <div class="ways">
+              <article>
+                <h3>1 · Conectar com OpenRouter</h3>
+                <p>Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</p>
+                <a class="btn-primary" href="/api/ai/login">Conectar</a>
+              </article>
+              <article>
+                <h3>2 · Colar uma chave</h3>
+                <p>Já tem uma chave <code>sk-or-…</code>? Cole aqui. Seu gerenciador de senhas pode guardá-la.</p>
+                <form id="coach-key" class="row">
+                  <input type="text" name="username" autocomplete="username" value="openrouter" hidden />
+                  <input id="coach-key-input" type="password" name="password" autocomplete="current-password" aria-label="Chave do OpenRouter" placeholder="sk-or-…" required />
+                  <button>Usar chave</button>
+                </form>
+                <p id="coach-key-msg" class="pos"></p>
+              </article>
+              <article>
+                <h3>3 · Rodar na sua máquina</h3>
+                <p>A chave não passa pelo KeebHub: fica numa variável de ambiente no seu computador.</p>
+                <pre class="diff">git clone https://github.com/Okaada/keymap-studio
+cd keymap-studio
+OPENROUTER_API_KEY=sk-or-… npm start</pre>
+                <p class="pos">Depois abra <code>http://127.0.0.1:5173/trainer</code>.</p>
+              </article>
+            </div>
+            <details>
+              <summary>Como sua chave é tratada</summary>
+              <ul>
+                <li>Nos caminhos 1 e 2 a chave fica num cookie que o JavaScript da página não consegue ler e que só é enviado para <code>/api/ai</code>. O servidor repassa a chamada e não grava nem registra a chave.</li>
+                <li>No caminho 1 sugerimos teto de US$ 5 e validade de 30 dias; você ajusta na tela de autorização e revoga quando quiser no painel do OpenRouter. No caminho 2, crie uma chave só para o KeebHub, com teto baixo.</li>
+                <li>Só são enviados o keymap e os contadores de erro por tecla. Veja o conteúdo exato em “O que será enviado”, depois de conectar.</li>
+              </ul>
+            </details>
+          </div>
+          <p id="coach-local" class="pos hidden">Modo local: defina a variável de ambiente <code>OPENROUTER_API_KEY</code> e reinicie o servidor.</p>
+        </div>
+        <div id="coach-on" class="hidden">
+          <div class="row">
+            <select id="coach-model" aria-label="Modelo"></select>
+            <button id="coach-run" class="primary">Analisar meus erros</button>
+            <button id="coach-out">Desconectar</button>
+          </div>
+          <details id="coach-sent"><summary>O que será enviado</summary><pre id="coach-sent-body" class="diff"></pre></details>
+          <div id="coach-result" class="coach-result"></div>
+        </div>
+      </section>
+
+      <p class="hint">Digite o texto acima. O teclado mostra a tecla do seu keymap:
+        <span class="chip k-hold">próxima tecla</span><span class="chip k-layer">layer a segurar</span><span class="chip k-mod">Shift</span>
+        · <kbd>Esc</kbd> ou <kbd>Tab</kbd> sorteia outro texto. O keymap é o do perfil ativo no Editor.</p>
+    </main>
+
+    <script type="module" src="/trainer.js"></script>
+  </body>
+</html>

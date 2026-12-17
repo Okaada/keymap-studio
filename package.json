@@ -9,7 +9,8 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:web": "node scripts/build-web.mjs && node scripts/render-home.mjs"
   },
   "engines": {
     "node": ">=20"

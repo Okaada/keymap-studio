@@ -1,44 +1,111 @@
-# ZMK Visual Configurator
+# KeebHub
 
-Configurador **visual e local** de keymaps [ZMK](https://zmk.dev), editável pela UI **e por
-agente** (ex.: Claude Code), com diff visual das mudanças e export de **cheatsheet/PDF**. O
-arquivo `.keymap` é a **fonte única da verdade**: a UI e o agente editam o mesmo arquivo.
+Editor visual de keymaps [ZMK](https://zmk.dev), com build pelo seu próprio GitHub e treino de
+digitação no seu keymap. No ar em **[keebhub.dev](https://keebhub.dev)**; também roda na sua máquina.
 
-Multi-teclado via **perfis**: cada perfil aponta para um teclado/layout/keymap e, **opcionalmente**,
-um repo de build. Você troca entre eles na interface. Sem nuvem, sem dependências de runtime — só Node.
+> *English:* KeebHub is a visual ZMK keymap editor. Edit keys in the browser, it opens a pull
+> request on your `zmk-config` repo and GitHub Actions builds the firmware. It also has a typing
+> trainer that follows your own keymap. The interface and docs are in Portuguese for now.
 
-> O editor **não compila firmware**. A compilação dos `.uf2` fica num **repo de config ZMK separado**
-> (GitHub Actions) — ver ["Build de firmware"](#build-de-firmware--repo-zmk-separado-opcional). Editar,
-> behaviors, tester e cheatsheet funcionam **sem** nenhum repo de build.
+## O que faz
 
-## Pré-requisitos
+- **Editor visual.** Layers, hold-tap, macros e behaviors no desenho do teclado. Diff visual e
+  textual antes de salvar. O `.keymap` é a fonte única da verdade e só o trecho alterado é reescrito.
+- **Build no seu GitHub.** O editor abre um PR no seu repositório `zmk-config`, acompanha o
+  GitHub Actions e oferece o firmware para baixar. O KeebHub não compila nada.
+- **Treino no seu keymap.** Mostra a tecla a apertar, a layer a segurar e quando precisa de Shift.
+  Modos: palavras (PT/EN), números e símbolos, código.
+- **Coach com IA (opcional).** Analisa seus erros com um modelo da sua conta no OpenRouter.
+- **Edição por agente (modo local).** Um agente como o Claude Code edita o mesmo `.keymap`; veja
+  [`AGENTS.md`](AGENTS.md).
 
-- **Node** ≥ 20 (o servidor não tem dependências npm).
-- **[uv](https://docs.astral.sh/uv/)** — o cheatsheet roda `uvx keymap-drawer` (sem instalar nada global).
-- **rsvg-convert** (pacote `librsvg`) para gerar PDF — opcional (sem ele, o SVG ainda é gerado).
+Teclado suportado hoje: **Lily58**. Para adicionar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
+
+## Dois jeitos de usar
+
+| | Online ([keebhub.dev](https://keebhub.dev)) | Local (`npm start`) |
+|---|---|---|
+| Onde o keymap fica | Rascunho no navegador | Arquivo em disco |
+| Repo de build | API do GitHub, via login | Clone local + `git`/`gh` |
+| Login | GitHub App (só o repo que você escolher) | Não tem |
+| Cheatsheet/PDF | Não | Sim |
+| Edição por agente | Não | Sim |
+| Coach com IA | Conta do OpenRouter ou chave colada | `OPENROUTER_API_KEY` |
+
+### Online
+
+1. Abra [keebhub.dev](https://keebhub.dev) e clique **Entrar com GitHub**. Sem login, o editor
+   abre com um keymap de exemplo.
+2. Instale o app **só** no seu repositório `zmk-config`.
+3. No Editor, escolha o repositório no seletor de perfil, edite e clique **Enviar pro build**.
+
+Ainda não tem um `zmk-config`? Siga o [ZMK User Setup](https://zmk.dev/docs/user-setup). O
+repositório precisa ter o keymap em `config/<teclado>.keymap`.
+
+### Local
+
+Requisitos: **Node ≥ 20**. Sem dependências npm.
 
 ```sh
-node --version
-uvx --from keymap-drawer keymap --version   # opcional (cheatsheet)
+git clone https://github.com/Okaada/keymap-studio
+cd keymap-studio
+cp config.example.json config.json
+npm start                # http://127.0.0.1:5173
 ```
 
-## Começando (clone)
+No primeiro boot o perfil `example` (Lily58) é carregado a partir de
+`keymaps/lily58.example.keymap`.
 
-```sh
-cp config.example.json config.json       # config global: perfil ativo + porta
-npm start                                 # http://127.0.0.1:5173
-```
+Opcionais:
 
-No primeiro boot, o perfil `example` (Lily58) é carregado e o keymap é criado a partir de
-`keymaps/lily58.example.keymap`. Edite, ou crie o seu próprio perfil (abaixo).
+- [uv](https://docs.astral.sh/uv/) para o cheatsheet (`uvx keymap-drawer`) e `rsvg-convert`
+  (pacote `librsvg`) para o PDF.
+- `git` e [`gh`](https://cli.github.com) autenticado, para enviar ao repo de build.
+- `OPENROUTER_API_KEY` no ambiente, para o coach com IA.
 
-> Seus arquivos **reais** (`config.json`, `profiles/*.json`, `keymaps/*.keymap`) ficam
-> **locais** — o `.gitignore` versiona apenas os `*.example.*`. Antes do primeiro uso, versione
-> seu `.keymap` (o app reescreve ao salvar; `git checkout` reverte se algo sair errado).
+Seus arquivos reais (`config.json`, `profiles/*.json`, `keymaps/*.keymap`) são ignorados pelo git;
+só os `*.example.*` são versionados.
 
-## Perfis
+## Editor
 
-Um **perfil** (`profiles/<nome>.json`) descreve um teclado:
+- **Abas de layer** trocam a layer; duplo-clique renomeia (`display-name`).
+- **Clique numa tecla** abre o painel com behaviors e parâmetros.
+- **Cores**: tecla comum, modificador, hold-tap, layer e função de firmware.
+- **Behaviors**: editar e criar hold-tap, mod-morph, macro e outros.
+- **Pré-visualizar**: o que o Salvar vai gravar, no teclado (verde = adicionada, amarelo =
+  alterada, vermelho = removida) ou em texto.
+- **Tester**: aperte as teclas físicas para conferir o mapeamento.
+- **Enviar pro build**: mostra o diff contra o repositório, cria branch + commit + PR e acompanha
+  o build até o firmware.
+- **Puxar do build**: traz de volta a versão do repositório depois do merge.
+
+Só no modo local: **Recarregar** (relê o arquivo após uma edição do agente), **Cheatsheet** e
+**+ Perfil**.
+
+## Treino
+
+`/trainer` usa o keymap do perfil ativo no Editor. O texto só usa caracteres que o seu keymap
+consegue digitar. Acertos e erros por tecla ficam no seu navegador. `Esc` ou `Tab` sorteia outro
+texto; `Enter` repete ao fim da rodada.
+
+Limites: português sem acentos (acento depende do layout do sistema, não do keymap); pares com
+Shift assumem layout US; combos, macros e tap-dance não entram no mapa de caracteres.
+
+### Coach com IA
+
+Opcional. Usa a **sua** conta no [OpenRouter](https://openrouter.ai), por três caminhos:
+
+1. **Conectar com OpenRouter**: um clique; o OpenRouter cria uma chave só para o KeebHub, com
+   teto de gasto e validade que você confirma.
+2. **Colar uma chave** `sk-or-…`.
+3. **Local**: `OPENROUTER_API_KEY=sk-or-… npm start`. A chave não sai da sua máquina.
+
+São enviados apenas o keymap e os contadores de erro; o painel mostra o conteúdo exato antes do
+envio. Detalhes em [`docs/seguranca.md`](docs/seguranca.md).
+
+## Perfis (modo local)
+
+Um perfil (`profiles/<nome>.json`) descreve um teclado:
 
 ```json
 {
@@ -51,85 +118,38 @@ Um **perfil** (`profiles/<nome>.json`) descreve um teclado:
 }
 ```
 
-`config.json` é o config **global**: `{ "activeProfile": "<nome>", "port": 5173 }`.
+`config.json` é o config global: `{ "activeProfile": "<nome>", "port": 5173 }`. `buildRepo` é
+opcional: sem ele, editor, behaviors, tester e cheatsheet funcionam; só o envio ao build não.
 
-- **Trocar de perfil**: o seletor no cabeçalho recarrega layout/keymap/behaviors/build.
-- **Novo perfil**: botão **+ Perfil** → nome, keyboard, layout, keymapPath e (opcional) build repo.
-- **Adicionar um teclado**: forneça um JSON de layout em `src/layout/<kbd>.layout.json`
-  (posições das teclas na ordem exata dos `bindings`, com `keyCount`, `rows`, `viewBox`) e aponte
-  o perfil para ele. O Lily58 é o exemplo incluído.
-- Migração automática: um `config.json` legado (formato single-config) vira um perfil no primeiro boot.
+> O `board` no `build.yaml` do repo de build precisa casar com a versão do ZMK. No HWMv2 do
+> Zephyr 4.1, `nice_nano_v2` virou `nice_nano//zmk`. Fixar o ZMK em `config/west.yml` evita quebras.
 
-## Uso
+## Adicionar um teclado
+
+Crie `src/layout/<teclado>.layout.json` com as posições das teclas **na ordem exata dos
+`bindings`**, mais `keyCount`, `rows` e `viewBox` (use `lily58.layout.json` como modelo). No modo
+local, aponte um perfil para ele. No modo online, inclua o nome em `LAYOUTS` (`web/online.js`).
+
+## Desenvolvimento
 
 ```sh
-npm start          # sobe o servidor
-npm test           # testes (parser/serializer/validação/perfis/diffs)
+npm start            # modo local
+npm test             # node --test
+npm run build:web    # gera dist/ (site estático)
+npx wrangler pages dev dist   # site + Functions em http://localhost:8788
 ```
 
-Na UI, sobre o **perfil ativo**:
-- **Abas de layer** alternam a layer; **duplo-clique** numa aba renomeia (via `display-name`).
-- **Clique numa tecla** → a paleta mostra as funções/behaviors e parâmetros (com descrições).
-- **⚙️ Behaviors** — editar/criar behaviors configuráveis (hold-tap, mod-morph, macro, …).
-- **👁️ Pré-visualizar** — diff das mudanças pendentes antes de salvar, **visual** (teclas
-  destacadas no board: verde=add, amarelo=alterada, vermelho=removida) ou **textual**.
-- **💾 Salvar** reescreve o `.keymap` (round-trip: só o alterado muda).
-- **↻ Recarregar** relê o arquivo do disco — use depois que o **agente** editar o `.keymap`.
-- **🧪 Tester** — pressione as teclas físicas pra conferir mapeamento/resposta.
-- **🖨️ Cheatsheet** — visão de todas as layers (SVG + PDF).
+Para testar contra uma cópia do keymap: `ZMK_KEYMAP_PATH=/tmp/x.keymap npm start`.
 
-## Edição por agente
+## Documentação
 
-O agente edita o keymap do perfil ativo diretamente (veja `AGENTS.md` para as regras: contagem de
-teclas por layer, aridade de behaviors, round-trip por offset). Valide com `npm test` ou clique
-**Recarregar** na UI.
-
-## Build de firmware — repo ZMK separado (opcional)
-
-**Este editor não compila firmware.** Quem gera os `.uf2` é um **repositório de config ZMK
-separado** (o padrão da comunidade, com GitHub Actions) — o mesmo que você usaria sem este editor.
-As features de **editar keymap, behaviors, tester e cheatsheet funcionam sem ele**; só o
-envio/acompanhamento de build e o "puxar do build" precisam dele.
-
-**Como obter o repo de build** (se ainda não tem): siga o **[ZMK User Setup](https://zmk.dev/docs/user-setup)**
-oficial — ele cria o seu `zmk-config` pessoal (com `build.yaml`, `config/` e os `.keymap`/`.conf`),
-cujo GitHub Actions compila os `.uf2`. **Não é este repositório** e não é um fork dele; é o seu
-próprio `zmk-config`. Clone ele localmente e aponte o perfil pra esse clone:
-
-```json
-"buildRepo": {
-  "path": "../zmk-config",            // caminho LOCAL do clone do seu repo de config ZMK
-  "keymapDest": "config/lily58.keymap",
-  "baseBranch": "main",
-  "remote": "origin"
-}
-```
-
-Sem `buildRepo` no perfil, os botões de build simplesmente não se aplicam (o editor avisa).
-
-**Fluxo (quando há buildRepo):**
-- **⬆️ Enviar pro build** — leva o keymap pro repo de build mostrando o **diff** antes; ao
-  confirmar, cria branch + commit + push (dispara o Actions) e tenta abrir o PR (fallback: link de compare).
-- **Acompanhamento de build** — faz poll do Actions, mostra status/erro e oferece download dos `.uf2`.
-- **⬇ Puxar do build** — depois que um PR é mergeado, traz o keymap do repo de volta pro editor
-  (o repo é a fonte da verdade após o merge), com confirmação se houver divergência.
-
-> O `board` no `build.yaml` do repo de build precisa casar com a versão do ZMK. Ex.: no HWMv2 do
-> Zephyr 4.1, `nice_nano_v2` passou a ser `nice_nano//zmk`. Pinar o ZMK em `config/west.yml`
-> evita quebras ao acompanhar o `main`.
-
-## Arquitetura (resumo)
-
-- `src/profiles/profiles.js` — perfis (listar/criar/selecionar/migrar).
-- `src/keymap/parser.js` / `serializer.js` — `.keymap` ⇄ modelo com round-trip por offset.
-- `src/keymap/catalog.js` / `behaviorTypes.js` — catálogo e tipos de behaviors.
-- `src/keymap/validate.js` — aridade + contagem de teclas por layer.
-- `src/keymap/diff.js` / `visualDiff.js` — diff textual (git) e estruturado (board).
-- `src/keymap/cheatsheet.js` — `keymap-drawer` + `rsvg-convert`.
-- `src/server.js` — servidor local (API + estáticos). `web/` — frontend vanilla ES modules.
-
-Especificações e decisões em `openspec/`. Contribuições: veja `CONTRIBUTING.md`.
+- [`docs/arquitetura.md`](docs/arquitetura.md): módulos, fluxo de dados, modo local × online.
+- [`docs/deploy.md`](docs/deploy.md): Cloudflare Pages, GitHub App, domínio, cache.
+- [`docs/seguranca.md`](docs/seguranca.md): tokens, chaves, proxy, CSP, o que sai do navegador.
+- [`AGENTS.md`](AGENTS.md): regras para editar o `.keymap` por agente.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): convenções e pull requests.
+- `openspec/`: especificações do editor local.
 
 ## Licença
 
-MIT — veja `LICENSE`. Ajuste o titular do copyright para o seu nome/organização ao publicar.
+MIT. Veja [`LICENSE`](LICENSE).

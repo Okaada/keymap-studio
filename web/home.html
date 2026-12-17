@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KeebHub — teclados custom, do seu jeito</title>
+    <meta name="description" content="Editor visual de keymaps ZMK no navegador: edite as teclas, o KeebHub abre o PR no seu repositório e o GitHub Actions compila o firmware." />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
+        <nav id="nav" class="nav"><a href="/" class="active" aria-current="page">Início</a><a href="/editor">Editor</a><a href="/trainer">Treino</a></nav>
+        <span class="spacer"></span>
+        <a id="auth" href="/api/auth/login">Entrar com GitHub</a>
+      </div>
+    </header>
+
+    <main class="home">
+      <section class="hero">
+        <p class="eyebrow">Teclados custom · ZMK</p>
+        <h2>Seu teclado, do seu jeito.<br />Sem editar <code>.keymap</code> na mão.</h2>
+        <p class="lede">O KeebHub é um editor visual de keymaps ZMK que roda no navegador. Você mexe nas teclas,
+          ele abre o pull request no seu repositório e o GitHub Actions compila o firmware.</p>
+        <div class="cta">
+          <a class="btn-primary" href="/api/auth/login">Entrar com GitHub</a>
+          <a class="btn-ghost" href="/editor">Experimentar sem login</a>
+        </div>
+      </section>
+
+      <!--SHOWCASE-->
+
+      <section class="features">
+        <article>
+          <span class="glyph k-hold" aria-hidden="true">⌥</span>
+          <h3>Editor visual</h3>
+          <p>Layers, hold-tap, macros e behaviors direto no desenho do teclado, com diff visual antes de salvar.</p>
+        </article>
+        <article>
+          <span class="glyph k-layer" aria-hidden="true">↑</span>
+          <h3>Build no seu GitHub</h3>
+          <p>Cada mudança vira um PR no seu <code>zmk-config</code>. O firmware sai do seu próprio Actions, pronto pra baixar.</p>
+        </article>
+        <article>
+          <span class="glyph k-mod" aria-hidden="true">✦</span>
+          <h3>Guias e onde encomendar <span class="soon">em breve</span></h3>
+          <p>Dicas de montagem e indicações de quem monta e vende, em português e inglês.</p>
+        </article>
+      </section>
+
+      <section class="how">
+        <h3>Como funciona</h3>
+        <ol class="steps">
+          <li><strong>Entre com o GitHub</strong>Sem cadastro novo: sua conta do GitHub é o login.</li>
+          <li><strong>Escolha o repositório</strong>Instale o app só no seu <code>zmk-config</code>. É o único que o KeebHub enxerga.</li>
+          <li><strong>Edite e baixe</strong>Mude as teclas, envie o PR e baixe o firmware quando o build terminar.</li>
+        </ol>
+      </section>
+
+      <footer class="fine">Código aberto em
+        <a href="https://github.com/Okaada/keymap-studio" rel="noopener">github.com/Okaada/keymap-studio</a> · hoje com suporte ao Lily58.</footer>
+    </main>
+  </body>
+</html>

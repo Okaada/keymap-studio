@@ -1,7 +1,8 @@
 # AGENTS.md — contexto para edições por agente
 
-Este repositório é um **configurador visual local de keymaps ZMK**. Use este arquivo como
-contexto antes de editar um keymap via agente.
+Este repositório é o **KeebHub**, um editor visual de keymaps ZMK que roda local e como site
+([keebhub.dev](https://keebhub.dev)). Este arquivo vale para o **modo local**: use-o como contexto
+antes de editar um keymap via agente. Arquitetura geral em `docs/arquitetura.md`.
 
 ## Perfis (o que é específico de cada teclado)
 

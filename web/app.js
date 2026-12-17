@@ -1,4 +1,5 @@
 // Frontend do configurador visual (vanilla ES modules).
+import { legendOf, kindOf } from "./legend.js";
 const SCALE = 1.0;
 const KEY_GAP = 6; // espaçamento visual entre teclas (tecla desenhada menor que a célula)
 
@@ -13,30 +14,12 @@ const state = {
 
 const $ = (sel) => document.querySelector(sel);
 
-// Rótulos curtos/glyphs para keycodes longos (evita quebra; binding completo fica no tooltip).
-const KEY_LABELS = {
-  LEFT_SHIFT: "⇧", RSHFT: "⇧", RIGHT_SHIFT: "⇧", LSHFT: "⇧",
-  LEFT_CONTROL: "⌃", LCTRL: "⌃", RCTRL: "⌃", RIGHT_CONTROL: "⌃",
-  LEFT_ALT: "⌥", RIGHT_ALT: "⌥", RALT: "⌥", LALT: "⌥",
-  LEFT_COMMAND: "⌘", LEFT_GUI: "⌘", RIGHT_GUI: "⌘", RGUI: "⌘", RCMD: "⌘", LGUI: "⌘", GLOBE: "🌐",
-  BACKSPACE: "⌫", DELETE: "⌦", RET: "⏎", RETURN: "⏎", ENTER: "⏎", ESC: "esc", ESCAPE: "esc",
-  SPACE: "␣", TAB: "⇥", CAPSLOCK: "⇪", CAPS: "⇪",
-  LEFT: "←", RIGHT: "→", UP: "↑", DOWN: "↓", LEFT_ARROW: "←", RIGHT_ARROW: "→", UP_ARROW: "↑", DOWN_ARROW: "↓",
-  HOME: "↖", END: "↘", GRAVE: "`", MINUS: "-", EQUAL: "=", UNDER: "_",
-  LEFT_BRACKET: "[", RIGHT_BRACKET: "]", LBKT: "[", RBKT: "]", LBRC: "{", RBRC: "}",
-  SEMI: ";", SEMICOLON: ";", SQT: "'", APOS: "'", COMMA: ",", DOT: ".", FSLH: "/", SLASH: "/", BSLH: "\\", BACKSLASH: "\\",
-  KP_PLUS: "+", PLUS: "+", C_VOL_UP: "🔊", C_VOL_DN: "🔉",
-};
-
-function prettyKey(tok) {
-  if (tok == null) return "";
-  if (KEY_LABELS[tok]) return KEY_LABELS[tok];
-  if (/^N[0-9]$/.test(tok)) return tok.slice(1); // N1 → 1
-  if (/^F[0-9]{1,2}$/.test(tok)) return tok; // F1..F12
-  return tok;
-}
+// Modo online (site estático): `online.js`, ao lado deste arquivo, implementa as rotas no
+// browser. O servidor local não serve esse arquivo: o import falha e a API é o servidor.
+const online = await import("./online.js").catch(() => null);
 
 async function api(path, opts) {
+  if (online) return online.api(path, opts);
   const res = await fetch(path, opts);
   const json = await res.json().catch(() => ({}));
   return { ok: res.ok, json };
@@ -48,6 +31,7 @@ async function load() {
   state.selected = null;
   await refreshProfiles();
   render();
+  document.body.classList.remove("booting"); // só mostra a interface com os dados prontos
 }
 
 // ---- perfis ----
@@ -58,6 +42,14 @@ async function refreshProfiles() {
     .map((p) => `<option value="${escapeHtml(p.name)}" ${p.name === json.active ? "selected" : ""}>${escapeHtml(p.name)} (${escapeHtml(p.keyboard)})</option>`)
     .join("");
   $("#profile-sub").textContent = "— " + (state.data?.profile?.keyboard || json.active || "");
+  if (online) {
+    const auth = $("#auth");
+    auth.textContent = json.user ? `Sair (${json.user})` : "Entrar com GitHub";
+    // Sair é POST (o endpoint recusa GET e outras origens); entrar é navegação normal.
+    auth.onclick = json.user
+      ? async (e) => { e.preventDefault(); await fetch("/api/auth/logout", { method: "POST" }); location.reload(); }
+      : null;
+  }
 }
 
 async function selectProfile(name) {
@@ -67,7 +59,7 @@ async function selectProfile(name) {
   if (ok) {
     state.data = json; state.active = 0; state.selected = null;
     await refreshProfiles(); render(); flash("Perfil ativo: " + name);
-  } else flash("Falha ao trocar de perfil: " + (json.error || ""), true);
+  } else { flash("Falha ao trocar de perfil: " + (json.error || ""), true); refreshProfiles(); }
 }
 
 function openNewProfile() {
@@ -100,24 +92,8 @@ function behaviorEntry(ref) {
   return state.data.catalog.find((b) => b.ref === ref) || null;
 }
 
-function legend(b) {
-  if (b.ref === "trans") return { tap: "▽", cls: "trans" };
-  if (b.ref === "none") return { tap: "∅", cls: "none" };
-  const entry = behaviorEntry(b.ref);
-  const p = b.params;
-  if (!p.length) return { tap: prettyKey(b.ref) };
-  // 2 params com hold (mod/layer) + tap → tap em cima, hold embaixo
-  const twoHold = entry && entry.params.length >= 2 && ["mod", "layer", "raw"].includes(entry.params[0].type);
-  if (p.length >= 2 && (twoHold || !entry)) {
-    const hold = entry && entry.params[0].type === "layer" ? `L${p[0]}` : prettyKey(p[0]);
-    return { tap: prettyKey(p[1]), hold };
-  }
-  // 1 param de layer → "→Ln"
-  if (entry && entry.params[0] && entry.params[0].type === "layer") {
-    return { tap: `→L${p[0]}`, hold: b.ref };
-  }
-  return { tap: p.map(prettyKey).join(" "), hold: entry ? b.ref : undefined };
-}
+const legend = (b) => legendOf(b, state.data.catalog);
+const keyKind = (b) => kindOf(b, state.data.catalog);
 
 // ---- render ----
 function renderLayers() {
@@ -202,6 +178,9 @@ function boardSize(el) {
   const vb = state.data.layout.viewBox;
   el.style.width = vb.w * SCALE + "px";
   el.style.height = vb.h * SCALE + "px";
+  // Ocupa a largura disponível (0 = contêiner ainda oculto, ex.: diálogo fechado).
+  const room = el.parentElement.clientWidth;
+  el.style.zoom = room ? Math.min(1.6, Math.max(0.4, room / (vb.w * SCALE))) : 1;
 }
 
 function renderBoard() {
@@ -216,7 +195,7 @@ function renderBoard() {
     const div = document.createElement("div");
     const leg = legend(b);
     const cls = ["key"];
-    if (leg.cls) cls.push(leg.cls);
+    cls.push(leg.cls || keyKind(b));
     if (!state.tester && state.selected === pos) cls.push("selected");
     if (state.tester && state.pressed.has(pos)) cls.push("pressed");
     div.className = cls.join(" ");
@@ -492,7 +471,7 @@ function drawVisualBoard(board, layer, layerDiff) {
     const div = document.createElement("div");
     const leg = legend(b);
     const cls = ["key"];
-    if (leg.cls) cls.push(leg.cls);
+    cls.push(leg.cls || keyKind(b));
     const ch = changeByPos.get(pos);
     if (ch) cls.push("diff-" + ch.kind);
     div.className = cls.join(" ");
@@ -625,7 +604,7 @@ async function monitorBuild(branch) {
       const { json: fw } = await api(`/api/build/firmware?run=${json.runId}`);
       const box = $("#build-firmware");
       box.innerHTML = fw.ok && fw.files.length
-        ? "Firmware: " + fw.files.map((n) => `<a href="/api/build/firmware/download?run=${json.runId}&name=${encodeURIComponent(n)}">⬇ ${escapeHtml(n)}</a>`).join(" · ")
+        ? "Firmware: " + fw.files.map((n) => `<a href="${escapeHtml(fw.urls?.[n] || `/api/build/firmware/download?run=${json.runId}&name=${encodeURIComponent(n)}`)}">⬇ ${escapeHtml(n)}</a>`).join(" · ")
         : `Sem artefato pra baixar (expirado ou sem permissão).${runLink}`;
     } else {
       area.innerHTML = `<p class="pos">❌ Build falhou (${escapeHtml(json.conclusion || "")})${runLink} · <a id="build-log-link">ver erro</a></p><pre id="build-log" class="diff hidden"></pre>`;
@@ -948,5 +927,13 @@ $("#pv-visual").onclick = () => setPreviewView("visual");
 $("#pv-text").onclick = () => setPreviewView("text");
 $("#preview-save").onclick = async () => { await save(); $("#preview-dialog").close(); };
 $("#close-preview").onclick = () => $("#preview-dialog").close();
+
+// Online: sem disco nem perfis locais; o repo vem do login com GitHub.
+if (online) {
+  for (const id of ["#cheatsheet", "#new-profile", "#reload"]) $(id).classList.add("hidden");
+  for (const id of ["#auth", "#nav"]) $(id).classList.remove("hidden");
+}
+
+window.addEventListener("resize", () => state.data && boardSize($("#board")));
 
 load();
