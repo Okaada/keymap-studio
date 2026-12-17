@@ -64,6 +64,8 @@ async function refreshProfiles() {
     .join("");
   $("#profile-sub").textContent = "— " + (state.data?.profile?.keyboard || json.active || "");
   if (online) {
+    // Tela inicial: só pra quem ainda não entrou nem pediu o demo nesta sessão.
+    document.body.classList.toggle("landing", !json.user && !sessionStorage.getItem("ks.demo"));
     const auth = $("#auth");
     auth.textContent = json.user ? `Sair (${json.user})` : "Entrar com GitHub";
     // Sair é POST (o endpoint recusa GET e outras origens); entrar é navegação normal.
@@ -980,6 +982,11 @@ $("#close-preview").onclick = () => $("#preview-dialog").close();
 if (online) {
   for (const id of ["#cheatsheet", "#new-profile", "#reload"]) $(id).classList.add("hidden");
   $("#auth").classList.remove("hidden");
+  $("#landing-demo").onclick = () => {
+    sessionStorage.setItem("ks.demo", "1");
+    document.body.classList.remove("landing");
+    boardSize($("#board")); // o painel lateral voltou: recalcula a escala
+  };
 }
 
 window.addEventListener("resize", () => state.data && boardSize($("#board")));
