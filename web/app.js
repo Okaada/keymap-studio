@@ -66,7 +66,10 @@ async function refreshProfiles() {
   if (online) {
     const auth = $("#auth");
     auth.textContent = json.user ? `Sair (${json.user})` : "Entrar com GitHub";
-    auth.href = json.user ? "/api/auth/logout" : "/api/auth/login";
+    // Sair é POST (o endpoint recusa GET e outras origens); entrar é navegação normal.
+    auth.onclick = json.user
+      ? async (e) => { e.preventDefault(); await fetch("/api/auth/logout", { method: "POST" }); location.reload(); }
+      : null;
   }
 }
 

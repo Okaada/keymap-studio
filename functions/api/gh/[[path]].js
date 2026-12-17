@@ -2,21 +2,33 @@ import { cookie } from "../../_cookie.js";
 
 // Proxy para a API do GitHub com o token do cookie HttpOnly. Só os recursos que o
 // editor usa; escrita apenas vinda da própria origem (defesa extra contra CSRF).
-const ALLOWED = /^(user|user\/installations(\/\d+\/repositories)?|repos\/[\w.-]+\/[\w.-]+(\/.*)?)$/;
+const ALLOWED = /^\/(user|user\/installations(\/\d+\/repositories)?|repos\/[\w.-]+\/[\w.-]+(\/.*)?)$/;
+const PREFIX = "/api/gh/";
 
-export async function onRequest({ request, params }) {
-  const url = new URL(request.url);
-  const segs = [].concat(params.path || []);
-  const path = segs.join("/");
-  if (segs.some((s) => s === "." || s === "..") || !ALLOWED.test(path)) return json(404, "Rota não permitida.");
+// URL de destino já normalizada, ou null se sair da allowlist. Validar o pathname
+// FINAL (e não os segmentos crus) barra `..` codificado como `%2e%2e`.
+export function upstreamUrl(requestUrl) {
+  const url = new URL(requestUrl);
+  const raw = url.pathname.slice(PREFIX.length);
+  if (/%2f|%5c|\\/i.test(raw)) return null; // separador codificado: o GitHub poderia decodificar
+  const up = new URL("https://api.github.com/" + raw);
+  if (up.origin !== "https://api.github.com" || !ALLOWED.test(up.pathname)) return null;
+  up.search = url.search;
+  up.searchParams.delete("callback"); // sem JSONP: evitaria um gadget de script na nossa origem
+  return up;
+}
+
+export async function onRequest({ request }) {
+  const up = upstreamUrl(request.url);
+  if (!up) return json(404, "Rota não permitida.");
 
   const token = cookie(request, "__Host-ks_token");
   if (!token) return json(401, "Não autenticado.");
 
   const read = request.method === "GET";
-  if (!read && request.headers.get("origin") !== url.origin) return json(403, "Origem inválida.");
+  if (!read && request.headers.get("origin") !== new URL(request.url).origin) return json(403, "Origem inválida.");
 
-  const upstream = await fetch(`https://api.github.com/${path}${url.search}`, {
+  const upstream = await fetch(up, {
     method: request.method,
     headers: {
       authorization: `Bearer ${token}`,
