@@ -7,7 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, extname, resolve, isAbsolute } from "node:path";
 
-import { openSession, sessionPayload, applyEdits, previewEdits } from "./keymap/session.js";
+import { openSession, sessionPayload, applyEdits, previewEdits, exportEdits, checkImport } from "./keymap/session.js";
 import { buildCheatsheet } from "./keymap/cheatsheet.js";
 import { preview as syncPreview, sync as syncRun, pullFromBuild, resolveBuildRepo } from "./sync/repo.js";
 import { buildStatus, buildLogFailed, listFirmware, findUf2 } from "./sync/build.js";
@@ -148,6 +148,24 @@ async function handleApi(req, res, url) {
     if (!state.session) await activate();
     const current = await readFile(state.profile.keymapPath, "utf8");
     return sendJson(res, 200, await previewEdits(state.session, JSON.parse(await readBody(req)), state.layout, current));
+  }
+
+  // Exportar: o texto do .keymap com as edições pendentes (não grava nada).
+  if (req.method === "POST" && url.pathname === "/api/keymap/export") {
+    if (!state.session) await activate();
+    const r = exportEdits(state.session, JSON.parse(await readBody(req)), state.layout);
+    return sendJson(res, r.ok ? 200 : 400, r);
+  }
+
+  // Importar: um .keymap enviado pelo usuário substitui o arquivo do perfil.
+  if (req.method === "POST" && url.pathname === "/api/keymap/import") {
+    if (!state.session) await activate();
+    const { text } = JSON.parse((await readBody(req)) || "{}");
+    const r = checkImport(text, state.layout);
+    if (!r.ok) return sendJson(res, 400, r);
+    await writeFile(state.profile.keymapPath, text);
+    await loadModel();
+    return sendJson(res, 200, { ok: true, ...modelPayload() });
   }
 
   // Gerar cheatsheet (SVG + PDF)

@@ -31,8 +31,32 @@ function sanitizeName(name) {
 // originalDisplayNames: snapshot dos display-name por layer (opcional; habilita rename)
 export function serializeKeymap(model, originalByLayer, rows, originalDisplayNames = null) {
   const edits = [];
+  const rowsFor = (n) => (rows && rows.length && rows[rows.length - 1][1] === n ? rows : [[0, n]]);
+
+  // Layers apagadas: some o nó inteiro (e a linha em branco que o separava do anterior).
+  for (const l of model.removedLayers || []) {
+    if (l.nodeEnd == null) continue;
+    const start = model.text.slice(l.nodeStart - 2, l.nodeStart) === "\n\n" ? l.nodeStart - 1 : l.nodeStart;
+    edits.push({ start, end: l.nodeEnd, text: "" });
+  }
+
+  // Layers novas: nós inseridos depois da última layer existente, no formato dela.
+  const added = model.layers.filter((l) => l.isNew);
+  const anchor = model.layers.findLast((l) => !l.isNew);
+  if (added.length && anchor?.nodeEnd != null) {
+    const ni = /^[\t ]*/.exec(model.text.slice(anchor.nodeStart))[0];
+    const pi = anchor.dnIndent;
+    const nodes = added.map((l) => {
+      const strings = l.bindings.map(bindingToString);
+      return `${ni}${l.name} {\n` +
+        (l.displayName ? `${pi}display-name = "${sanitizeName(l.displayName)}";\n` : "") +
+        `${pi}bindings = <${formatInner(strings, rowsFor(strings.length), pi)}>;\n${ni}};\n`;
+    });
+    edits.push({ start: anchor.nodeEnd, end: anchor.nodeEnd, text: "\n" + nodes.join("\n") });
+  }
 
   model.layers.forEach((layer, i) => {
+    if (layer.isNew) return;
     // (a) bindings alterados
     const current = layer.bindings.map(bindingToString);
     const original = originalByLayer[i];
@@ -42,9 +66,7 @@ export function serializeKeymap(model, originalByLayer, rows, originalDisplayNam
       current.some((s, j) => s !== original[j]);
     if (bindingsChanged) {
       const indent = indentBefore(model.text, layer.start - 1) || "            ";
-      const useRows =
-        rows && rows.length && rows[rows.length - 1][1] === current.length ? rows : [[0, current.length]];
-      edits.push({ start: layer.start, end: layer.end, text: formatInner(current, useRows, indent) });
+      edits.push({ start: layer.start, end: layer.end, text: formatInner(current, rowsFor(current.length), indent) });
     }
 
     // (b) display-name renomeado (só quando o snapshot de nomes foi fornecido)

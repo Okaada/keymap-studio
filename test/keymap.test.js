@@ -9,6 +9,7 @@ import { serializeKeymap, snapshotBindings, snapshotDisplayNames } from "../src/
 import { validateKeymap, validateBehaviors, validateNewBehavior } from "../src/keymap/validate.js";
 import { applyIncoming } from "../src/keymap/apply.js";
 import { diffText } from "../src/keymap/diff.js";
+import { openSession, applyEdits, checkImport } from "../src/keymap/session.js";
 import { visualDiff } from "../src/keymap/visualDiff.js";
 import { resolveActive } from "../src/profiles/profiles.js";
 
@@ -364,4 +365,43 @@ test("diffText: diff unificado com contexto, remoção antes da adição", async
   const d = await diffText(a, b, { labelA: "x", labelB: "y" });
   assert.equal(d.diff, ["--- x", "+++ y", "@@ -2,7 +2,7 @@", " 2", " 3", " 4", "-5", "+cinco", " 6", " 7", " 8"].join("\n"));
   assert.equal((await diffText(null, "a\nb")).diff, "--- a\n+++ b\n@@ -1,1 +1,2 @@\n-\n+a\n+b");
+});
+
+// ---- gerenciar layers + importar ----
+const plain = (m) => m.layers.map((l) => ({ displayName: l.displayName, bindings: l.bindings }));
+
+test("layers: criar no fim e apagar de volta devolve o arquivo original", () => {
+  const s = openSession(SAMPLE);
+  const n = s.model.layers.length;
+  const trans = Array.from({ length: layout.keyCount }, () => ({ ref: "trans", params: [] }));
+  const copy = structuredClone(s.model.layers[0].bindings);
+  const added = applyEdits(s, { layers: [...plain(s.model), { displayName: "Nova", bindings: trans }, { displayName: "Cópia", bindings: copy }] }, layout);
+  assert.ok(added.ok);
+
+  const m2 = parseKeymap(added.text);
+  assert.equal(m2.layers.length, n + 2);
+  assert.equal(m2.layers[n].displayName, "Nova");
+  assert.ok(m2.layers[n].bindings.every((b) => b.ref === "trans"));
+  assert.deepEqual(m2.layers[n + 1].bindings, copy);
+  assert.equal(new Set(m2.layers.map((l) => l.name)).size, n + 2, "nomes de nó únicos");
+  assert.deepEqual(m2.layers.slice(0, n).map((l) => l.bindings), s.model.layers.map((l) => l.bindings));
+  assert.equal(s.model.layers.length, n, "a sessão não muda");
+
+  const s2 = openSession(added.text);
+  const removed = applyEdits(s2, { layers: plain(s2.model).slice(0, n) }, layout);
+  assert.ok(removed.ok);
+  assert.equal(removed.text, SAMPLE);
+});
+
+test("layers: mais de 32 é recusado", () => {
+  const s = openSession(SAMPLE);
+  const layers = Array.from({ length: 33 }, () => ({ bindings: s.model.layers[0].bindings }));
+  assert.equal(applyEdits(s, { layers }, layout).ok, false);
+});
+
+test("importar: recusa vazio, texto sem keymap e teclado com outro nº de teclas", () => {
+  assert.ok(checkImport(SAMPLE, layout).ok);
+  assert.equal(checkImport("", layout).ok, false);
+  assert.equal(checkImport("não é um keymap", layout).ok, false);
+  assert.equal(checkImport(SAMPLE, { ...layout, keyCount: layout.keyCount - 1 }).ok, false);
 });

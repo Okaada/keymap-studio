@@ -22,7 +22,17 @@
       </div>
       <div class="toolbar">
         <div id="layers" class="layers"></div>
+        <div class="group">
+          <button id="add-layer" title="Criar uma layer vazia no fim">+ Layer</button>
+          <button id="dup-layer" title="Copiar a layer aberta para uma nova, no fim">Duplicar</button>
+          <button id="del-layer" title="Apagar a última layer">Apagar</button>
+        </div>
         <div class="spacer"></div>
+        <div class="group">
+          <button id="import" title="Abrir um arquivo .keymap do seu computador">Importar</button>
+          <button id="export" title="Baixar o .keymap com as mudanças da tela">Exportar</button>
+          <input id="import-file" type="file" accept=".keymap,text/plain" class="hidden" />
+        </div>
         <div class="group">
           <button id="tester" title="Modo de teste: pressione as teclas físicas">Tester</button>
           <button id="behaviors">Behaviors</button>
