@@ -48,15 +48,35 @@ export async function initCoach(ctx) {
   };
   $("#coach-out").onclick = async () => { await call("logout", {}); status.connected = false; show(); };
 
+  // Campo de busca com a lista do OpenRouter (centenas de modelos): digitar filtra por
+  // nome ou id. Só vale um id da lista; fora disso volta o último escolhido.
+  const DEFAULT_MODEL = "anthropic/claude-sonnet-5.5"; // bom custo-benefício para o coach
+  let models = null;
+  const price = (m) => (m.in == null || m.out == null ? "" : ` · $${m.in} / $${m.out} por 1M`);
   async function loadModels() {
-    const sel = $("#coach-model");
-    if (sel.options.length) return;
-    const { json } = await call("models");
+    const input = $("#coach-model");
+    if (models) return;
+    models = (await call("models")).json.models || [];
+    const byId = new Map(models.map((m) => [m.id, m]));
+    const list = $("#coach-models");
+    for (const m of models) list.append(new Option(m.name + price(m), m.id));
     const saved = localStorage.getItem("ks.ai.model");
-    for (const m of json.models || []) sel.add(new Option(m.name, m.id));
-    const ids = [...sel.options].map((o) => o.value);
-    sel.value = ids.includes(saved) ? saved : ids.find((id) => id.startsWith("anthropic/claude-opus")) || ids.find((id) => id.startsWith("anthropic/claude")) || ids[0] || "";
-    sel.onchange = () => localStorage.setItem("ks.ai.model", sel.value);
+    let current = byId.has(saved) ? saved : byId.has(DEFAULT_MODEL) ? DEFAULT_MODEL
+      : models.find((m) => m.id.startsWith("anthropic/claude-sonnet"))?.id || models.find((m) => m.id.startsWith("anthropic/claude"))?.id || models[0]?.id || "";
+    const show = () => {
+      input.value = current;
+      const m = byId.get(current);
+      $("#coach-model-info").textContent = m ? m.name + price(m) + " tokens (entrada / saída)" : "";
+    };
+    show();
+    input.onfocus = () => input.select(); // digitar já substitui e abre a busca
+    input.oninput = () => {
+      if (!byId.has(input.value)) return;
+      current = input.value;
+      localStorage.setItem("ks.ai.model", current);
+      show();
+    };
+    input.onblur = show;
   }
   if (status.connected) loadModels();
 

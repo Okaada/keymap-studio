@@ -90,10 +90,12 @@ OPENROUTER_API_KEY=sk-or-… npm start</pre>
         </div>
         <div id="coach-on" class="hidden">
           <div class="row">
-            <select id="coach-model" aria-label="Modelo"></select>
+            <input id="coach-model" list="coach-models" aria-label="Modelo" placeholder="Buscar modelo…" autocomplete="off" spellcheck="false" />
+            <datalist id="coach-models"></datalist>
             <button id="coach-run" class="primary">Analisar meus erros</button>
             <button id="coach-out">Desconectar</button>
           </div>
+          <p id="coach-model-info" class="pos"></p>
           <details id="coach-sent"><summary>O que será enviado</summary><pre id="coach-sent-body" class="diff"></pre></details>
           <div id="coach-result" class="coach-result"></div>
         </div>

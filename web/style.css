@@ -424,3 +424,6 @@ main.guide {
   .guide-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
   .guide-nav a { padding: 5px 12px; border-radius: 99px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); }
 }
+
+#coach-model { flex: 1; min-width: 220px; font-family: var(--mono); font-size: 13px; }
+#coach-model-info { margin: 8px 0 0; }

@@ -214,7 +214,7 @@ export const EXACT = {
   "Analisar meus erros": "Analyse my mistakes", "Desconectar": "Disconnect", "O que será enviado": "What will be sent",
   "Não consegui salvar a chave.": "Could not save the key.", "Ainda não há erros registrados.": "No mistakes recorded yet.",
   "Treine algumas rodadas primeiro: ainda não há erros registrados.": "Train a few rounds first: no mistakes recorded yet.",
-  "Escolha um modelo.": "Choose a model.", "Analisando…": "Analysing…", "Sugestões de keymap": "Keymap suggestions",
+  "Escolha um modelo.": "Choose a model.", "Buscar modelo…": "Search models…", "Analisando…": "Analysing…", "Sugestões de keymap": "Keymap suggestions",
   "Treinar o texto sugerido": "Train the suggested text",
   "Isso não parece uma chave do OpenRouter (sk-or-…).": "That does not look like an OpenRouter key (sk-or-…).",
   "Conecte uma chave primeiro.": "Connect a key first.",
@@ -240,6 +240,8 @@ export const PATTERNS = [
   [/^A layer "(.+)" ainda é usada por uma layer condicional\.$/, 'Layer "$1" is still used by a conditional layer.'],
   [/^A layer "(.+)" ainda é usada por (\S+ ?\S*)\.$/, 'Layer "$1" is still used by $2.'],
   [/^Não sei renumerar "(.+)": ele é usado como layer, mas não achei um "#define (\S+) <número>" simples\.$/, 'I cannot renumber "$1": it is used as a layer, but I found no simple "#define $2 <number>".'],
+  [/^(.+) · \$([\d.]+) \/ \$([\d.]+) por 1M tokens \(entrada \/ saída\)$/, "$1 · $$2 / $$3 per 1M tokens (input / output)"],
+  [/^(.+) tokens \(entrada \/ saída\)$/, "$1"],
   [/^• (.+)$/, "• $1"], // lista de erros do Pré-visualizar: traduz a mensagem depois do marcador
   [/^Layer condicional "(.+)": nome inválido \(use letras, números e _, começando por letra ou _\)\.$/, 'Conditional layer "$1": invalid name (use letters, digits and _, starting with a letter or _).'],
   [/^Layer condicional "(.+)": já existe outra com este nome\.$/, 'Conditional layer "$1": another one already has this name.'],
