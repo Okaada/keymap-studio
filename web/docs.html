@@ -178,7 +178,7 @@
 
       <section id="coach">
         <h3>Coach com IA <span class="soon">opcional</span></h3>
-        <p>Um modelo de IA lê seus erros de digitação, monta um treino sob medida e sugere mudanças no keymap. Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> e paga só o que consumir lá. Três jeitos de conectar:</p>
+        <p>Um modelo de IA lê seus erros de digitação, monta um treino sob medida e sugere mudanças no keymap. Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> e paga só o que consumir lá. Três jeitos de conectar (os dois primeiros pedem login com o GitHub):</p>
           <ul class="tiles">
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">1</span>Conectar com OpenRouter</h5>
@@ -194,14 +194,25 @@
             </li>
           </ul>
         <p>Antes de enviar, abra <strong>O que será enviado</strong> para ver o conteúdo exato.</p>
+        <h4>Sua chave, passo a passo</h4>
+        <p>O coach é <strong>totalmente opcional</strong>. O editor, o treino e o mapa de erros funcionam sem IA, sem chave e sem conta no OpenRouter. O modelo é BYOK (<em>bring your own key</em>, "traga a sua chave"): o KeebHub não vende créditos, não cobra e não ganha comissão. Você paga só o OpenRouter, pelo que usar. Como uma chave gasta dinheiro seu, aqui vai o caminho completo dela, incluindo o que você precisa confiar.</p>
+        <div class="faq">
+          <details><summary>O que é a chave que eu entrego?</summary><p>Uma chave de API do OpenRouter: serve para chamar modelos e gastar os créditos da sua conta até o teto dela. Não é a sua senha e não dá acesso ao seu login nem ao seu cartão. No caminho 1 o OpenRouter cria uma chave nova, só para o KeebHub, e mostra uma tela em que você confirma o teto de gasto (sugerimos US$ 5) e a validade (sugerimos 30 dias). Você pode baixar os dois ali mesmo. No caminho 2, crie no painel do OpenRouter uma chave só para o KeebHub, com teto baixo, em vez de colar a sua chave principal.</p></details>
+          <details><summary>Por que preciso entrar com o GitHub?</summary><p>Para a chave ter dono. Ela fica guardada ligada ao número da sua conta do GitHub, e só quem está logado nessa conta consegue usá-la. A cada chamada o servidor confirma a sessão no GitHub. O caminho 3 (rodar local) não pede login.</p></details>
+          <details><summary>Onde a chave fica guardada?</summary><p>Cifrada, no banco de dados do site. Quando a chave chega, o servidor a envia ao <strong>AWS KMS</strong> (o serviço de chaves da Amazon), que devolve um texto cifrado; só esse texto é gravado. A chave-mestra que cifra e abre fica dentro do KMS e não pode ser exportada de lá: ela não está no banco, no código nem em backup nenhum. Quem conseguisse uma cópia do banco teria apenas texto ilegível. O texto cifrado também é amarrado à sua conta: copiado para a linha de outro usuário, o KMS se recusa a abrir.</p></details>
+          <details><summary>Quando a chave é aberta?</summary><p>Só quando você clica em <strong>Analisar meus erros</strong>. O servidor pede ao KMS para abrir a chave, faz uma única chamada ao OpenRouter com ela e a descarta. A chave não volta para o navegador, não vai para cookie, não aparece em URL e não é escrita em log. Ver se você está conectado e listar os modelos não abrem a chave.</p></details>
+          <details><summary>O dono do site consegue usar a minha chave?</summary><p>Tecnicamente, sim, e é melhor dizer isso com clareza: para fazer a chamada por você, o servidor precisa conseguir abrir a chave. Nenhum site que guarda uma chave para usá-la depois escapa disso. O que limita o risco: o teto de gasto e a validade que <em>você</em> definiu no OpenRouter (o prejuízo máximo é o teto); cada abertura fica no registro de auditoria da AWS (CloudTrail); o código é aberto em <a href="https://github.com/Okaada/keebhub" rel="noopener">github.com/Okaada/keebhub</a>; e você cancela a chave quando quiser. Se isso ainda for confiança demais, use o caminho 3: a chave não sai do seu computador.</p></details>
+          <details><summary>Como eu saio?</summary><p><strong>Desconectar</strong> apaga a chave cifrada do banco na hora. Isso não cancela a chave no OpenRouter, porque ele não permite que um aplicativo cancele chaves: para invalidá-la de vez, apague-a em <a href="https://openrouter.ai/settings/keys" rel="noopener">openrouter.ai/settings/keys</a>. Se não apagar, ela expira sozinha na validade escolhida. <strong>Sair</strong> do GitHub não apaga nada: a chave continua guardada, cifrada, para a próxima vez que você entrar.</p></details>
+          <details><summary>O que é enviado ao modelo?</summary><p>O nome do teclado, as teclas de cada layer, até 25 caracteres com seus contadores de acerto e erro, e a lista de caracteres que o keymap digita. Nenhum dado pessoal. O painel mostra o JSON exato em <strong>O que será enviado</strong> antes de você enviar.</p></details>
+        </div>
       </section>
 
       <section id="privacy">
         <h3>Privacidade</h3>
           <ul class="tiles">
             <li class="tile">
-              <h5><span class="cap" aria-hidden="true">∅</span>Sem banco de dados</h5>
-              <p>Rascunhos e estatísticas de treino ficam no seu navegador.</p>
+              <h5><span class="cap" aria-hidden="true">∅</span>Quase nada no servidor</h5>
+              <p>Rascunhos e estatísticas de treino ficam no seu navegador. O servidor guarda uma coisa só: a chave do coach, cifrada, e apenas se você conectar.</p>
             </li>
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">◎</span>Só o repositório que você escolher</h5>
@@ -209,7 +220,7 @@
             </li>
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">🔒</span>Token e chave fora do alcance da página</h5>
-              <p>Ficam em cookies que o JavaScript não lê. O servidor repassa as chamadas e não grava nenhum dos dois.</p>
+              <p>O token fica num cookie que o JavaScript não lê e não é gravado no servidor. A chave do coach fica cifrada no servidor e nunca volta ao navegador.</p>
             </li>
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">↗</span>Link compartilhado</h5>

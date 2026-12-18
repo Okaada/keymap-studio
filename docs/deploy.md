@@ -1,7 +1,7 @@
 # Deploy
 
-O site roda no **Cloudflare Pages** (arquivos estáticos + Functions). Não há banco de dados nem
-estado no servidor.
+O site roda no **Cloudflare Pages** (arquivos estáticos + Functions). O único estado no servidor
+é a tabela de chaves do coach (D1), cifradas pelo AWS KMS; sem ela o resto do site funciona igual.
 
 ## 1. GitHub App
 
@@ -32,7 +32,45 @@ No painel do projeto → Settings → Variables and Secrets (Production):
 | `GITHUB_CLIENT_SECRET` | client secret (tipo *Secret*) |
 | `GITHUB_APP_SLUG` | o nome do app na URL `github.com/apps/<slug>`; usado pelo botão "Instalar no GitHub" |
 
-O coach com IA não precisa de variável: cada usuário traz a própria chave.
+O coach com IA é opcional também para quem publica: sem a seção 2b ele responde 503 no site e
+segue funcionando no modo local.
+
+## 2b. Cofre de chaves do coach (AWS KMS + D1)
+
+Cada usuário traz a própria chave do OpenRouter; o site a guarda cifrada.
+
+**AWS** (custo: US$ 1/mês pela chave; 20 000 requisições/mês grátis):
+
+```sh
+aws kms create-key --description "KeebHub: chaves do coach" --region us-east-1   # anote KeyId e Arn
+aws iam create-user --user-name keebhub-coach
+aws iam put-user-policy --user-name keebhub-coach --policy-name kms-coach --policy-document '{
+  "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow", "Action": ["kms:Encrypt", "kms:Decrypt"], "Resource": "<Arn da chave>" }]
+}'
+aws iam create-access-key --user-name keebhub-coach                              # anote os dois valores
+```
+
+O usuário IAM só cifra e abre com essa chave: não cria, não apaga nem lê outra coisa.
+
+**Cloudflare**:
+
+```sh
+npx wrangler d1 create keebhub
+npx wrangler d1 execute keebhub --remote --file migrations/0001_ai_keys.sql
+```
+
+No painel do projeto → Settings → Bindings → adicione **D1 database** com nome `DB` apontando para
+`keebhub`. Em Variables and Secrets:
+
+| Variável | Valor |
+|---|---|
+| `AWS_REGION` | região da chave, ex.: `us-east-1` |
+| `KMS_KEY_ID` | KeyId (ou Arn) da chave do KMS |
+| `AWS_ACCESS_KEY_ID` | access key do usuário `keebhub-coach` (tipo *Secret*) |
+| `AWS_SECRET_ACCESS_KEY` | secret access key (tipo *Secret*) |
+
+Trocar a chave do KMS deixa ilegíveis as chaves já guardadas: os usuários conectam de novo.
 
 ## 3. Publicar
 
@@ -68,6 +106,10 @@ páginas pode levar até cerca de um minuto para propagar.
 printf 'GITHUB_CLIENT_ID=...\nGITHUB_CLIENT_SECRET=...\n' > .dev.vars   # ignorado pelo git
 npm run build:web
 npx wrangler pages dev dist      # http://localhost:8788
+
+# com o coach: variáveis da AWS no .dev.vars e um D1 local
+npx wrangler d1 execute keebhub --local --file migrations/0001_ai_keys.sql
+npx wrangler pages dev dist --d1 DB=keebhub
 ```
 
 Para o login funcionar em `localhost`, use um GitHub App de desenvolvimento com o callback

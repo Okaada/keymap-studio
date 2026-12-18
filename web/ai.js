@@ -36,6 +36,11 @@ export async function initCoach(ctx) {
     $("#coach-web").classList.toggle("hidden", !!status.local);
     $("#coach-local").classList.toggle("hidden", !status.local);
     $("#coach-out").classList.toggle("hidden", !!status.local);
+    // No site a chave fica guardada na conta do GitHub: sem login não há como conectar.
+    const anon = !status.local && !status.signedIn;
+    $("#coach-signin").classList.toggle("hidden", !anon);
+    $("#coach-oauth").classList.toggle("hidden", anon);
+    $("#coach-key").classList.toggle("hidden", anon);
   };
   show();
 
@@ -46,7 +51,12 @@ export async function initCoach(ctx) {
     $("#coach-key-msg").textContent = ok ? "" : json.error || "Não consegui salvar a chave.";
     if (ok) { status.connected = true; show(); loadModels(); }
   };
-  $("#coach-out").onclick = async () => { await call("logout", {}); status.connected = false; show(); };
+  $("#coach-out").onclick = async () => {
+    if (!(await call("logout", {})).ok) return; // nada foi apagado: não finge que desconectou
+    status.connected = false;
+    show();
+    $("#coach-gone").classList.remove("hidden"); // lembra de cancelar a chave no OpenRouter
+  };
 
   // Campo de busca com a lista do OpenRouter (centenas de modelos): digitar filtra por
   // nome ou id. Só vale um id da lista; fora disso volta o último escolhido.

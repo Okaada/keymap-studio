@@ -195,21 +195,35 @@ export const EXACT = {
   "Coach com IA": "AI coach", "opcional": "optional", "Modelo": "Model",
   "Um modelo de IA analisa seus erros, monta um treino sob medida e sugere mudanças no keymap. Você usa a sua própria conta do":
     "An AI model analyses your mistakes, builds a tailored drill and suggests keymap changes. You use your own account on",
-  "; o KeebHub não cobra nem guarda nada.": "; KeebHub charges nothing and stores nothing.",
+  "; o KeebHub não cobra nada. É totalmente opcional: o resto do site funciona sem ele.": "; KeebHub charges nothing. It is entirely optional: the rest of the site works without it.",
   "1 · Conectar com OpenRouter": "1 · Connect with OpenRouter",
   "Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.": "One click. OpenRouter creates a key just for KeebHub, with a spend limit and expiry you confirm.",
   "Conectar": "Connect", "2 · Colar uma chave": "2 · Paste a key",
   "Já tem uma chave": "Already have a", "? Cole aqui. Seu gerenciador de senhas pode guardá-la.": "key? Paste it here. Your password manager can store it.",
   "Chave do OpenRouter": "OpenRouter key", "Usar chave": "Use key",
   "3 · Rodar na sua máquina": "3 · Run it on your machine",
-  "A chave não passa pelo KeebHub: fica numa variável de ambiente no seu computador.": "The key never passes through KeebHub: it stays in an environment variable on your computer.",
+  "A chave não passa pelo KeebHub nem exige login: fica numa variável de ambiente no seu computador.": "The key never passes through KeebHub and needs no sign-in: it stays in an environment variable on your computer.",
   "Depois abra": "Then open",
   "Como sua chave é tratada": "How your key is handled",
-  "Nos caminhos 1 e 2 a chave fica num cookie que o JavaScript da página não consegue ler e que só é enviado para": "In options 1 and 2 the key lives in a cookie that page JavaScript cannot read and that is only sent to",
-  ". O servidor repassa a chamada e não grava nem registra a chave.": ". The server relays the call and neither stores nor logs the key.",
-  "No caminho 1 sugerimos teto de US$ 5 e validade de 30 dias; você ajusta na tela de autorização e revoga quando quiser no painel do OpenRouter. No caminho 2, crie uma chave só para o KeebHub, com teto baixo.":
-    "In option 1 we suggest a US$ 5 limit and 30-day expiry; you adjust both on the authorization screen and can revoke any time in the OpenRouter dashboard. In option 2, create a key just for KeebHub, with a low limit.",
+  "O coach é opcional. Editor, treino e mapa de erros funcionam sem IA e sem chave nenhuma. O KeebHub não vende créditos nem ganha comissão: você paga só o OpenRouter, pelo que usar.":
+    "The coach is optional. The editor, the trainer and the error map work with no AI and no key at all. KeebHub sells no credits and takes no commission: you pay only OpenRouter, for what you use.",
+  "A chave é separada. No caminho 1 o OpenRouter cria uma chave só para o KeebHub; não é a sua senha nem a sua chave principal. Sugerimos teto de US$ 5 e validade de 30 dias, e você pode baixar os dois na tela de autorização. No caminho 2, crie uma chave só para o KeebHub, com teto baixo.":
+    "The key is separate. In option 1 OpenRouter creates a key just for KeebHub; it is neither your password nor your main key. We suggest a US$ 5 limit and 30-day expiry, and you can lower both on the authorization screen. In option 2, create a key just for KeebHub, with a low limit.",
+  "Ela é guardada cifrada. O servidor manda a chave para o AWS KMS cifrar e grava só o resultado, ligado à sua conta do GitHub. A chave que abre esse cofre fica dentro do KMS e não pode ser copiada de lá: um vazamento do banco de dados não revela a sua chave.":
+    "It is stored encrypted. The server sends the key to AWS KMS for encryption and saves only the result, tied to your GitHub account. The key that opens this vault lives inside KMS and cannot be copied out: a database leak does not reveal your key.",
+  "Ela só é aberta quando você clica em “Analisar meus erros”. O servidor pede ao KMS para abrir, chama o OpenRouter e descarta. A chave não volta para o navegador, não vai para cookie e não é escrita em log.":
+    "It is only opened when you click “Analyse my mistakes”. The server asks KMS to open it, calls OpenRouter and discards it. The key never returns to the browser, is not put in a cookie and is not written to any log.",
+  "O que você ainda precisa confiar: para fazer a chamada, o servidor do KeebHub consegue abrir a chave, então quem opera o site poderia, em tese, usá-la. O prejuízo possível é o teto que você definiu, cada abertura fica no registro de auditoria da AWS e o código é aberto. Se preferir não confiar, use o caminho 3.":
+    "What you still have to trust: to make the call, the KeebHub server can open the key, so whoever runs the site could, in theory, use it. The possible loss is the limit you set, every opening is recorded in the AWS audit log, and the code is open. If you would rather not trust it, use option 3.",
+  "Desconectar apaga a chave cifrada do KeebHub na hora, mas não cancela a chave no OpenRouter (ele não deixa um aplicativo fazer isso): apague-a também no painel do OpenRouter. Sair do GitHub não apaga nada; a chave continua guardada para a próxima visita.":
+    "Disconnect deletes the encrypted key from KeebHub right away, but does not cancel the key at OpenRouter (it does not let an application do that): delete it in the OpenRouter dashboard too. Signing out of GitHub deletes nothing; the key stays stored for your next visit.",
   "Só são enviados o keymap e os contadores de erro por tecla. Veja o conteúdo exato em “O que será enviado”, depois de conectar.": "Only the keymap and per-key error counts are sent. See the exact content under “What will be sent”, after connecting.",
+  "Chave apagada do KeebHub. Ela continua válida no OpenRouter até expirar: para cancelá-la de vez, apague-a em": "Key deleted from KeebHub. It stays valid at OpenRouter until it expires: to cancel it for good, delete it at",
+  "Para conectar pelos caminhos 1 ou 2,": "To connect through options 1 or 2,", "entre com o GitHub": "sign in with GitHub",
+  ": a chave fica guardada, cifrada, na sua conta.": ": the key is stored, encrypted, in your account.",
+  "Entre com o GitHub primeiro.": "Sign in with GitHub first.",
+  "O coach não está configurado neste servidor.": "The coach is not configured on this server.",
+  "Não consegui acessar o cofre de chaves. Tente de novo.": "Could not reach the key vault. Try again.",
   "Modo local: defina a variável de ambiente": "Local mode: set the environment variable", "e reinicie o servidor.": "and restart the server.",
   "Analisar meus erros": "Analyse my mistakes", "Desconectar": "Disconnect", "O que será enviado": "What will be sent",
   "Não consegui salvar a chave.": "Could not save the key.", "Ainda não há erros registrados.": "No mistakes recorded yet.",

@@ -50,13 +50,15 @@
         <h2>Coach com IA <span class="soon">opcional</span></h2>
         <div id="coach-off">
           <p>Um modelo de IA analisa seus erros, monta um treino sob medida e sugere mudanças no keymap.
-            Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>; o KeebHub não cobra nem guarda nada.</p>
+            Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>; o KeebHub não cobra nada. É totalmente opcional: o resto do site funciona sem ele.</p>
+          <p id="coach-gone" class="note hidden">Chave apagada do KeebHub. Ela continua válida no OpenRouter até expirar: para cancelá-la de vez, apague-a em <a href="https://openrouter.ai/settings/keys" rel="noopener">openrouter.ai/settings/keys</a>.</p>
           <div id="coach-web">
+            <p id="coach-signin" class="note hidden">Para conectar pelos caminhos 1 ou 2, <a href="/api/auth/login">entre com o GitHub</a>: a chave fica guardada, cifrada, na sua conta.</p>
             <div class="ways">
               <article>
                 <h3>1 · Conectar com OpenRouter</h3>
                 <p>Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</p>
-                <a class="btn-primary" href="/api/ai/login">Conectar</a>
+                <a id="coach-oauth" class="btn-primary" href="/api/ai/login">Conectar</a>
               </article>
               <article>
                 <h3>2 · Colar uma chave</h3>
@@ -70,7 +72,7 @@
               </article>
               <article>
                 <h3>3 · Rodar na sua máquina</h3>
-                <p>A chave não passa pelo KeebHub: fica numa variável de ambiente no seu computador.</p>
+                <p>A chave não passa pelo KeebHub nem exige login: fica numa variável de ambiente no seu computador.</p>
                 <pre class="diff">git clone https://github.com/Okaada/keebhub
 cd keebhub
 OPENROUTER_API_KEY=sk-or-… npm start</pre>
@@ -80,8 +82,12 @@ OPENROUTER_API_KEY=sk-or-… npm start</pre>
             <details>
               <summary>Como sua chave é tratada</summary>
               <ul>
-                <li>Nos caminhos 1 e 2 a chave fica num cookie que o JavaScript da página não consegue ler e que só é enviado para <code>/api/ai</code>. O servidor repassa a chamada e não grava nem registra a chave.</li>
-                <li>No caminho 1 sugerimos teto de US$ 5 e validade de 30 dias; você ajusta na tela de autorização e revoga quando quiser no painel do OpenRouter. No caminho 2, crie uma chave só para o KeebHub, com teto baixo.</li>
+                <li>O coach é opcional. Editor, treino e mapa de erros funcionam sem IA e sem chave nenhuma. O KeebHub não vende créditos nem ganha comissão: você paga só o OpenRouter, pelo que usar.</li>
+                <li>A chave é separada. No caminho 1 o OpenRouter cria uma chave só para o KeebHub; não é a sua senha nem a sua chave principal. Sugerimos teto de US$ 5 e validade de 30 dias, e você pode baixar os dois na tela de autorização. No caminho 2, crie uma chave só para o KeebHub, com teto baixo.</li>
+                <li>Ela é guardada cifrada. O servidor manda a chave para o AWS KMS cifrar e grava só o resultado, ligado à sua conta do GitHub. A chave que abre esse cofre fica dentro do KMS e não pode ser copiada de lá: um vazamento do banco de dados não revela a sua chave.</li>
+                <li>Ela só é aberta quando você clica em “Analisar meus erros”. O servidor pede ao KMS para abrir, chama o OpenRouter e descarta. A chave não volta para o navegador, não vai para cookie e não é escrita em log.</li>
+                <li>O que você ainda precisa confiar: para fazer a chamada, o servidor do KeebHub consegue abrir a chave, então quem opera o site poderia, em tese, usá-la. O prejuízo possível é o teto que você definiu, cada abertura fica no registro de auditoria da AWS e o código é aberto. Se preferir não confiar, use o caminho 3.</li>
+                <li>Desconectar apaga a chave cifrada do KeebHub na hora, mas não cancela a chave no OpenRouter (ele não deixa um aplicativo fazer isso): apague-a também no painel do OpenRouter. Sair do GitHub não apaga nada; a chave continua guardada para a próxima visita.</li>
                 <li>Só são enviados o keymap e os contadores de erro por tecla. Veja o conteúdo exato em “O que será enviado”, depois de conectar.</li>
               </ul>
             </details>

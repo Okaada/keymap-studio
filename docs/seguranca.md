@@ -1,20 +1,23 @@
 # Segurança e privacidade
 
-O KeebHub não tem banco de dados e não guarda dados de usuário no servidor. Este documento diz
-onde cada segredo fica e o que sai do navegador.
+O KeebHub guarda no servidor um único dado de usuário: a chave do coach com IA, cifrada, e só de
+quem conectar uma (o coach é opcional). Este documento diz onde cada segredo fica e o que sai do
+navegador.
 
 ## Resumo
 
 | Dado | Onde fica | Quem lê |
 |---|---|---|
 | Token do GitHub | cookie `__Host-ks_token` (`HttpOnly`, `Secure`, `SameSite=Lax`, 8 h) | só `functions/api/gh` |
-| Chave do OpenRouter | cookie `__Secure-ks_ai` (`HttpOnly`, `Secure`, `Path=/api/ai`, 30 dias) | só `functions/api/ai` |
+| Chave do OpenRouter | banco D1, tabela `ai_keys`, cifrada pelo AWS KMS, por conta do GitHub | só `functions/api/ai`, via KMS |
+| Chave-mestra | dentro do AWS KMS, não exportável | ninguém: o KMS só cifra e abre |
+| Credencial da AWS | variável secreta do Cloudflare Pages; só `kms:Encrypt`/`kms:Decrypt` nessa chave | só `functions/api/ai` |
 | Rascunho do keymap | `localStorage` do navegador | a página |
 | Estatísticas de treino | `localStorage` do navegador | a página |
 | Client secret do GitHub App | variável secreta do Cloudflare Pages | só `functions/api/auth` |
 
-O JavaScript da página nunca lê o token nem a chave. As Functions não gravam nem registram nenhum
-dos dois.
+O JavaScript da página nunca lê o token nem a chave. As Functions não registram nenhum dos dois em
+log, e não gravam o token.
 
 ## Login com GitHub
 
@@ -37,14 +40,35 @@ dos dois.
 
 Três caminhos para a chave, em ordem de quanto o usuário precisa confiar no site:
 
+O coach é opcional (BYOK: o usuário traz a própria chave; o KeebHub não vende créditos).
+
 1. **Modo local**: `OPENROUTER_API_KEY` no ambiente. A chave não passa pelo navegador nem pelo site.
 2. **Conectar com OpenRouter** (OAuth PKCE): o usuário autoriza no OpenRouter, que cria uma chave
    dedicada. O KeebHub sugere teto de US$ 5 e validade de 30 dias; o usuário ajusta e pode revogar
-   no painel do OpenRouter. Não há segredo de aplicação no servidor.
-3. **Chave colada**: enviada uma vez por `POST` e trocada pelo cookie.
+   no painel do OpenRouter. Não há segredo de aplicação do OpenRouter no servidor.
+3. **Chave colada**: enviada uma vez por `POST`.
 
-Nos caminhos 2 e 3 a chave **transita** pelo servidor a cada chamada. A recomendação é usar uma
-chave só para o KeebHub, com teto de gasto baixo: se vazar, o prejuízo é o teto.
+Nos caminhos 2 e 3 a chave é guardada no servidor, e por isso exigem login com o GitHub:
+
+- **Dono**: o id numérico da conta do GitHub, confirmado em `api.github.com/user` a cada chamada.
+  Token expirado ou revogado deixa de dar acesso à chave na hora.
+- **Cifragem**: a chave vai ao AWS KMS (`Encrypt`) e só o `CiphertextBlob` é gravado no D1. A
+  chave-mestra não sai do KMS. O contexto de cifragem leva o id do dono: um texto cifrado copiado
+  para a linha de outro usuário não abre.
+- **Uso**: `Decrypt` acontece só em `POST /api/ai/chat`. A chave em claro vive na memória da
+  Function durante essa chamada e não vai para o navegador, cookie, URL ou log. `status` e
+  `models` não abrem a chave.
+- **Auditoria**: cada `Encrypt`/`Decrypt` fica no CloudTrail da conta AWS.
+- **Saída**: `Desconectar` apaga a linha. Não revoga a chave no OpenRouter: a API de remoção de
+  chaves exige uma *management key*, que um aplicativo não tem. O usuário apaga a chave em
+  `openrouter.ai/settings/keys` ou espera a validade. `Sair` do GitHub não apaga a linha.
+- **Sem configuração** (`DB` ou variáveis do KMS ausentes), as rotas respondem 503: nada é
+  guardado em claro como alternativa.
+
+O que essa proteção cobre: vazamento do banco (dump, backup, acesso indevido ao D1) não revela
+chave nenhuma. O que ela **não** cobre: quem controla o código no ar, ou a credencial da AWS,
+consegue pedir ao KMS que abra as chaves. O limite do prejuízo continua sendo o teto de gasto de
+cada chave; a recomendação é uma chave só para o KeebHub, com teto baixo.
 
 O que é enviado ao modelo: nome do teclado, bindings de cada layer, até 25 caracteres com seus
 contadores de acerto/erro e posição, e a lista de caracteres digitáveis. O painel mostra o JSON
@@ -89,6 +113,10 @@ que um site aberto no navegador não gaste a sua chave.
   no site tem o modo local.
 - Um XSS no domínio não leria o token nem a chave, mas poderia usar os proxies enquanto a aba
   estiver aberta. A CSP é a defesa contra isso.
+- O operador do site consegue abrir as chaves do coach guardadas (ver "Coach com IA"). Quem não
+  quiser depender disso usa o modo local.
+- Uma chave do coach expirada ou revogada no OpenRouter continua guardada (inútil) até o usuário
+  clicar em `Desconectar`.
 - `GET /api/gh/...` não exige `Origin`; a API do GitHub não tem efeito colateral em `GET` e a
   resposta não é legível de outra origem.
 
