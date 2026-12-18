@@ -1,8 +1,8 @@
 // Treino de digitação no SEU keymap: mostra no teclado onde está o próximo caractere,
 // qual layer segurar e se precisa de Shift. Só no modo online (usa o perfil do editor).
 import { initCoach } from "./ai.js";
-import { boardHtml } from "./legend.js";
-import { buildCharMap, locate, layerKeyPos } from "./charmap.js";
+import { boardHtml, setLocale } from "./legend.js";
+import { buildCharMap, locate, layerKeyPos, LOCALES, savedLocale } from "./charmap.js";
 import { WORDS, SYMBOL_TOKENS, CODE_LINES } from "./words.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -153,7 +153,18 @@ $("#tr-again").onclick = (e) => { e.target.blur(); newRound(); };
 const { ok, json } = await api("/api/keymap");
 if (ok) {
   st.data = json;
-  st.map = buildCharMap(json.layers, json.catalog);
+  setLocale(savedLocale());
+  st.map = buildCharMap(json.layers, json.catalog, savedLocale());
+  $("#tr-locale").innerHTML = Object.entries(LOCALES).map(([id, l]) => `<option value="${id}">${l.label}</option>`).join("");
+  $("#tr-locale").value = savedLocale();
+  // Trocar o layout muda quais caracteres o keymap alcança: recomeça a rodada.
+  $("#tr-locale").onchange = (e) => {
+    localStorage.setItem("ks.locale", e.target.value);
+    setLocale(e.target.value);
+    st.map = buildCharMap(json.layers, json.catalog, e.target.value);
+    e.target.blur();
+    newRound();
+  };
   json.layers[0].bindings.forEach((b, pos) => b.params.some((p) => /SHIFT|SHFT/.test(p)) && st.shiftPos.add(pos));
   $("#tr-profile").textContent = json.profile.name.startsWith("demo") ? "keymap de exemplo" : json.profile.name;
   newRound();
