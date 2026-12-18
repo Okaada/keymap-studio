@@ -1,5 +1,6 @@
 // Frontend do configurador visual (vanilla ES modules).
-import { legendOf, kindOf } from "./legend.js";
+import { legendOf, kindOf, setLocale } from "./legend.js";
+import { LOCALES, savedLocale } from "./charmap.js";
 const SCALE = 1.0;
 const KEY_GAP = 6; // espaçamento visual entre teclas (tecla desenhada menor que a célula)
 
@@ -1273,6 +1274,11 @@ $("#add-layer").onclick = () => addLayer(false);
 $("#dup-layer").onclick = () => addLayer(true);
 $("#del-layer").onclick = deleteLayer;
 $("#export").onclick = exportKeymap;
+// Layout do sistema: muda só as legendas (o keymap continua com os mesmos keycodes).
+$("#locale").innerHTML = Object.entries(LOCALES).map(([id, l]) => `<option value="${id}">${l.label}</option>`).join("");
+$("#locale").value = savedLocale();
+setLocale(savedLocale());
+$("#locale").onchange = (e) => { localStorage.setItem("ks.locale", e.target.value); setLocale(e.target.value); render(); };
 $("#share").onclick = shareLink;
 $("#adopt-shared").onclick = () => adoptShared(false);
 $("#import").onclick = () => $("#import-file").click();

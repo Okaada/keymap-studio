@@ -36,6 +36,9 @@ export const EXACT = {
   "Arquivo vazio.": "Empty file.",
   "Não achei o desenho físico deste teclado: as teclas estão numa grade, na ordem do keymap. Para o desenho real, adicione": "I could not find this keyboard's physical layout: the keys are shown as a grid, in keymap order. For the real shape, add",
   "(info.json do QMK) ao seu repositório.": "(QMK info.json) to your repository.",
+  "Layout do sistema": "System layout",
+  "Layout de teclado configurado no seu sistema: as legendas mostram o que cada tecla digita nele": "Keyboard layout set in your operating system: legends show what each key types with it",
+  "Layout de teclado do sistema": "System keyboard layout", "Layout de teclado configurado no seu sistema": "Keyboard layout set in your operating system",
   // compartilhar por link
   "Compartilhar": "Share", "Copiar um link que abre este keymap para qualquer pessoa": "Copy a link that opens this keymap for anyone",
   "Keymap aberto por link. O que você mudar aqui fica só nesta aba.": "Keymap opened from a link. What you change here stays in this tab only.",

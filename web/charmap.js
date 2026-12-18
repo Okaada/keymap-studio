@@ -17,18 +17,48 @@ const SHIFTED = { "!": "1", "@": "2", "#": "3", $: "4", "%": "5", "^": "6", "&":
   _: "-", "+": "=", "{": "[", "}": "]", "|": "\\", ":": ";", '"': "'", "<": ",", ">": ".", "?": "/", "~": "`" };
 const UNSHIFT = Object.fromEntries(Object.entries(SHIFTED).map(([s, b]) => [b, s]));
 
-// Keycode ZMK → caractere que ele digita (null se não digita texto).
-export function keycodeChar(tok) {
-  if (typeof tok !== "string") return null;
+// Layout de teclado configurado no sistema operacional. O keycode do ZMK aponta uma tecla
+// física (as de um teclado US); quem decide o caractere é o sistema. Cada tabela lista só
+// as teclas que diferem do US: tecla física (pelo caractere US sem Shift) → "sem Shift" + "com Shift".
+// INT1 e NUBS são as duas teclas a mais do ABNT2 (ao lado do Shift direito e do esquerdo).
+// Layout escolhido pelo usuário (vale para o editor e o treino, neste navegador).
+export const savedLocale = () => (LOCALES[globalThis.localStorage?.getItem("ks.locale")] ? localStorage.getItem("ks.locale") : "us");
+
+export const LOCALES = {
+  us: { label: "US", keys: {}, dead: "" },
+  abnt2: {
+    label: "ABNT2",
+    keys: { "6": "6¨", "`": "'\"", "[": "´`", "]": "[{", "\\": "]}", ";": "çÇ", "'": "~^", "/": ";:", INT1: "/?", NUBS: "\\|" },
+    dead: "´`~^¨", // teclas mortas: sozinhas não digitam nada
+  },
+};
+const usToken = (c) => (/[0-9]/.test(c) ? "N" + c : SHIFTED[c] ? `LS(${usToken(SHIFTED[c])})` : Object.keys(NAMED).find((t) => NAMED[t] === c && !/KP_/.test(t)));
+const EXTRA = { INT1: "INT1", INT_RO: "INT1", INTERNATIONAL_1: "INT1", NUBS: "NUBS", NON_US_BSLH: "NUBS", NON_US_BACKSLASH: "NUBS" };
+
+// Keycode ZMK → caractere num sistema com layout US (null se não digita texto).
+function usChar(tok) {
   const shifted = /^[LR]S\((.+)\)$/.exec(tok);
   if (shifted) {
-    const c = keycodeChar(shifted[1]);
+    const c = usChar(shifted[1]);
     return c == null ? null : /^[a-z]$/.test(c) ? c.toUpperCase() : UNSHIFT[c] ?? null;
   }
   if (/^[A-Z]$/.test(tok)) return tok.toLowerCase();
   const digit = /^(?:N|NUMBER_|KP_N|KP_NUMBER_)([0-9])$/.exec(tok);
   if (digit) return digit[1];
   return NAMED[tok] ?? null;
+}
+
+// Keycode ZMK → caractere que ele digita no layout `locale` (null se não digita texto).
+export function keycodeChar(tok, locale = "us") {
+  if (typeof tok !== "string") return null;
+  const keys = (LOCALES[locale] || LOCALES.us).keys;
+  const inner = /^[LR]S\((.+)\)$/.exec(tok)?.[1];
+  const extra = EXTRA[inner ?? tok];
+  if (extra) return keys[extra]?.[inner ? 1 : 0] ?? null; // tecla que não existe no layout US
+  const c = usChar(tok);
+  if (c == null || /KP_/.test(tok)) return c; // teclado numérico não muda com o layout
+  const base = SHIFTED[c] ?? c; // tecla física
+  return keys[base] ? [...keys[base]][c === base ? 0 : 1] : c;
 }
 
 // Keycode enviado no toque: o parâmetro `keycode` do behavior; em behaviors custom
@@ -40,20 +70,26 @@ function tapToken(b, catalog) {
   return i < 0 ? null : b.params[i] ?? null;
 }
 
-// Map caractere → { layer, pos }. Em empate vence a layer mais baixa.
-export function buildCharMap(layers, catalog) {
+// Map caractere → { layer, pos }. Em empate vence a layer mais baixa. Teclas mortas do
+// layout ficam de fora: o treino espera um caractere por tecla.
+export function buildCharMap(layers, catalog, locale = "us") {
   const map = new Map();
+  const loc = LOCALES[locale] || LOCALES.us;
   layers.forEach((l, layer) => l.bindings.forEach((b, pos) => {
-    const c = keycodeChar(tapToken(b, catalog));
-    if (c != null && !map.has(c)) map.set(c, { layer, pos });
+    const c = keycodeChar(tapToken(b, catalog), locale);
+    if (c != null && !loc.dead.includes(c) && !map.has(c)) map.set(c, { layer, pos });
   }));
+  // Caractere com Shift → o sem Shift da mesma tecla, neste layout.
+  map.shifted = Object.fromEntries(Object.entries(SHIFTED).map(([s, base]) => [keycodeChar(usToken(s), locale), keycodeChar(usToken(base), locale)]));
+  for (const k of Object.values(loc.keys)) map.shifted[[...k][1]] = [...k][0];
+  for (const d of loc.dead) delete map.shifted[d];
   return map;
 }
 
 // Como digitar `ch`: { layer, pos, shift } ou null se o keymap não alcança.
 export function locate(map, ch) {
   if (map.has(ch)) return { ...map.get(ch), shift: false };
-  const base = /^[A-Z]$/.test(ch) ? ch.toLowerCase() : SHIFTED[ch];
+  const base = ch !== ch.toLowerCase() ? ch.toLowerCase() : (map.shifted || SHIFTED)[ch];
   return base != null && map.has(base) ? { ...map.get(base), shift: true } : null;
 }
 

@@ -1,6 +1,12 @@
 // Rótulo e família de cor de uma tecla. Puro: usado pelo editor (browser) e pelo
 // pré-render do teclado de vitrine da home (build).
 
+import { keycodeChar } from "./charmap.js";
+
+// Layout do sistema usado nas legendas ("us" = o nome do keycode já diz o caractere).
+let locale = "us";
+export const setLocale = (l) => { locale = l; };
+
 // Rótulos curtos/glyphs para keycodes longos (evita quebra; binding completo fica no tooltip).
 const KEY_LABELS = {
   LEFT_SHIFT: "⇧", RSHFT: "⇧", RIGHT_SHIFT: "⇧", LSHFT: "⇧",
@@ -18,6 +24,11 @@ const KEY_LABELS = {
 
 export function prettyKey(tok) {
   if (tok == null) return "";
+  if (locale !== "us") {
+    // Em outro layout a tecla digita outro caractere: mostra o que sai de verdade.
+    const c = keycodeChar(tok, locale);
+    if (c && c !== keycodeChar(tok)) return c;
+  }
   if (KEY_LABELS[tok]) return KEY_LABELS[tok];
   if (/^N[0-9]$/.test(tok)) return tok.slice(1); // N1 → 1
   if (/^F[0-9]{1,2}$/.test(tok)) return tok; // F1..F12
