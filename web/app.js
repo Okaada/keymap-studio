@@ -130,28 +130,37 @@ function addLayer(copy) {
   flash("Layer criada. Salve para gravar.");
 }
 
-// Só a última: apagar outra mudaria o índice das seguintes, e &mo/&lt/combos apontam por índice.
+// Mover e apagar renumeram o arquivo todo (&mo, &lt, combos, layers condicionais, #define),
+// então gravam na hora, junto com o que estiver pendente. `order` = índices atuais na ordem nova.
+async function reorder(order, active, done) {
+  const { ok, json } = await api("/api/keymap/layers", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pending(), order }),
+  });
+  if (!ok) {
+    const errors = json.errors ? json.errors.map((message) => ({ message })) : json.validation?.errors || [{ message: json.error || "falhou" }];
+    showValidation({ valid: false, errors });
+    return;
+  }
+  state.data = json; state.active = active; state.selected = null;
+  render();
+  flash(done);
+}
+
+function moveLayer(dir) {
+  const i = state.active, j = i + dir;
+  const order = state.data.layers.map((_, k) => k);
+  if (j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  reorder(order, j, "💾 Layer movida e salva. As teclas de layer foram renumeradas.");
+}
+
 function deleteLayer() {
   const layers = state.data.layers;
-  const last = layers.length - 1;
-  if (last < 1) return flash("O keymap precisa de pelo menos uma layer.", true);
-  if (state.active !== last) return flash("Só a última layer pode ser apagada: as teclas de layer apontam pelo número.", true);
-  // Behaviors custom (ex.: `&mo_mt 3 LBKT`) não têm tipos: vale o 1º parâmetro, como no treino.
-  const pointsAt = (b) => {
-    const e = behaviorEntry(b.ref);
-    return e?.custom ? b.params.length >= 2 && b.params[0] === String(last)
-      : (e?.params || []).some((p, i) => p.type === "layer" && b.params[i] === String(last));
-  };
-  const combos = state.data.combos || [];
-  const used = layers.slice(0, last).some((l) => l.bindings.some(pointsAt)) ||
-    combos.some((c) => c.layers?.includes(String(last)) || (c.binding && pointsAt(c.binding))) ||
-    (state.data.condLayers || []).some((c) => c.thenLayer === String(last) || c.ifLayers.includes(String(last)));
-  if (used) return flash("Há teclas, combos ou layers condicionais que usam esta layer: troque-os antes de apagar.", true);
-  layers.pop();
-  state.active = last - 1;
-  state.selected = null;
-  render();
-  flash("Layer apagada. Salve para gravar.");
+  if (layers.length < 2) return flash("O keymap precisa de pelo menos uma layer.", true);
+  const name = layers[state.active].displayName || layers[state.active].name;
+  const en = document.documentElement.lang === "en";
+  if (!confirm(en ? `Delete layer "${name}"? This is saved right away.` : `Apagar a layer "${name}"? Isso é salvo na hora.`)) return;
+  reorder(layers.map((_, k) => k).filter((k) => k !== state.active), Math.max(0, state.active - 1), "💾 Layer apagada e salva.");
 }
 
 // ---- importar / exportar o .keymap como arquivo ----
@@ -1273,6 +1282,8 @@ $("#preview").onclick = openPreview;
 $("#add-layer").onclick = () => addLayer(false);
 $("#dup-layer").onclick = () => addLayer(true);
 $("#del-layer").onclick = deleteLayer;
+$("#layer-left").onclick = () => moveLayer(-1);
+$("#layer-right").onclick = () => moveLayer(1);
 $("#export").onclick = exportKeymap;
 // Layout do sistema: muda só as legendas (o keymap continua com os mesmos keycodes).
 $("#locale").innerHTML = Object.entries(LOCALES).map(([id, l]) => `<option value="${id}">${l.label}</option>`).join("");

@@ -594,3 +594,106 @@ test("encoders: layer nova leva os dela; validação", () => {
   const l = withSensors(s.model); l[1].sensors = [...enc, ...enc];
   assert.equal(applyEdits(s, { layers: l }, layout).errors.validation.errors.length, 1, "contagem diferente da 1ª layer");
 });
+
+// ---- mover e apagar layer em qualquer posição ----
+import { reorderLayers } from "../src/keymap/reorder.js";
+
+// Para cada binding que aponta uma layer: [layer de origem, posição, NOME da layer de destino].
+function layerTargets(text) {
+  const m = parseKeymap(text);
+  const at = new Map([["mo", 0], ["to", 0], ["tog", 0], ["sl", 0], ["lt", 0], ...m.behaviors.filter((b) => b.isHoldTap && ["mo", "to", "tog", "sl", "lt"].includes(b.bindingRefs[0])).map((b) => [b.ref, 0])]);
+  return m.layers.flatMap((l) => l.bindings.map((b, pos) => (at.has(b.ref) ? `${l.name}@${pos}→${m.layers[Number(b.params[at.get(b.ref)])]?.name}` : null)).filter(Boolean)).sort();
+}
+
+test("reordenar: as teclas de layer continuam apontando para a mesma layer", () => {
+  const m = parseKeymap(SAMPLE);
+  const n = m.layers.length;
+  assert.ok(layerTargets(SAMPLE).length >= 3, "o exemplo tem teclas de layer");
+  const order = [0, n - 1, ...Array.from({ length: n - 2 }, (_, i) => i + 1)]; // última vira a segunda
+  const r = reorderLayers(SAMPLE, order);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  const moved = parseKeymap(r.text);
+  assert.deepEqual(moved.layers.map((l) => l.name), order.map((i) => m.layers[i].name));
+  assert.deepEqual(layerTargets(r.text), layerTargets(SAMPLE));
+  assert.equal(validateKeymap(moved, layout.keyCount).valid, true);
+  // bindings que não são de layer não mudam
+  const plainKeys = (x) => x.layers.map((l) => [l.name, l.bindings.filter((b) => b.ref === "kp").map(bindingToString).join(" ")]).sort();
+  assert.deepEqual(plainKeys(moved), plainKeys(m));
+  // desfazer devolve o arquivo original
+  const back = order.map((_, i) => order.indexOf(i));
+  assert.equal(reorderLayers(r.text, back).text, SAMPLE);
+  assert.equal(reorderLayers(SAMPLE, m.layers.map((_, i) => i)).text, SAMPLE, "ordem igual não muda nada");
+});
+
+const SMALL = `#define NAV 1
+#define SYM (2) // símbolos
+#define OTHER 2
+/ {
+    behaviors {
+        lm: lm {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+        };
+    };
+    macros {
+        jump: jump {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap &to 2 &kp A>;
+        };
+    };
+    combos {
+        compatible = "zmk,combos";
+        c1 { key-positions = <0 1>; bindings = <&mo SYM>; layers = <0 NAV>; };
+    };
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        tri { if-layers = <1 2>; then-layer = <3>; };
+    };
+    keymap {
+        compatible = "zmk,keymap";
+        base { bindings = <&mo NAV &lm 2 B>; };
+
+        // navegação
+        nav { bindings = <&trans &kp C>; };
+        sym { bindings = <&kp D &jump>; };
+        adj { bindings = <&kp E &kp F>; };
+        spare { bindings = <&kp G &kp H>; };
+    };
+};
+`;
+
+test("reordenar: corrige macros, hold-tap do usuário, combos, layers condicionais e #define", () => {
+  const r = reorderLayers(SMALL, [0, 2, 1, 3, 4]); // troca nav e sym
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.match(r.text, /#define NAV 2\n#define SYM \(1\) \/\/ símbolos\n#define OTHER 2\n/, "só os #define usados como layer mudam");
+  assert.match(r.text, /bindings = <&macro_tap &to 1 &kp A>/);
+  assert.match(r.text, /base \{ bindings = <&mo NAV &lm 1 B>; \};/);
+  assert.match(r.text, /layers = <0 NAV>/);
+  assert.match(r.text, /if-layers = <2 1>; then-layer = <3>;/);
+  assert.match(r.text, /base \{[^\n]*\n\n        sym \{[^\n]*\n        \/\/ navegação\n        nav \{/, "o comentário acompanha a layer");
+  assert.deepEqual(parseKeymap(r.text).layers.map((l) => l.name), ["base", "sym", "nav", "adj", "spare"]);
+});
+
+test("apagar layer do meio: renumera as seguintes; recusa se ainda é usada", () => {
+  const ok = reorderLayers(SMALL, [0, 1, 2, 3]); // apaga `spare`, sem referência
+  assert.ok(ok.ok);
+  assert.equal(parseKeymap(ok.text).layers.length, 4);
+  const mid = reorderLayers(SMALL.replace("&lm 2 B", "&kp B").replace("&to 2", "&to 4").replace("#define SYM (2)", "#define SYM (4)").replace("if-layers = <1 2>", "if-layers = <1 4>"), [0, 1, 3, 4]);
+  assert.ok(mid.ok, JSON.stringify(mid.errors));
+  assert.match(mid.text, /&to 3 &kp A/);
+  assert.match(mid.text, /#define SYM \(3\)/);
+  assert.match(mid.text, /if-layers = <1 3>; then-layer = <2>;/);
+  assert.deepEqual(parseKeymap(mid.text).layers.map((l) => l.name), ["base", "nav", "adj", "spare"]);
+
+  const used = reorderLayers(SMALL, [0, 1, 3, 4]); // `sym` é usada por macro, hold-tap, #define e condicional
+  assert.equal(used.ok, false);
+  assert.ok(used.errors.every((e) => e.includes('"sym"')) && used.errors.length >= 3, used.errors.join(" | "));
+  assert.equal(reorderLayers(SMALL, [0, 0]).ok, false);
+  assert.equal(reorderLayers(SMALL, []).ok, false);
+  assert.equal(reorderLayers(SMALL, [0, 9]).ok, false);
+  const noDefine = reorderLayers(SMALL.replace("#define NAV 1\n", ""), [0, 2, 1, 3, 4]);
+  assert.equal(noDefine.ok, false);
+  assert.match(noDefine.errors.join(" "), /NAV/);
+});

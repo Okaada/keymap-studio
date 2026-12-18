@@ -124,7 +124,10 @@ function parseBehaviors(text) {
       }
     }
 
-    out.push({ ref: nm[1], compatible, isHoldTap, type: type ? { bindingMode: type.bindingMode } : null, arity: cells ? Number(cells[1]) : 0, config, props, insertAt: propInsertAt, indent: propIndent });
+    // Behaviors que este aqui dispara (`bindings = <&mo>, <&kp>;`), na ordem dos parâmetros.
+    const bindingRefs = [...(/(?<![\w-])bindings\s*=([^;]*);/.exec(body)?.[1] || "").matchAll(/&\s*([A-Za-z0-9_]+)/g)].map((x) => x[1]);
+
+    out.push({ ref: nm[1], compatible, isHoldTap, bindingRefs, type: type ? { bindingMode: type.bindingMode } : null, arity: cells ? Number(cells[1]) : 0, config, props, insertAt: propInsertAt, indent: propIndent });
   }
 
   // Inserção de novo nó: na quebra de linha que antecede o `}` do `behaviors`.
