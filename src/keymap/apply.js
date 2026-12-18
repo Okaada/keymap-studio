@@ -30,6 +30,24 @@ export function applyIncoming(model, incoming) {
     }
   });
 
+  // Combos: a lista enviada é a lista inteira. Casa por nome; nome novo = combo novo,
+  // nome que sumiu = combo apagado. Sem `combos` no payload, nada muda.
+  if (Array.isArray(incoming.combos)) {
+    const byName = new Map(model.combos.map((c) => [c.name, c]));
+    const names = new Set(incoming.combos.map((c) => String(c.name ?? "").trim()));
+    model.removedCombos = model.combos.filter((c) => !names.has(c.name));
+    model.combos = incoming.combos.map((inC) => {
+      const name = String(inC.name ?? "").trim();
+      const c = byName.get(name) || { name, isNew: true };
+      byName.delete(name); // nome repetido no payload vira um segundo combo, que a validação recusa
+      c.positions = (inC.positions || []).map(String);
+      c.binding = inC.binding ? { ref: String(inC.binding.ref), params: (inC.binding.params || []).map(String) } : null;
+      c.timeoutMs = inC.timeoutMs == null || inC.timeoutMs === "" ? null : Number(inC.timeoutMs);
+      c.layers = Array.isArray(inC.layers) && inC.layers.length ? inC.layers.map(String) : null;
+      return c;
+    });
+  }
+
   // Config de behaviors existentes (qualquer tipo conhecido): casa por ref e aplica por schema.
   if (Array.isArray(incoming.behaviors)) {
     for (const inB of incoming.behaviors) {

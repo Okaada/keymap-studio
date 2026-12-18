@@ -22,6 +22,8 @@ export function visualDiff({
   dnAfter = [],
   behaviorsBefore = [],
   behaviorsAfter = [],
+  combosBefore = [],
+  combosAfter = [],
 } = {}) {
   // Teclas por posição/layer
   const layers = [];
@@ -62,5 +64,15 @@ export function visualDiff({
     if (bv !== a) renames.push({ index, before: bv, after: a });
   });
 
-  return { layers, behaviors, renames, layerDelta: layersAfter.length - layersBefore.length };
+  // Combos por nome: novo, apagado ou alterado
+  const comboKey = (c) => JSON.stringify([c.positions, c.binding, c.timeoutMs ?? null, c.layers ?? null]);
+  const combos = [
+    ...combosAfter.map((a) => {
+      const b = combosBefore.find((x) => x.name === a.name);
+      return !b ? { name: a.name, kind: "added" } : comboKey(a) !== comboKey(b) ? { name: a.name, kind: "modified" } : null;
+    }).filter(Boolean),
+    ...combosBefore.filter((b) => !combosAfter.some((a) => a.name === b.name)).map((b) => ({ name: b.name, kind: "removed" })),
+  ];
+
+  return { layers, behaviors, renames, combos, layerDelta: layersAfter.length - layersBefore.length };
 }
