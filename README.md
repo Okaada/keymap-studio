@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/keebhub-logo-512.png" alt="" width="96" /></p>
+
 # KeebHub
 
 A visual keymap editor for [ZMK](https://zmk.dev) keyboards, with builds on your own GitHub and a
@@ -6,7 +8,14 @@ runs on your machine.
 
 > **English** · [Português](README.pt-BR.md)
 
-KeebHub is a hobby project: free, open source, no accounts of its own and no database.
+[![The editor showing a Lily58 keymap](assets/screenshot-editor.png)](https://keebhub.dev/en/editor)
+
+**[Try it without signing in](https://keebhub.dev/en/editor)**: the editor and the trainer open with
+a sample keymap.
+
+KeebHub is a hobby project: free, open source, with no accounts of its own. The only thing stored
+on the server is the optional AI coach key, encrypted; everything else stays in your browser or in
+your GitHub repository.
 
 ## What it does
 
@@ -105,6 +114,8 @@ Local mode only: **Reload** (re-reads the file after an agent edit), **Cheatshee
 **+ Profile**.
 
 ## Trainer
+
+![The trainer highlighting the next key on the keyboard](assets/screenshot-trainer.png)
 
 `/trainer` uses the keymap of the profile active in the Editor. The text only uses characters
 your keymap can type. Hits and misses per key stay in your browser. `Esc` or `Tab` draws a new
