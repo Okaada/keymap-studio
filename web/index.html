@@ -41,7 +41,7 @@
           <button id="tester" title="Modo de teste: pressione as teclas físicas">Tester</button>
           <button id="behaviors">Behaviors</button>
           <button id="combos" title="Combos (teclas apertadas juntas) e layers condicionais">Combos</button>
-          <button id="cheatsheet">Cheatsheet</button>
+          <button id="cheatsheet" title="Todas as layers em fundo claro, para imprimir ou salvar em PDF">Cheatsheet</button>
           <button id="reload" title="Recarregar o arquivo do disco (reflete edições do agente)">Recarregar</button>
         </div>
         <div class="group">
@@ -142,10 +142,11 @@
 
     <dialog id="image-dialog">
       <div class="dlg-head">
-        <strong>Imagem do keymap</strong>
+        <strong id="image-title">Imagem do keymap</strong>
         <span class="spacer"></span>
         <button id="image-svg">Baixar SVG</button>
         <button id="image-png">Baixar PNG</button>
+        <button id="image-pdf" title="Abre a impressão do navegador: escolha Salvar como PDF">PDF</button>
         <button id="close-image">Fechar</button>
       </div>
       <div class="image-body"><img id="image-preview" alt="Todas as layers do keymap" /></div>

@@ -49,4 +49,7 @@ test("imagem do keymap: uma tecla por posição em cada layer, texto escapado", 
   assert.ok(svg.includes("a&lt;b&amp;c") && !svg.includes("a<b"));
   for (const l of model.layers) assert.ok(svg.includes(l.displayName || l.name));
   assert.equal(svg.match(/<g/g).length, svg.match(/<\/g>/g).length);
+  const light = keymapSvg(layout, model.layers, catalog, "x", true).svg; // cheatsheet: mesmo desenho, fundo claro
+  assert.ok(light.includes('fill="#ffffff"/>') && !light.includes("#0a0b0f"));
+  assert.equal(light.match(/<rect class="k"/g).length, svg.match(/<rect class="k"/g).length);
 });

@@ -181,13 +181,16 @@ function saveFile(blob, filename) {
 }
 
 // ---- imagem do keymap (SVG/PNG): todas as layers como estão na tela, gerada no navegador ----
+let imageLight = false; // fundo claro = cheatsheet, para imprimir
 function keymapImage() {
   const name = state.data.keymapPath.split(/[\\/]/).pop().replace(/\.keymap$/, "");
-  return { name, ...keymapSvg(state.data.layout, state.data.layers, state.data.catalog, name) };
+  return { name, ...keymapSvg(state.data.layout, state.data.layers, state.data.catalog, name, imageLight) };
 }
 // `data:` e não `blob:`: é o que a CSP da página permite em <img>.
 const svgUrl = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-function openImage() {
+function openImage(light = false) {
+  imageLight = light;
+  $("#image-title").textContent = light ? "Cheatsheet" : "Imagem do keymap";
   $("#image-preview").src = svgUrl(keymapImage().svg);
   $("#image-dialog").showModal();
 }
@@ -1292,7 +1295,8 @@ $("#pull-visual-btn").onclick = () => setPullView("visual");
 $("#pull-text-btn").onclick = () => setPullView("text");
 $("#pull-adopt").onclick = adoptFromBuild;
 $("#close-pull").onclick = () => $("#pull-dialog").close();
-$("#cheatsheet").onclick = cheatsheet;
+// Local: keymap-drawer no servidor. Online não há servidor para isso: a mesma imagem, em fundo claro.
+$("#cheatsheet").onclick = online ? () => openImage(true) : cheatsheet;
 $("#close-cheatsheet").onclick = () => $("#cheatsheet-dialog").close();
 $("#behaviors").onclick = openBehaviors;
 $("#behaviors-save").onclick = saveBehaviors;
@@ -1314,7 +1318,8 @@ $("#del-layer").onclick = deleteLayer;
 $("#layer-left").onclick = () => moveLayer(-1);
 $("#layer-right").onclick = () => moveLayer(1);
 $("#export").onclick = exportKeymap;
-$("#image").onclick = openImage;
+$("#image").onclick = () => openImage();
+$("#image-pdf").onclick = () => window.print(); // o CSS de impressão deixa só a imagem; o navegador salva em PDF
 $("#image-svg").onclick = imageSvg;
 $("#image-png").onclick = imagePng;
 $("#close-image").onclick = () => $("#image-dialog").close();
@@ -1334,7 +1339,7 @@ $("#close-preview").onclick = () => $("#preview-dialog").close();
 
 // Online: sem disco nem perfis locais; o repo vem do login com GitHub.
 if (online) {
-  for (const id of ["#cheatsheet", "#new-profile", "#reload"]) $(id).classList.add("hidden");
+  for (const id of ["#new-profile", "#reload"]) $(id).classList.add("hidden");
 } else $("#share").classList.add("hidden"); // o link aponta pro site; o modo local não tem um
 
 window.addEventListener("resize", () => state.data && boardSize($("#board")));
