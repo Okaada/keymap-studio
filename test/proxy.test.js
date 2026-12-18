@@ -17,3 +17,13 @@ test("proxy: fora da allowlist, traversal e JSONP são barrados", () => {
   }
   assert.equal(up("repos/o/r/pulls?callback=x&per_page=1"), "https://api.github.com/repos/o/r/pulls?per_page=1");
 });
+
+test("sair apaga o token do GitHub e a chave do coach", async () => {
+  const { onRequestPost } = await import("../functions/api/auth/logout.js");
+  const req = (origin) => new Request("https://keebhub.dev/api/auth/logout", { method: "POST", headers: { origin } });
+  assert.equal(onRequestPost({ request: req("https://evil.example") }).status, 403);
+  const cookies = onRequestPost({ request: req("https://keebhub.dev") }).headers.getSetCookie();
+  assert.deepEqual(cookies.map((c) => c.split("=")[0]), ["__Host-ks_token", "__Secure-ks_ai"]);
+  assert.ok(cookies.every((c) => c.endsWith("Max-Age=0")));
+  assert.match(cookies[1], /Path=\/api\/ai;/); // mesmo Path do cookie original, senão o navegador não apaga
+});

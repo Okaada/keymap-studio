@@ -5,3 +5,7 @@ export function cookie(request, name) {
   }
   return null;
 }
+
+// Cookie da chave do coach: o "Sair" do site também o apaga, por isso mora aqui.
+export const AI_KEY = "__Secure-ks_ai";
+export const AI_ATTRS = "Path=/api/ai; HttpOnly; Secure; SameSite=Lax";
