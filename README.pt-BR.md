@@ -1,9 +1,20 @@
+<p align="center"><img src="assets/keebhub-logo-512.png" alt="" width="96" /></p>
+
 # KeebHub
 
 Editor visual de keymaps [ZMK](https://zmk.dev), com build pelo seu próprio GitHub e treino de
 digitação no seu keymap. No ar em **[keebhub.dev](https://keebhub.dev)**; também roda na sua máquina.
 
 > [English](README.md) · **Português**
+
+[![O editor mostrando um keymap de Lily58](assets/screenshot-editor.png)](https://keebhub.dev/editor)
+
+**[Experimente sem login](https://keebhub.dev/editor)**: o editor e o treino abrem com um keymap de
+exemplo.
+
+O KeebHub é um projeto de hobby: gratuito, de código aberto e sem contas próprias. A única coisa
+guardada no servidor é a chave do coach com IA, opcional e cifrada; o resto fica no seu navegador
+ou no seu repositório do GitHub.
 
 ## O que faz
 
@@ -97,6 +108,8 @@ Só no modo local: **Recarregar** (relê o arquivo após uma edição do agente)
 **+ Perfil**.
 
 ## Treino
+
+![O treino destacando a próxima tecla no teclado](assets/screenshot-trainer.png)
 
 `/trainer` usa o keymap do perfil ativo no Editor. O texto só usa caracteres que o seu keymap
 consegue digitar. Acertos e erros por tecla ficam no seu navegador. `Esc` ou `Tab` sorteia outro
