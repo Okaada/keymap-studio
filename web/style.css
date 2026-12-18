@@ -204,10 +204,21 @@ dialog input, dialog select { width: 100%; }
 .key.diff-modified { box-shadow: 0 0 0 2px #d29922, 0 0 14px rgba(210,153,34,.5); }
 .key.diff-removed { box-shadow: 0 0 0 2px var(--danger); opacity: .7; }
 .pv-legend { color: var(--muted); font-size: 12px; text-align: center; margin: 8px 0 2px; }
-.pv-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 12px; vertical-align: middle; border: 1px solid; }
+.pv-legend .sw { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 4px; margin: 0 4px 0 12px; vertical-align: middle; border: 1px solid; font: 700 11px/1 var(--mono); color: var(--text); }
 .pv-legend .sw.diff-added { border-color: #2ea043; background: rgba(46,160,67,.35); }
 .pv-legend .sw.diff-modified { border-color: #d29922; background: rgba(210,153,34,.35); }
 .pv-legend .sw.diff-removed { border-color: var(--danger); background: rgba(242,85,90,.3); }
+/* marca + ~ − além da cor: o estado do diff não depende só do matiz */
+.key.diff-added::after, .key.diff-modified::after, .key.diff-removed::after {
+  position: absolute; top: 3px; right: 4px; font: 700 11px/1 var(--mono); color: var(--dc);
+}
+.key.diff-added, .pv-legend .sw.diff-added { --dc: #3fb950; }
+.key.diff-modified, .pv-legend .sw.diff-modified { --dc: #e3b341; }
+.key.diff-removed, .pv-legend .sw.diff-removed { --dc: #ff7b7f; }
+.key.diff-added::after, .pv-legend .sw.diff-added::after { content: "+"; }
+.key.diff-modified::after, .pv-legend .sw.diff-modified::after { content: "~"; }
+.key.diff-removed::after, .pv-legend .sw.diff-removed::after { content: "−"; }
+.pv-legend .sw::after { color: var(--dc); }
 #preview-footer { margin-top: 8px; }
 
 #build-area { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
