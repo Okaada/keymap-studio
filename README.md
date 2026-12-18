@@ -85,10 +85,8 @@ só os `*.example.*` são versionados.
   o build até o firmware.
 - **Puxar do build**: traz de volta a versão do repositório depois do merge.
 
-Nos dois modos:
-
-- **Layers**: criar, duplicar, renomear e apagar (só a última, porque `&mo`/`&lt`/combos apontam
-  pelo índice).
+- **Layers**: criar, duplicar e apagar (só a última, porque `&mo`/`&lt`/combos apontam pelo
+  índice).
 - **Combos** e **layers condicionais** (tri-layer), num painel próprio.
 - **Encoders**: um botão por encoder quando o keymap tem `sensor-bindings`.
 - **Funções do firmware**: Bluetooth, saída, mouse, RGB, backlight, energia; o `#include`
