@@ -13,7 +13,9 @@ for (const f of (await readdir("keymaps")).filter((n) => n.endsWith(".example.ke
 await cp("src/layout", join(tmp, "src/layout"), { recursive: true });
 await cp("src/keymap", join(tmp, "src/keymap"), { recursive: true, filter: (p) => !p.endsWith("cheatsheet.js") }); // só Node
 
-const hash = createHash("sha256");
+// Aumentar CACHE_EPOCH troca todos os /a/<hash>/ sem mexer nos arquivos: limpa um cache ruim já espalhado.
+const CACHE_EPOCH = 2;
+const hash = createHash("sha256").update(`epoch ${CACHE_EPOCH}`);
 for (const f of (await readdir(tmp, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)).sort()) {
   hash.update(f.slice(tmp.length)).update(await readFile(f));
 }
