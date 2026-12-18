@@ -43,8 +43,12 @@ Tudo que é específico de um teclado vive num **perfil** em `profiles/<nome>.js
 - `src/profiles/profiles.js` → perfis; `src/keymap/parser.js` → modelo; `serializer.js` →
   round-trip por offset; `validate.js` → validação; `catalog.js`/`behaviorTypes.js` → catálogo/tipos;
   `diff.js`/`visualDiff.js` → diffs (textual/visual); `cheatsheet.js` → export.
-- UI (`web/`): trocar/criar perfil, editar teclas, renomear layers (duplo-clique na aba), painel de
-  behaviors, tester, pré-visualizar (diff visual/textual), cheatsheet/PDF e envio pro build.
+- UI (`web/`): trocar/criar perfil, editar teclas, criar/duplicar/renomear/apagar layers, encoders,
+  combos e layers condicionais, painel de behaviors, tester, importar/exportar, pré-visualizar
+  (diff visual/textual), cheatsheet/PDF e envio pro build.
+- Payload do `POST /api/keymap`: `{ layers, combos, condLayers }`. `layers` manda na quantidade
+  (a mais = layers novas no fim; a menos = apaga as últimas); `combos` e `condLayers` são a lista
+  inteira, casada por nome. Campo ausente = nada muda.
 
 ## Fluxo de build/firmware
 

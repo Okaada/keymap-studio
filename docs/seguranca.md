@@ -54,6 +54,22 @@ Limites do repasse (`src/ai/openrouter.js`): só modelo e mensagens `system`/`us
 mensagens de 40 000 caracteres. A resposta do modelo é tratada como dado não confiável: entra na
 página apenas como texto, e o treino sugerido é filtrado para caracteres que o keymap digita.
 
+## Conteúdo de terceiros
+
+- **Importar** e **link compartilhado** trazem um `.keymap` escrito por outra pessoa. Os dois
+  passam pela mesma conferência (`checkImport`): limite de tamanho, precisa parsear e ter o número
+  de teclas do teclado. O texto só vira HTML depois de escape.
+- O link compartilhado carrega o keymap no fragmento da URL (`#s=`), que o navegador não envia ao
+  servidor: nada é guardado no site. O código tem limite de tamanho antes e depois de
+  descomprimir. Um layout que venha no link é refeito só com os números das teclas
+  (`sanitizeLayout`); qualquer outro campo é descartado.
+- Abrir um link não escreve no `localStorage` nem no GitHub: as edições ficam no
+  `sessionStorage` da aba. **Usar no meu repositório** só cria um rascunho local, e pergunta antes
+  de substituir um rascunho existente.
+- Para desenhar um teclado sem layout empacotado, o navegador lê pelo proxy arquivos do
+  repositório do usuário e do repositório público `zmkfirmware/zmk`. Deles só saem números de
+  posição das teclas.
+
 ## Navegador
 
 - CSP das páginas: `default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'none';

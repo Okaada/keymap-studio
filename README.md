@@ -32,6 +32,8 @@ O site tem versão em inglês em [keebhub.dev/en](https://keebhub.dev/en/) e um 
 | Onde o keymap fica | Rascunho no navegador | Arquivo em disco |
 | Repo de build | API do GitHub, via login | Clone local + `git`/`gh` |
 | Login | GitHub App (só o repo que você escolher) | Não tem |
+| Teclados | Qualquer teclado ZMK | Os que têm layout em `src/layout/` |
+| Compartilhar por link | Sim | Não |
 | Cheatsheet/PDF | Não | Sim |
 | Edição por agente | Não | Sim |
 | Coach com IA | Conta do OpenRouter ou chave colada | `OPENROUTER_API_KEY` |
@@ -83,6 +85,17 @@ só os `*.example.*` são versionados.
   o build até o firmware.
 - **Puxar do build**: traz de volta a versão do repositório depois do merge.
 
+- **Layers**: criar, duplicar e apagar (só a última, porque `&mo`/`&lt`/combos apontam pelo
+  índice).
+- **Combos** e **layers condicionais** (tri-layer), num painel próprio.
+- **Encoders**: um botão por encoder quando o keymap tem `sensor-bindings`.
+- **Funções do firmware**: Bluetooth, saída, mouse, RGB, backlight, energia; o `#include`
+  necessário entra sozinho.
+- **Importar / Exportar** o `.keymap` como arquivo.
+- **Layout do sistema**: legendas em `US` ou `ABNT2`.
+
+Só online: **Compartilhar** copia um link com o keymap dentro (nada é guardado no site).
+
 Só no modo local: **Recarregar** (relê o arquivo após uma edição do agente), **Cheatsheet** e
 **+ Perfil**.
 
@@ -92,8 +105,13 @@ Só no modo local: **Recarregar** (relê o arquivo após uma edição do agente)
 consegue digitar. Acertos e erros por tecla ficam no seu navegador. `Esc` ou `Tab` sorteia outro
 texto; `Enter` repete ao fim da rodada.
 
-Limites: português sem acentos (acento depende do layout do sistema, não do keymap); pares com
-Shift assumem layout US; combos, macros e tap-dance não entram no mapa de caracteres.
+**Layout do sistema** (`US` ou `ABNT2`, também no Editor): o keycode do ZMK aponta uma tecla
+física e o sistema decide o caractere; com `ABNT2`, `SEMI` é `ç` e `FSLH` é `;`. **Mapa de erros**
+pinta o teclado pela taxa de erro de cada tecla, somando todas as rodadas.
+
+Limites: sem letras acentuadas (pedem tecla morta + letra); teclas mortas ficam fora dos
+exercícios; combos, macros e tap-dance não entram no mapa de caracteres; o mapa é de erros do
+treino, não de uso real.
 
 ### Coach com IA
 
