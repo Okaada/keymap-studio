@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>KeebHub — documentação</title>
+    <title>KeebHub — guia</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
   </head>
@@ -18,59 +18,136 @@
       </div>
     </header>
 
-    <main class="prose">
-      <h2>Documentação</h2>
-      <p class="lede">Como usar o KeebHub: do primeiro login ao firmware no teclado.</p>
-      <nav class="toc" aria-label="Nesta página"><a href="#start">Começando</a><a href="#editor">Editor</a><a href="#build">Build</a><a href="#flash">Gravar o firmware</a><a href="#trainer">Treino</a><a href="#coach">Coach com IA</a><a href="#privacy">Privacidade</a><a href="#buy">Onde comprar</a><a href="#local">Rodar local</a><a href="#faq">FAQ</a></nav>
+    <main class="guide">
+      <div class="guide-head">
+        <h2>Do keymap ao teclado, em quatro passos</h2>
+        <p class="lede">O KeebHub edita keymaps de teclados com firmware <a href="https://zmk.dev" rel="noopener">ZMK</a>. Quem compila é o GitHub Actions do <strong>seu</strong> repositório.</p>
+        <ol class="steps guide-steps">
+          <li><a href="#editor"><strong>Edite</strong>Teclas, layers, combos e encoders, direto no desenho do seu teclado.</a></li>
+          <li><a href="#build"><strong>Envie pro build</strong>Um pull request no seu repositório; o GitHub compila.</a></li>
+          <li><a href="#flash"><strong>Grave</strong>Arraste o <code>.uf2</code> para cada metade.</a></li>
+          <li><a href="#trainer"><strong>Treine</strong>O treino mostra onde cada tecla está no seu layout.</a></li>
+        </ol>
+      </div>
 
+      <nav class="guide-nav" aria-label="Nesta página">
+        <a href="#start">Começando</a>
+        <a href="#editor">Editor</a>
+        <a href="#build">Build</a>
+        <a href="#flash">Gravar o firmware</a>
+        <a href="#trainer">Treino</a>
+        <a href="#coach">Coach com IA</a>
+        <a href="#privacy">Privacidade</a>
+        <a href="#buy">Onde comprar</a>
+        <a href="#local">Rodar local</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="guide-body prose">
       <section id="start">
         <h3>Começando</h3>
-        <p>O KeebHub edita keymaps de teclados com firmware <a href="https://zmk.dev" rel="noopener">ZMK</a>. Ele não compila nada: quem compila é o GitHub Actions do <strong>seu</strong> repositório <code>zmk-config</code>.</p>
-        <ol>
-          <li>Não tem um <code>zmk-config</code>? Crie um seguindo o <a href="https://zmk.dev/docs/user-setup" rel="noopener">ZMK User Setup</a>. O keymap precisa estar em <code>config/&lt;teclado&gt;.keymap</code> (por exemplo <code>config/corne.keymap</code>).</li>
+        <p>Sem login, o Editor e o Treino abrem com um keymap de exemplo: dá para explorar tudo, menos o build. Para usar o seu teclado:</p>
+        <ol class="flow">
+          <li>Tenha um repositório <code>zmk-config</code> com o keymap em <code>config/&lt;teclado&gt;.keymap</code>. Não tem? Crie com o <a href="https://zmk.dev/docs/user-setup" rel="noopener">ZMK User Setup</a>.</li>
           <li>Clique <strong>Entrar com GitHub</strong> e autorize.</li>
           <li>Instale o app <strong>somente</strong> no repositório <code>zmk-config</code>.</li>
           <li>Abra o <a href="/editor">Editor</a> e escolha o repositório no seletor ao lado do nome.</li>
         </ol>
-        <p>Sem login, o Editor e o Treino abrem com um keymap de exemplo: dá para explorar tudo, menos o build.</p>
-        <p class="note">Funciona com <strong>qualquer teclado ZMK</strong>: o desenho vem do seu repositório ou do próprio ZMK. Sem login, o seletor de perfil do Editor tem um keymap de exemplo de Lily58, Corne, Sofle, Avalanche e roBa.</p>
+        <p class="note">Funciona com <strong>qualquer teclado ZMK</strong>: o desenho vem do seu repositório ou do próprio ZMK. Há exemplos prontos de Lily58, Corne, Sofle, Avalanche e roBa.</p>
       </section>
 
       <section id="editor">
         <h3>Editor</h3>
-        <ul>
-          <li><strong>Layers</strong>: as abas trocam de layer; duplo-clique renomeia. <strong>+ Layer</strong> cria uma vazia no fim, <strong>Duplicar</strong> copia a aberta e <strong>Apagar</strong> remove a última (só a última, porque as teclas de layer apontam pelo número).</li>
-          <li><strong>Compartilhar</strong>: copia um link que abre o keymap da tela para qualquer pessoa, sem login. O keymap vai dentro do próprio link; nada é guardado no site. Quem abre edita uma cópia e pode exportar o arquivo ou, logado, usar <strong>Usar no meu repositório</strong>.</li>
-          <li><strong>Importar / Exportar</strong>: abra um <code>.keymap</code> do seu computador ou baixe o que está na tela. Funciona sem login.</li>
-          <li><strong>Teclas</strong>: clique numa tecla, escolha a função e os parâmetros no painel e aplique.</li>
-          <li><strong>Layout do sistema</strong>: o keycode do ZMK aponta uma tecla física; quem decide o caractere é o layout configurado no seu sistema. Embaixo do teclado, escolha <strong>ABNT2</strong> para as legendas mostrarem o que sai num sistema brasileiro (<code>SEMI</code> vira <code>ç</code>, <code>FSLH</code> vira <code>;</code>). O keymap não muda. A mesma escolha vale no Treino.</li>
-          <li><strong>Cores</strong>: cinza = tecla comum, violeta = modificador, âmbar = hold-tap, verde-água = layer, rosa = função do firmware (Bluetooth, RGB, mouse, reset).</li>
-          <li><strong>Funções do firmware</strong>: Bluetooth, saída USB/BLE, mouse (clique, movimento, rolagem), RGB, backlight, energia e soft off. Ao usar uma delas, o <code>#include</code> necessário entra sozinho no arquivo; mouse, RGB e backlight ainda pedem a opção correspondente no <code>.conf</code> do seu repositório.</li>
-          <li><strong>Encoders</strong>: se o keymap tem <code>sensor-bindings</code>, cada encoder vira um botão embaixo do teclado. Clique para escolher a tecla de cada sentido de giro, por layer. <code>▽</code> = a layer herda a de baixo.</li>
-          <li><strong>Combos</strong>: o botão Combos troca o painel pela lista de combos. Crie um, clique nas teclas que devem ser apertadas juntas, escolha a função e, se quiser, o tempo e as layers em que ele vale. Combos escritos com macros (<code>ZMK_COMBO</code>) não aparecem e ficam como estão.</li>
-          <li><strong>Layers condicionais</strong>: no mesmo painel dos Combos. Marque as layers que precisam estar ativas e a que liga sozinha; é o tri-layer (lower + raise = adjust).</li>
-          <li><strong>Behaviors</strong>: ajuste tempos de hold-tap ou crie macros, mod-morph e tap-dance.</li>
-          <li><strong>Pré-visualizar</strong>: mostra o que vai mudar, no teclado ou em texto, antes de salvar.</li>
-          <li><strong>Salvar</strong>: guarda um rascunho no seu navegador. Nada vai para o GitHub ainda.</li>
-          <li><strong>Tester</strong>: aperte as teclas físicas e veja quais posições respondem.</li>
-        </ul>
+        <p>Tudo o que você muda fica pendente até o <strong>Salvar</strong>, e nada vai para o GitHub antes do <strong>Enviar pro build</strong>.</p>
+        <h4>Editar</h4>
+          <ul class="tiles">
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">⌨</span>Teclas</h5>
+              <p>Clique numa tecla, escolha a função e os parâmetros no painel e aplique.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">≡</span>Layers</h5>
+              <p>As abas trocam de layer; duplo-clique renomeia.</p>
+              <details><summary>Detalhes</summary><p><strong>+ Layer</strong> cria uma vazia no fim, <strong>Duplicar</strong> copia a aberta e <strong>Apagar</strong> remove a última. Só a última, porque as teclas de layer apontam pelo número.</p></details>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">⊕</span>Combos</h5>
+              <p>Teclas apertadas juntas disparam outra função.</p>
+              <details><summary>Detalhes</summary><p>O botão Combos troca o painel pela lista. Crie um, clique nas teclas no teclado, escolha a função e, se quiser, o tempo e as layers. Combos escritos com macro (<code>ZMK_COMBO</code>) não aparecem e ficam como estão.</p></details>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">△</span>Layers condicionais</h5>
+              <p>Duas layers ativas ligam uma terceira sozinha: o tri-layer (lower + raise = adjust).</p>
+              <details><summary>Detalhes</summary><p>Fica no mesmo painel dos Combos. Marque as layers que precisam estar ativas e a que será ligada.</p></details>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">⟳</span>Encoders</h5>
+              <p>Cada encoder vira um botão embaixo do teclado. Escolha a tecla de cada sentido de giro, por layer.</p>
+              <details><summary>Detalhes</summary><p>Aparece quando o keymap tem <code>sensor-bindings</code>. <code>▽</code> = a layer herda a de baixo.</p></details>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">⚙</span>Behaviors</h5>
+              <p>Ajuste tempos de hold-tap ou crie macros, mod-morph e tap-dance.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">⚡</span>Funções do firmware</h5>
+              <p>Bluetooth, saída USB/BLE, mouse, RGB, backlight, energia e soft off.</p>
+              <details><summary>Detalhes</summary><p>O <code>#include</code> necessário entra sozinho no arquivo. Mouse, RGB e backlight ainda pedem a opção correspondente no <code>.conf</code> do seu repositório.</p></details>
+            </li>
+          </ul>
+        <h4>Conferir</h4>
+          <ul class="tiles">
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">◐</span>Pré-visualizar</h5>
+              <p>Mostra o que vai mudar, no teclado ou em texto, antes de salvar.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">✓</span>Tester</h5>
+              <p>Aperte as teclas físicas e veja quais posições respondem.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">ç</span>Layout do sistema</h5>
+              <p>Escolha <strong>ABNT2</strong> para as legendas mostrarem o que sai num sistema brasileiro.</p>
+              <details><summary>Detalhes</summary><p>O keycode do ZMK aponta uma tecla física; quem decide o caractere é o seu sistema. Com ABNT2, <code>SEMI</code> vira <code>ç</code> e <code>FSLH</code> vira <code>;</code>. O keymap não muda, e a escolha vale também no Treino.</p></details>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">◆</span>Cores</h5>
+              <p><span class="chip k-key">tecla</span><span class="chip k-mod">modificador</span><span class="chip k-hold">hold-tap</span><span class="chip k-layer">layer</span><span class="chip k-fn">firmware</span></p>
+            </li>
+          </ul>
+        <h4>Guardar e levar</h4>
+          <ul class="tiles">
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">↓</span>Salvar</h5>
+              <p>Guarda um rascunho no seu navegador. Nada vai para o GitHub ainda.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">⇄</span>Importar / Exportar</h5>
+              <p>Abra um <code>.keymap</code> do seu computador ou baixe o que está na tela. Funciona sem login.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">↗</span>Compartilhar</h5>
+              <p>Copia um link que abre este keymap para qualquer pessoa, sem login.</p>
+              <details><summary>Detalhes</summary><p>O keymap vai dentro do próprio link; nada é guardado no site. Quem abre edita uma cópia e pode exportar o arquivo ou, logado, usar <strong>Usar no meu repositório</strong>.</p></details>
+            </li>
+          </ul>
       </section>
 
       <section id="build">
         <h3>Build</h3>
-        <ol>
+        <ol class="flow">
           <li><strong>Enviar pro build</strong> mostra a diferença entre o rascunho e o repositório.</li>
           <li>Ao confirmar, o KeebHub cria um branch, grava o keymap e abre um pull request.</li>
           <li>O GitHub Actions do seu repositório compila. O editor acompanha e avisa quando terminar (costuma levar poucos minutos).</li>
           <li>Baixe o <code>firmware.zip</code>. Dentro há um <code>.uf2</code> para cada metade.</li>
-          <li>Gostou do resultado? Faça o merge do pull request no GitHub. Depois use <strong>Puxar do build</strong> para alinhar o rascunho com o repositório.</li>
+          <li>Gostou? Faça o merge do pull request no GitHub. Depois use <strong>Puxar do build</strong> para alinhar o rascunho com o repositório.</li>
         </ol>
         <p class="note">Build falhou? O editor mostra o passo que quebrou e o link do run. O erro mais comum é o <code>board</code> do <code>build.yaml</code> não casar com a versão do ZMK.</p>
       </section>
 
       <section id="flash">
         <h3>Gravar o firmware</h3>
-        <ol>
+        <ol class="flow">
           <li>Conecte uma metade por USB e aperte o botão de reset duas vezes. Ela aparece como um pendrive.</li>
           <li>Arraste o <code>.uf2</code> daquela metade para o pendrive. Ele some sozinho quando termina.</li>
           <li>Repita com a outra metade e o outro arquivo.</li>
@@ -81,48 +158,96 @@
       <section id="trainer">
         <h3>Treino</h3>
         <p>O <a href="/trainer">Treino</a> usa o keymap do perfil ativo no Editor. A cada caractere o teclado mostra a tecla a apertar, a tecla de layer a segurar e se precisa de Shift.</p>
-        <ul>
-          <li><strong>Palavras</strong> (português ou inglês), <strong>Números e símbolos</strong> e <strong>Código</strong>.</li>
-          <li><kbd>Esc</kbd> ou <kbd>Tab</kbd> sorteia outro texto; <kbd>Enter</kbd> repete ao fim da rodada.</li>
-          <li>Só aparecem textos que o seu keymap consegue digitar.</li>
-          <li><strong>Mapa de erros</strong>: pinta o teclado pela taxa de erro de cada tecla, do verde (nenhum erro) ao vermelho (mais de 20%), somando todas as rodadas. As abas trocam de layer; teclas com menos de 5 tentativas ficam apagadas. O histórico fica só no seu navegador e <em>zerar histórico</em> apaga tudo.</li>
-          <li>O português vem sem acentos: acento depende do layout do sistema, não do keymap.</li>
-        </ul>
+          <ul class="tiles">
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">Aa</span>Três modos</h5>
+              <p><strong>Palavras</strong> (português ou inglês), <strong>Números e símbolos</strong> e <strong>Código</strong>. Só aparecem textos que o seu keymap consegue digitar.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">⎋</span>Atalhos</h5>
+              <p><kbd>Esc</kbd> ou <kbd>Tab</kbd> sorteia outro texto; <kbd>Enter</kbd> repete ao fim da rodada.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">▦</span>Mapa de erros</h5>
+              <p><span class="heat-scale"><i class="heat-0"></i><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i></span> Pinta o teclado pela taxa de erro de cada tecla, somando todas as rodadas.</p>
+              <details><summary>Detalhes</summary><p>Do verde (nenhum erro) ao vermelho (mais de 20%). As abas trocam de layer; teclas com menos de 5 tentativas ficam apagadas. O histórico fica só no seu navegador e <em>zerar histórico</em> apaga tudo.</p></details>
+            </li>
+          </ul>
+        <p class="note">O português vem sem acentos: acento depende de tecla morta, que o treino não exercita.</p>
       </section>
 
       <section id="coach">
-        <h3>Coach com IA</h3>
-        <p>Opcional. Um modelo de IA lê seus erros de digitação, monta um treino sob medida e sugere mudanças no keymap. Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> e paga só o que consumir lá.</p>
-        <ol>
-          <li><strong>Conectar com OpenRouter</strong>: um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</li>
-          <li><strong>Colar uma chave</strong> <code>sk-or-…</code>. Crie uma só para o KeebHub, com teto baixo.</li>
-          <li><strong>Rodar na sua máquina</strong>: a chave fica numa variável de ambiente e não passa pelo site. Veja <a href="#local">Rodar local</a>.</li>
-        </ol>
+        <h3>Coach com IA <span class="soon">opcional</span></h3>
+        <p>Um modelo de IA lê seus erros de digitação, monta um treino sob medida e sugere mudanças no keymap. Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> e paga só o que consumir lá. Três jeitos de conectar:</p>
+          <ul class="tiles">
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">1</span>Conectar com OpenRouter</h5>
+              <p>Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">2</span>Colar uma chave</h5>
+              <p>Uma <code>sk-or-…</code> criada só para o KeebHub, com teto baixo.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">3</span>Rodar na sua máquina</h5>
+              <p>A chave fica numa variável de ambiente e não passa pelo site. Veja <a href="#local">Rodar local</a>.</p>
+            </li>
+          </ul>
         <p>Antes de enviar, abra <strong>O que será enviado</strong> para ver o conteúdo exato.</p>
       </section>
 
       <section id="privacy">
         <h3>Privacidade</h3>
-        <ul>
-          <li>O KeebHub não tem banco de dados. Rascunhos e estatísticas de treino ficam no seu navegador.</li>
-          <li>O login é um GitHub App: ele só enxerga os repositórios em que você o instalar.</li>
-          <li>O token do GitHub e a chave do OpenRouter ficam em cookies que o JavaScript da página não lê. O servidor repassa as chamadas e não grava nenhum dos dois.</li>
-          <li>O coach envia só o keymap e os contadores de erro por tecla.</li>
-          <li>Para revogar: GitHub → Settings → Applications; OpenRouter → Keys.</li>
-        </ul>
+          <ul class="tiles">
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">∅</span>Sem banco de dados</h5>
+              <p>Rascunhos e estatísticas de treino ficam no seu navegador.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">◎</span>Só o repositório que você escolher</h5>
+              <p>O login é um GitHub App: ele só enxerga os repositórios em que você o instalar.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">🔒</span>Token e chave fora do alcance da página</h5>
+              <p>Ficam em cookies que o JavaScript não lê. O servidor repassa as chamadas e não grava nenhum dos dois.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">↗</span>Link compartilhado</h5>
+              <p>O keymap vai dentro do link e não passa pelo servidor.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">✦</span>Coach</h5>
+              <p>Envia só o keymap e os contadores de erro por tecla.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">✕</span>Revogar</h5>
+              <p>GitHub → Settings → Applications; OpenRouter → Keys.</p>
+            </li>
+          </ul>
         <p>Detalhes técnicos em <a href="https://github.com/Okaada/keebhub/blob/main/docs/seguranca.md" rel="noopener">docs/seguranca.md</a>.</p>
       </section>
 
       <section id="buy">
         <h3>Onde comprar no Brasil</h3>
-        <p>Não tem um teclado ainda? A <a href="https://tupinikeebs.com/" rel="noopener">Tupinikeebs</a> é a nossa referência para quem quer um custom no Brasil:
-          uma oficina brasileira de teclados split ergonômicos, montados sob encomenda.</p>
-        <ul>
-          <li><strong>Modelos</strong>: Corne, Lily58, Sofle, Avalanche e roBa, além de encomendas de outros projetos open-source.</li>
-          <li><strong>Montado ou kit</strong>: soldado e testado, ou em kit com guia de montagem em português.</li>
-          <li><strong>Você escolhe</strong> case, switches e keycaps; sem fio é opcional na maioria dos modelos.</li>
-          <li><strong>Pedido</strong>: pelo site deles, com confirmação por WhatsApp.</li>
-        </ul>
+        <p>Não tem um teclado ainda? A <a href="https://tupinikeebs.com/" rel="noopener">Tupinikeebs</a> é a nossa referência para quem quer um custom no Brasil: uma oficina brasileira de teclados split ergonômicos, montados sob encomenda.</p>
+          <ul class="tiles">
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">▣</span>Modelos</h5>
+              <p>Corne, Lily58, Sofle, Avalanche e roBa, além de encomendas de outros projetos open-source.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">🔧</span>Montado ou kit</h5>
+              <p>Soldado e testado, ou em kit com guia de montagem em português.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">★</span>Você escolhe</h5>
+              <p>Case, switches e keycaps; sem fio é opcional na maioria dos modelos.</p>
+            </li>
+            <li class="tile">
+              <h5><span class="cap" aria-hidden="true">✉</span>Pedido</h5>
+              <p>Pelo site deles, com confirmação por WhatsApp.</p>
+            </li>
+          </ul>
         <p class="note">Indicação pessoal: o Lily58 usado para desenvolver o KeebHub veio de lá. Preços, prazos e garantia mudam; confira no site deles.</p>
       </section>
 
@@ -138,19 +263,16 @@ npm start</pre>
 
       <section id="faq">
         <h3>FAQ</h3>
-        <dl>
-          <dt>Meu repositório não aparece no seletor.</dt>
-          <dd>O app não está instalado nele. GitHub → Settings → Applications → Installed GitHub Apps → Configure → marque o <code>zmk-config</code>.</dd>
-          <dt>Meu teclado não é um dos cinco de exemplo.</dt>
-          <dd>O KeebHub abre o primeiro <code>.keymap</code> de <code>config/</code>. Para desenhar o teclado ele procura, nesta ordem: um layout que já vem no site (Lily58, Corne, Sofle, Avalanche, roBa), <code>config/&lt;teclado&gt;.json</code> (info.json do QMK), um <em>physical layout</em> em algum devicetree do seu repositório, e o shield de mesmo nome no ZMK. Se nada servir, as teclas aparecem numa grade, na ordem do keymap: dá para editar tudo, só o desenho não é o real.</dd>
-          <dt>Fui deslogado.</dt>
-          <dd>A sessão dura 8 horas. Entre de novo: o rascunho continua no navegador.</dd>
-          <dt>Perco o rascunho se fechar a aba?</dt>
-          <dd>Não, desde que tenha clicado em Salvar. Ele fica no navegador daquele computador; limpar os dados do site apaga.</dd>
-          <dt>O PR mudou mais linhas do que a tecla que eu troquei.</dt>
-          <dd>Conhecido: ao alterar uma layer, o bloco de <code>bindings</code> dela é reescrito sem o alinhamento em colunas. O resultado é equivalente.</dd>
-        </dl>
+        <div class="faq">
+          <details><summary>Meu repositório não aparece no seletor.</summary><p>O app não está instalado nele. GitHub → Settings → Applications → Installed GitHub Apps → Configure → marque o <code>zmk-config</code>.</p></details>
+          <details><summary>Meu teclado não é um dos cinco de exemplo.</summary><p>Funciona mesmo assim. O KeebHub abre o primeiro <code>.keymap</code> de <code>config/</code> e procura o desenho do teclado nesta ordem: um layout que já vem no site, <code>config/&lt;teclado&gt;.json</code> (info.json do QMK), um <em>physical layout</em> em algum devicetree do seu repositório, e o shield de mesmo nome no ZMK. Se nada servir, as teclas aparecem numa grade, na ordem do keymap: dá para editar tudo, só o desenho não é o real.</p></details>
+          <details><summary>Fui deslogado.</summary><p>A sessão dura 8 horas. Entre de novo: o rascunho continua no navegador.</p></details>
+          <details><summary>Perco o rascunho se fechar a aba?</summary><p>Não, desde que tenha clicado em Salvar. Ele fica no navegador daquele computador; limpar os dados do site apaga.</p></details>
+          <details><summary>O PR mudou mais linhas do que a tecla que eu troquei.</summary><p>Conhecido: ao alterar uma layer, o bloco de <code>bindings</code> dela é reescrito sem o alinhamento em colunas. O resultado é equivalente.</p></details>
+          <details><summary>O treino não mostra palavras com acento.</summary><p>Letras acentuadas pedem uma tecla morta seguida da letra, e o treino espera um caractere por tecla. Com o layout ABNT2 escolhido, o <code>ç</code> entra.</p></details>
+        </div>
       </section>
+      </div>
     </main>
 
     <footer class="site-foot">Contato profissional ou para conhecer meu trabalho:

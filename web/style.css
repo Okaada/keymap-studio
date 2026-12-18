@@ -383,3 +383,44 @@ main.prose { display: block; max-width: min(820px, 92vw); margin: 0 auto; paddin
 .need-repo .pos { margin: 16px 0 0; }
 .repo-list { display: grid; gap: 8px; }
 .repo-list button { padding: 11px 14px; text-align: left; font-family: var(--mono); font-size: 14px; }
+
+/* ---- guia (/docs): cabeçalho com os 4 passos, índice lateral fixo, cartões por recurso ---- */
+main.guide {
+  display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: clamp(28px, 4vw, 64px);
+  max-width: min(1120px, 92vw); margin: 0 auto; padding: clamp(36px, 5vw, 72px) 0 72px; animation: none;
+}
+.guide-head { grid-column: 1 / -1; margin-bottom: clamp(36px, 5vw, 64px); }
+.guide-head h2 { margin: 0; font-size: clamp(30px, 4.4vw, 56px); line-height: 1.06; letter-spacing: -.03em; color: var(--text); text-wrap: balance; }
+.guide-head .lede { margin: 14px 0 0; max-width: 62ch; font-size: 17px; line-height: 1.6; color: #c9cedb; }
+.guide-steps { margin-top: clamp(24px, 3vw, 40px); }
+.guide-steps li { padding: 0; }
+.guide-steps a { display: block; height: 100%; padding: clamp(18px, 1.6vw, 26px); padding-top: clamp(52px, 4vw, 68px); color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.5; border-radius: inherit; }
+.guide-steps a:hover strong { color: var(--accent); }
+.guide-nav { position: sticky; top: 84px; align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.guide-nav a { padding: 6px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; }
+.guide-nav a:hover { color: var(--text); background: var(--panel); border-left-color: var(--accent); }
+.guide-body { min-width: 0; font-size: 16px; line-height: 1.7; color: #c9cedb; }
+.guide-body section:first-child { margin-top: 0; }
+.guide-body h4 { margin: 26px 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.prose .tiles { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 12px; }
+.prose .tile { margin: 0; padding: 16px 16px 14px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel-2), var(--panel)); transition: border-color .12s; }
+.tile:hover { border-color: var(--key-border); }
+.tile h5 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 15px; font-weight: 650; color: var(--text); }
+.tile p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.tile .chip { margin: 0 4px 6px 0; }
+.cap { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; font-size: 16px; line-height: 1; font-weight: 600; color: var(--accent); background: var(--key); border: 1px solid var(--key-border); box-shadow: 0 2px 0 #0c0e13, inset 0 1px 0 rgba(255,255,255,.08); }
+.tile details { margin-top: 10px; font-size: 13px; }
+.tile summary, .faq summary { cursor: pointer; }
+.tile summary { color: var(--accent); width: fit-content; }
+.tile details p { margin-top: 6px; font-size: 13px; }
+.prose .flow { list-style: none; counter-reset: f; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; }
+.prose .flow li { counter-increment: f; position: relative; margin: 0; padding: 12px 16px 12px 56px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 15px; line-height: 1.55; }
+.flow li::before { content: counter(f); position: absolute; left: 14px; top: 11px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent); background: var(--key); border: 1px solid var(--key-border); box-shadow: 0 2px 0 #0c0e13; }
+.faq details { padding: 14px 2px; border-bottom: 1px solid var(--line); }
+.faq summary { font-weight: 600; color: var(--text); }
+.faq details p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 860px) {
+  main.guide { grid-template-columns: minmax(0, 1fr); }
+  .guide-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
+  .guide-nav a { padding: 5px 12px; border-radius: 99px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); }
+}
