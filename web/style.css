@@ -125,6 +125,7 @@ main { display: flex; gap: 20px; padding: 24px 20px 72px; align-items: flex-star
 .key.pressed { translate: 0 2px; background: var(--accent); box-shadow: 0 1px 0 #9a6208, 0 0 20px rgba(245,165,36,.7); }
 .key.pressed .tap, .key.pressed .hold { color: var(--accent-ink); }
 .board.tester .key { cursor: default; }
+.approx { color: #ffb4b6; }
 .encoders { display: flex; gap: 10px; justify-content: center; margin: 14px 0 0; }
 .encoder { border-radius: 99px; padding: 6px 16px; font-family: var(--mono); font-size: 13px; }
 .encoder.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

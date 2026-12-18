@@ -34,6 +34,8 @@ export const EXACT = {
   "Nó `keymap` não encontrado no arquivo.": "No `keymap` node found in the file.",
   "Nenhuma layer com `bindings` encontrada no nó `keymap`.": "No layer with `bindings` found in the `keymap` node.",
   "Arquivo vazio.": "Empty file.",
+  "Não achei o desenho físico deste teclado: as teclas estão numa grade, na ordem do keymap. Para o desenho real, adicione": "I could not find this keyboard's physical layout: the keys are shown as a grid, in keymap order. For the real shape, add",
+  "(info.json do QMK) ao seu repositório.": "(QMK info.json) to your repository.",
   // encoders
   "Editar encoder": "Edit encoder", "· herdando da layer de baixo": "· inheriting from the layer below",
   "Girar no sentido horário": "Turn clockwise", "Girar no sentido anti-horário": "Turn counter-clockwise",
@@ -252,7 +254,7 @@ export const PATTERNS = [
   [/^Nome inválido "(.*)" \(use letras, números e _, começando por letra\/_\)\.$/, 'Invalid name "$1" (use letters, digits and _, starting with a letter or _).'],
   [/^Já existe um behavior chamado "(.*)"\.$/, 'A behavior named "$1" already exists.'],
   [/^(.+): informe o\(s\) binding\(s\) deste tipo\.$/, "$1: provide the binding(s) for this type."],
-  [/^(.+) não tem um keymap suportado em config\/ \(teclados disponíveis: (.+)\)\. Instale o app no seu repo zmk-config\.$/, "$1 has no supported keymap in config/ (available keyboards: $2). Install the app on your zmk-config repo."],
+  [/^(.+) não tem um arquivo \.keymap em config\/\. Instale o app no seu repo zmk-config\.$/, "$1 has no .keymap file in config/. Install the app on your zmk-config repo."],
   [/^Não consegui carregar o keymap: (.*)$/, "Could not load the keymap: $1"],
   [/^Não salvo: (.*)$/, "Not saved: $1"],
   [/^(.+): repique \((\d+)ms\)$/, "$1: chatter ($2ms)"],

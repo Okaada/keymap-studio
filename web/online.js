@@ -4,8 +4,10 @@
 
 import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts, exportEdits, checkImport } from "./src/keymap/session.js";
 
-// shortcut: só os layouts empacotados em /src/layout; derivar do physical layout do
-// ZMK quando houver demanda por outros teclados.
+import { fromDts, fromQmk, layoutIncludes, gridFromKeymap, pickByCount, buildLayout } from "./src/layout/derive.js";
+
+// Layouts empacotados em /src/layout (também os teclados do demo). Os demais são
+// derivados do repositório do usuário: ver `deriveLayout`.
 const LAYOUTS = ["lily58", "corne", "sofle", "avalanche", "roBa"];
 const asset = (path) => new URL(path, import.meta.url); // mesma pasta versionada deste módulo
 const DEMO = "demo"; // exemplo do Lily58; os demais teclados são "demo:<teclado>"
@@ -34,6 +36,7 @@ function b64encode(text) {
 }
 
 const draftKey = (name) => "ks.draft." + name;
+const layoutKey = (name) => "ks.layout." + name;
 const repoApi = (p) => `repos/${p.name}/`;
 
 async function whoami() {
@@ -78,29 +81,87 @@ async function activate(name) {
   }
 }
 
+// Desenho de um teclado sem layout empacotado, na ordem: config/<teclado>.json (info.json
+// do QMK), physical layout em algum devicetree do repo, o shield de mesmo nome no ZMK
+// (seguindo os `#include <layouts/...>`), e por fim uma grade com as linhas do keymap.
+async function deriveLayout(p, dir, keyCount, bindingsText) {
+  const ZMK = "repos/zmkfirmware/zmk/contents/app/";
+  const read = async (path) => b64decode((await gh(path)).content || "");
+  const found = (source, keys) => keys && buildLayout(p.keyboard, source, keys);
+  const tryDts = async (source, text) => {
+    const hit = pickByCount(fromDts(text), keyCount);
+    if (hit) return found(source, hit);
+    for (const inc of layoutIncludes(text)) {
+      const up = pickByCount(fromDts(await read(`${ZMK}dts/layouts/${inc}`).catch(() => "")), keyCount);
+      if (up) return found(`zmkfirmware/zmk app/dts/layouts/${inc}`, up);
+    }
+    return null;
+  };
+  const attempt = async (fn) => { try { return await fn(); } catch { return null; } }; // fonte que falha só passa a vez
+
+  const json = dir.find((f) => f.name.toLowerCase() === `${p.keyboard}.json`.toLowerCase());
+  let layout = json && await attempt(async () => found(`${p.name} ${json.path}`, pickByCount(fromQmk(JSON.parse(await read(`${repoApi(p)}contents/${json.path}?ref=${encodeURIComponent(p.baseBranch)}`))), keyCount)));
+
+  layout ||= await attempt(async () => {
+    const tree = (await gh(`${repoApi(p)}git/trees/${encodeURIComponent(p.baseBranch)}?recursive=1`)).tree || [];
+    const kb = p.keyboard.toLowerCase();
+    const dts = tree.filter((f) => f.type === "blob" && /\.(dtsi|overlay|dts)$/.test(f.path))
+      .sort((a, b) => b.path.toLowerCase().includes(kb) - a.path.toLowerCase().includes(kb)).slice(0, 12);
+    for (const f of dts) {
+      const l = await tryDts(`${p.name} ${f.path}`, await read(`${repoApi(p)}contents/${f.path}?ref=${encodeURIComponent(p.baseBranch)}`));
+      if (l) return l;
+    }
+    return null;
+  });
+
+  for (const shield of new Set([p.keyboard, p.keyboard.replace(/_(rev|v)\d+$/i, "")])) {
+    layout ||= await attempt(async () => {
+      const files = (await gh(`${ZMK}boards/shields/${shield}`)).filter((f) => /\.(dtsi|overlay)$/.test(f.name));
+      for (const f of files) {
+        const l = await tryDts(`zmkfirmware/zmk ${f.path}`, await read(`${ZMK}boards/shields/${shield}/${f.name}`));
+        if (l) return l;
+      }
+      return null;
+    });
+  }
+  return layout || buildLayout(p.keyboard, "grade aproximada, pelas linhas do keymap", gridFromKeymap(bindingsText), { approx: true });
+}
+
 async function open(name) {
-  let p, base;
+  let p, base, bundled, dir;
   const demo = demoKeyboard(name);
   if (demo) {
+    bundled = demo;
     p = { name, keyboard: demo, keymapPath: `${demo}.keymap` };
     base = () => fetch(asset(`${demo}.example.keymap`)).then((r) => r.text());
   } else {
-    const [repo, dir] = await Promise.all([
+    let repo;
+    [repo, dir] = await Promise.all([
       gh(`repos/${name}`),
       gh(`repos/${name}/contents/config`).catch((e) => { if (e.status === 404) return []; throw e; }), // sem pasta config/
     ]);
-    // config/<teclado>.keymap, sem diferenciar maiúsculas (roBa.keymap, roba.keymap).
-    const layoutOf = (f) => f.name.endsWith(".keymap") && LAYOUTS.find((kb) => kb.toLowerCase() === f.name.slice(0, -7).toLowerCase());
-    const file = dir.find(layoutOf);
-    if (!file) throw new Error(`${name} não tem um keymap suportado em config/ (teclados disponíveis: ${LAYOUTS.join(", ")}). Instale o app no seu repo zmk-config.`);
-    p = { name, keyboard: layoutOf(file), keymapPath: file.path, baseBranch: repo.default_branch };
+    // config/<teclado>.keymap. Layout empacotado casa sem diferenciar maiúsculas (roBa, roba).
+    const bundledOf = (f) => LAYOUTS.find((kb) => kb.toLowerCase() === f.name.slice(0, -7).toLowerCase());
+    const keymaps = dir.filter((f) => f.name.endsWith(".keymap"));
+    const file = keymaps.find(bundledOf) || keymaps[0];
+    if (!file) throw new Error(`${name} não tem um arquivo .keymap em config/. Instale o app no seu repo zmk-config.`);
+    bundled = bundledOf(file);
+    p = { name, keyboard: bundled || file.name.slice(0, -7), keymapPath: file.path, baseBranch: repo.default_branch };
     base = async () => (await remoteFile(p)).text;
   }
-  const [layout, text] = await Promise.all([
-    fetch(asset(`src/layout/${p.keyboard}.layout.json`)).then((r) => r.json()),
-    localStorage.getItem(draftKey(name)) ?? base(),
-  ]);
-  Object.assign(st, { profile: p, layout, text, session: openSession(text) });
+  const text = localStorage.getItem(draftKey(name)) ?? await base();
+  const session = openSession(text);
+  const first = session.model.layers[0];
+  let layout = bundled && await fetch(asset(`src/layout/${bundled}.layout.json`)).then((r) => r.json());
+  // Variante com outro nº de teclas (ex.: Corne de 36): o layout empacotado não serve.
+  if (!demo && layout?.keyCount !== first.bindings.length) {
+    // Derivar custa várias chamadas ao GitHub: guarda o resultado (menos a grade, que é
+    // tentada de novo a cada abertura) enquanto o nº de teclas do keymap for o mesmo.
+    const cached = JSON.parse(localStorage.getItem(layoutKey(name)) || "null");
+    layout = cached?.keyCount === first.bindings.length ? cached : await deriveLayout(p, dir, first.bindings.length, text.slice(first.start, first.end));
+    if (!layout.approx) localStorage.setItem(layoutKey(name), JSON.stringify(layout));
+  }
+  Object.assign(st, { profile: p, layout, text, session });
 }
 
 function setText(text) {
