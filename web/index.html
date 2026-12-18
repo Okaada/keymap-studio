@@ -33,6 +33,7 @@
         <div class="group">
           <button id="import" title="Abrir um arquivo .keymap do seu computador">Importar</button>
           <button id="export" title="Baixar o .keymap com as mudanças da tela">Exportar</button>
+          <button id="image" title="Ver e baixar uma imagem com todas as layers (SVG ou PNG)">Imagem</button>
           <button id="share" title="Copiar um link que abre este keymap para qualquer pessoa">Compartilhar</button>
           <input id="import-file" type="file" accept=".keymap,text/plain" class="hidden" />
         </div>
@@ -137,6 +138,17 @@
         <button id="close-cheatsheet">Fechar</button>
       </div>
       <div id="cheatsheet-body" class="cheatsheet-body"></div>
+    </dialog>
+
+    <dialog id="image-dialog">
+      <div class="dlg-head">
+        <strong>Imagem do keymap</strong>
+        <span class="spacer"></span>
+        <button id="image-svg">Baixar SVG</button>
+        <button id="image-png">Baixar PNG</button>
+        <button id="close-image">Fechar</button>
+      </div>
+      <div class="image-body"><img id="image-preview" alt="Todas as layers do keymap" /></div>
     </dialog>
 
     <dialog id="sync-dialog">
