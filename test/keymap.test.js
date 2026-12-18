@@ -405,3 +405,26 @@ test("importar: recusa vazio, texto sem keymap e teclado com outro nº de teclas
   assert.equal(checkImport("não é um keymap", layout).ok, false);
   assert.equal(checkImport(SAMPLE, { ...layout, keyCount: layout.keyCount - 1 }).ok, false);
 });
+
+test("catálogo: usar um behavior novo acrescenta o header dele, uma vez só", () => {
+  const s = openSession(SAMPLE);
+  const layers = plain(s.model);
+  layers[0].bindings[0] = { ref: "mkp", params: ["LCLK"] };
+  layers[0].bindings[1] = { ref: "msc", params: ["SCRL_UP"] };
+  layers[0].bindings[2] = { ref: "rgb_ug", params: ["RGB_TOG"] };
+  layers[0].bindings[3] = { ref: "soft_off", params: [] };
+  const r = applyEdits(s, { layers }, layout);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.equal(r.text.split("#include <dt-bindings/zmk/pointing.h>").length, 2);
+  assert.equal(r.text.split("#include <dt-bindings/zmk/rgb.h>").length, 2);
+  assert.ok(r.text.indexOf("pointing.h") < r.text.indexOf("/ {"), "junto dos outros includes");
+  // salvar de novo não repete o include
+  const again = openSession(r.text);
+  assert.equal(applyEdits(again, { layers: plain(again.model) }, layout).text, r.text);
+  // aridade: BL_SET leva nível; rgb aceita RGB_COLOR_HSB(h, s, b) com espaços
+  layers[0].bindings[0] = { ref: "bl", params: ["BL_SET", "50"] };
+  layers[0].bindings[1] = { ref: "rgb_ug", params: ["RGB_COLOR_HSB(128,", "100,", "100)"] };
+  layers[0].bindings[2] = { ref: "mkp", params: [] };
+  const v = applyEdits(s, { layers }, layout).errors.validation;
+  assert.deepEqual(v.errors.map((e) => e.pos), [2]);
+});
