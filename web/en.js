@@ -203,6 +203,7 @@ export const PATTERNS = [
   [/^Adoção falhou: (.*)$/, "Adopt failed: $1"],
   [/^Erro: (.*)$/, "Error: $1"],
   [/^Não importado: (.*)$/, "Not imported: $1"],
+  [/^• (.+)$/, "• $1"], // lista de erros do Pré-visualizar: traduz a mensagem depois do marcador
   [/^Layer condicional "(.+)": nome inválido \(use letras, números e _, começando por letra ou _\)\.$/, 'Conditional layer "$1": invalid name (use letters, digits and _, starting with a letter or _).'],
   [/^Layer condicional "(.+)": já existe outra com este nome\.$/, 'Conditional layer "$1": another one already has this name.'],
   [/^Layer condicional "(.+)": marque as layers que precisam estar ativas\.$/, 'Conditional layer "$1": tick the layers that must be active.'],
