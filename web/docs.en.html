@@ -178,7 +178,7 @@
 
       <section id="coach">
         <h3>AI coach <span class="soon">optional</span></h3>
-        <p>An AI model reads your typing mistakes, builds a tailored drill and suggests keymap changes. You use your own <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> account and pay only for what you use there. Three ways to connect:</p>
+        <p>An AI model reads your typing mistakes, builds a tailored drill and suggests keymap changes. You use your own <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> account and pay only for what you use there. Three ways to connect (the first two need a GitHub sign-in):</p>
           <ul class="tiles">
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">1</span>Connect with OpenRouter</h5>
@@ -194,14 +194,25 @@
             </li>
           </ul>
         <p>Before sending, open <strong>What will be sent</strong> to see the exact content.</p>
+        <h4>Your key, step by step</h4>
+        <p>The coach is <strong>entirely optional</strong>. The editor, the trainer and the error map work with no AI, no key and no OpenRouter account. The model is BYOK (bring your own key): KeebHub sells no credits, charges nothing and takes no commission. You pay only OpenRouter, for what you use. Because a key spends your money, here is its full path, including what you have to trust.</p>
+        <div class="faq">
+          <details><summary>What is the key I hand over?</summary><p>An OpenRouter API key: it can call models and spend your account credits up to its limit. It is not your password and gives no access to your login or your card. In option 1 OpenRouter creates a new key, just for KeebHub, and shows a screen where you confirm the spend limit (we suggest US$ 5) and the expiry (we suggest 30 days). You can lower both right there. In option 2, create a key just for KeebHub in the OpenRouter dashboard, with a low limit, instead of pasting your main key.</p></details>
+          <details><summary>Why do I have to sign in with GitHub?</summary><p>So the key has an owner. It is stored tied to the number of your GitHub account, and only someone signed in to that account can use it. On every call the server confirms the session with GitHub. Option 3 (running locally) needs no sign-in.</p></details>
+          <details><summary>Where is the key stored?</summary><p>Encrypted, in the site database. When the key arrives, the server sends it to <strong>AWS KMS</strong> (Amazon's key service), which returns ciphertext; only that ciphertext is saved. The master key that encrypts and opens it lives inside KMS and cannot be exported: it is not in the database, in the code or in any backup. Someone with a copy of the database would hold unreadable text only. The ciphertext is also bound to your account: copied into another user's row, KMS refuses to open it.</p></details>
+          <details><summary>When is the key opened?</summary><p>Only when you click <strong>Analyse my mistakes</strong>. The server asks KMS to open the key, makes a single call to OpenRouter with it and discards it. The key never returns to the browser, is not put in a cookie, never appears in a URL and is not written to any log. Checking whether you are connected and listing models do not open the key.</p></details>
+          <details><summary>Can the site owner use my key?</summary><p>Technically yes, and it is better to say so plainly: to make the call for you, the server must be able to open the key. No site that keeps a key to use it later avoids this. What limits the risk: the spend limit and expiry <em>you</em> set at OpenRouter (the maximum loss is the limit); every opening is recorded in the AWS audit log (CloudTrail); the code is open at <a href="https://github.com/Okaada/keebhub" rel="noopener">github.com/Okaada/keebhub</a>; and you can cancel the key whenever you like. If that is still too much trust, use option 3: the key never leaves your computer.</p></details>
+          <details><summary>How do I leave?</summary><p><strong>Disconnect</strong> deletes the encrypted key from the database right away. That does not cancel the key at OpenRouter, because it does not let an application cancel keys: to invalidate it for good, delete it at <a href="https://openrouter.ai/settings/keys" rel="noopener">openrouter.ai/settings/keys</a>. If you do not, it expires by itself at the expiry you chose. <strong>Signing out</strong> of GitHub deletes nothing: the key stays stored, encrypted, for the next time you sign in.</p></details>
+          <details><summary>What is sent to the model?</summary><p>The keyboard name, the keys of each layer, up to 25 characters with their hit and miss counts, and the list of characters the keymap can type. No personal data. The panel shows the exact JSON under <strong>What will be sent</strong> before you send it.</p></details>
+        </div>
       </section>
 
       <section id="privacy">
         <h3>Privacy</h3>
           <ul class="tiles">
             <li class="tile">
-              <h5><span class="cap" aria-hidden="true">∅</span>No database</h5>
-              <p>Drafts and training stats stay in your browser.</p>
+              <h5><span class="cap" aria-hidden="true">∅</span>Almost nothing on the server</h5>
+              <p>Drafts and training stats stay in your browser. The server stores one thing only: the coach key, encrypted, and only if you connect.</p>
             </li>
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">◎</span>Only the repository you choose</h5>
@@ -209,7 +220,7 @@
             </li>
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">🔒</span>Token and key out of the page's reach</h5>
-              <p>They live in cookies that JavaScript cannot read. The server relays calls and stores neither.</p>
+              <p>The token lives in a cookie that JavaScript cannot read and is not stored on the server. The coach key is stored encrypted on the server and never returns to the browser.</p>
             </li>
             <li class="tile">
               <h5><span class="cap" aria-hidden="true">↗</span>Shared link</h5>

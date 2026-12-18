@@ -42,7 +42,7 @@ split keyboards to order (more at [keebhub.dev/en/docs#buy](https://keebhub.dev/
 | Share by link | Yes | No |
 | Cheatsheet/PDF | No | Yes |
 | Agent editing | No | Yes |
-| AI coach | OpenRouter account or pasted key | `OPENROUTER_API_KEY` |
+| AI coach (optional) | OpenRouter account or pasted key, after sign-in | `OPENROUTER_API_KEY` |
 | Interface language | English and Portuguese | Portuguese |
 
 ### Online
@@ -120,12 +120,20 @@ errors, not real-world usage.
 
 ### AI coach
 
-Optional. It uses **your** [OpenRouter](https://openrouter.ai) account, in one of three ways:
+Entirely optional: everything else works without it. It is BYOK (bring your own key) on **your**
+[OpenRouter](https://openrouter.ai) account; KeebHub sells no credits and charges nothing. Three
+ways:
 
 1. **Connect with OpenRouter**: one click; OpenRouter creates a key just for KeebHub, with a
    spend limit and expiry you confirm.
 2. **Paste a key** `sk-or-…`.
 3. **Local**: `OPENROUTER_API_KEY=sk-or-… npm start`. The key never leaves your machine.
+
+Options 1 and 2 need a GitHub sign-in. The key is encrypted by AWS KMS and only the ciphertext is
+stored, tied to your GitHub account; it is opened only to make a coach call and never returns to
+the browser. **Disconnect** deletes it. The site operator could technically open a stored key, so
+keep the spend limit low or use option 3. Full walkthrough at
+[keebhub.dev/en/docs#coach](https://keebhub.dev/en/docs#coach).
 
 Only the keymap and the error counters are sent; the panel shows the exact content before
 sending. Details in [`docs/seguranca.md`](docs/seguranca.md) (in Portuguese).

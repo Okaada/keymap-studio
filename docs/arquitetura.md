@@ -76,10 +76,11 @@ a ordem das fontes e guarda o resultado no `localStorage`.
 |---|---|
 | `api/auth/login`, `callback`, `logout` | login com GitHub App; token em cookie `HttpOnly` |
 | `api/gh/[[path]]` | proxy para `api.github.com`, restrito a `user` e `repos/*` |
-| `api/ai/[action]` | coach: OAuth PKCE do OpenRouter, chave colada, repasse do chat |
+| `api/ai/[action]` | coach: OAuth PKCE do OpenRouter, chave colada, repasse do chat; chave cifrada pelo AWS KMS no D1 (`migrations/`) |
 | `api/_middleware.js` | `nosniff` e CSP de negação total em toda resposta de `/api/*` |
 
-`src/ai/openrouter.js` é compartilhado pela Function e pelo servidor local.
+`src/ai/openrouter.js` é compartilhado pela Function e pelo servidor local. `src/ai/kms.js` é o
+cliente do AWS KMS (SigV4 com Web Crypto, sem SDK), usado só pela Function.
 
 ## Fluxo: editar e enviar ao build (online)
 

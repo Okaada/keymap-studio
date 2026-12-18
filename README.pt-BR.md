@@ -34,7 +34,7 @@ O site tem versão em inglês em [keebhub.dev/en](https://keebhub.dev/en/) e um 
 | Compartilhar por link | Sim | Não |
 | Cheatsheet/PDF | Não | Sim |
 | Edição por agente | Não | Sim |
-| Coach com IA | Conta do OpenRouter ou chave colada | `OPENROUTER_API_KEY` |
+| Coach com IA (opcional) | Conta do OpenRouter ou chave colada, depois do login | `OPENROUTER_API_KEY` |
 
 ### Online
 
@@ -112,12 +112,19 @@ treino, não de uso real.
 
 ### Coach com IA
 
-Opcional. Usa a **sua** conta no [OpenRouter](https://openrouter.ai), por três caminhos:
+Totalmente opcional: todo o resto funciona sem ele. É BYOK (traga a sua chave) na **sua** conta do
+[OpenRouter](https://openrouter.ai); o KeebHub não vende créditos nem cobra nada. Três caminhos:
 
 1. **Conectar com OpenRouter**: um clique; o OpenRouter cria uma chave só para o KeebHub, com
    teto de gasto e validade que você confirma.
 2. **Colar uma chave** `sk-or-…`.
 3. **Local**: `OPENROUTER_API_KEY=sk-or-… npm start`. A chave não sai da sua máquina.
+
+Os caminhos 1 e 2 pedem login com o GitHub. A chave é cifrada pelo AWS KMS e só o texto cifrado é
+guardado, ligado à sua conta do GitHub; ela é aberta apenas para fazer uma chamada do coach e
+nunca volta ao navegador. **Desconectar** apaga. Quem opera o site poderia, tecnicamente, abrir
+uma chave guardada: mantenha o teto baixo ou use o caminho 3. Passo a passo em
+[keebhub.dev/docs#coach](https://keebhub.dev/docs#coach).
 
 São enviados apenas o keymap e os contadores de erro; o painel mostra o conteúdo exato antes do
 envio. Detalhes em [`docs/seguranca.md`](docs/seguranca.md).
