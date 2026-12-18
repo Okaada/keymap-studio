@@ -29,17 +29,31 @@ interface usa `fetch` contra o servidor. No site, o arquivo existe e as rotas ro
 
 | Arquivo | Papel |
 |---|---|
-| `parser.js` | `.keymap` → modelo (layers, bindings, behaviors), guardando offsets |
+| `parser.js` | `.keymap` → modelo (layers, bindings, encoders, behaviors, combos, layers condicionais), guardando offsets |
 | `serializer.js` | modelo → `.keymap`, reescrevendo só o que mudou (round-trip por offset) |
-| `validate.js` | contagem de teclas por layer, aridade de behaviors, campos de behaviors |
+| `validate.js` | teclas por layer, aridade, encoders, combos, layers condicionais, limite de 32 layers |
 | `catalog.js`, `behaviorTypes.js` | catálogo de behaviors e seus tipos de parâmetro |
 | `apply.js` | aplica o payload da interface no modelo |
-| `session.js` | sessão de edição: payload para a UI, salvar, pré-visualizar, comparar dois textos |
+| `session.js` | sessão de edição: payload para a UI, salvar, pré-visualizar, exportar, conferir um importado, comparar dois textos |
+| `share.js` | keymap ↔ código do link compartilhado (deflate + base64url), com limites de tamanho |
 | `diff.js` | diff unificado em JS puro |
 | `visualDiff.js` | diff estruturado (teclas adicionadas/alteradas/removidas) |
 | `cheatsheet.js` | só Node: `keymap-drawer` + `rsvg-convert` |
 
 Invariante: serializar sem editar devolve o arquivo byte a byte idêntico (há teste).
+
+O que o serializer escreve além dos `bindings`: nós de layer inteiros (criar/apagar no fim),
+`sensor-bindings`, propriedades de behaviors, e os nós-lista `combos` e `conditional_layers`
+(um parser/serializer genérico: só a propriedade alterada é reescrita; o nó é criado antes do
+`keymap` se não existir). Ao usar pela primeira vez um behavior que precisa de header
+(`catalog.js`, campo `include`), o `#include` é acrescentado.
+
+## Layouts: `src/layout/`
+
+`*.layout.json` são os layouts empacotados. `derive.js` monta, no mesmo formato, o layout de
+qualquer outro teclado a partir de um info.json do QMK, de um `zmk,physical-layout` em devicetree
+ou, sem nada disso, de uma grade com as linhas do keymap. `web/online.js` (`deriveLayout`) decide
+a ordem das fontes e guarda o resultado no `localStorage`.
 
 ## Interface: `web/`
 
@@ -50,7 +64,7 @@ Invariante: serializar sem editar devolve o arquivo byte a byte idêntico (há t
 | `trainer.html` + `trainer.js` | treino |
 | `ai.js` | painel do coach com IA |
 | `legend.js` | rótulo e cor de cada tecla; HTML do teclado fluido (home e treino) |
-| `charmap.js` | caractere → tecla do keymap (layer, posição, Shift) |
+| `charmap.js` | caractere → tecla do keymap (layer, posição, Shift), por layout do sistema (US, ABNT2); mapa de erros por tecla |
 | `words.js` | textos de treino |
 | `online.js` | backend do modo online: implementa `/api/*` no navegador |
 | `style.css`, `_headers` | estilos; CSP e cabeçalhos do site |
