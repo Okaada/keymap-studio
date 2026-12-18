@@ -2,7 +2,7 @@
 // local. O keymap em edição é um rascunho no localStorage; o repo de build é acessado
 // pela API do GitHub via proxy `/api/gh/*` (o token fica num cookie HttpOnly).
 
-import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts, exportEdits, checkImport } from "./src/keymap/session.js";
+import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts, exportEdits, checkImport, reorderEdits } from "./src/keymap/session.js";
 
 import { fromDts, fromQmk, layoutIncludes, gridFromKeymap, pickByCount, buildLayout, sanitizeLayout } from "./src/layout/derive.js";
 import { encodeShare, decodeShare } from "./src/keymap/share.js";
@@ -269,6 +269,12 @@ async function route(method, path, q, body) {
   }
   if (key === "POST /api/keymap/preview") return previewEdits(st.session, body, st.layout, st.text);
   if (key === "POST /api/keymap/export") return exportEdits(st.session, body, st.layout);
+  if (key === "POST /api/keymap/layers") {
+    const r = reorderEdits(st.session, body, st.layout, body.order);
+    if (!r.ok) return r;
+    setText(r.text);
+    return { ok: true, ...payload() };
+  }
   if (key === "POST /api/keymap/import") {
     const r = checkImport(body.text, st.layout);
     if (!r.ok) return r;

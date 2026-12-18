@@ -35,6 +35,7 @@ interface usa `fetch` contra o servidor. No site, o arquivo existe e as rotas ro
 | `catalog.js`, `behaviorTypes.js` | catálogo de behaviors e seus tipos de parâmetro |
 | `apply.js` | aplica o payload da interface no modelo |
 | `session.js` | sessão de edição: payload para a UI, salvar, pré-visualizar, exportar, conferir um importado, comparar dois textos |
+| `reorder.js` | move/apaga layers no texto e renumera toda referência por índice (bindings, macros, combos, layers condicionais, `#define`) |
 | `share.js` | keymap ↔ código do link compartilhado (deflate + base64url), com limites de tamanho |
 | `diff.js` | diff unificado em JS puro |
 | `visualDiff.js` | diff estruturado (teclas adicionadas/alteradas/removidas) |

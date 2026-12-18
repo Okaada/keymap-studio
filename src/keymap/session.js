@@ -9,6 +9,7 @@ import { BEHAVIOR_TYPES, behaviorTypeOptions } from "./behaviorTypes.js";
 import { applyIncoming } from "./apply.js";
 import { diffText } from "./diff.js";
 import { visualDiff } from "./visualDiff.js";
+import { reorderLayers } from "./reorder.js";
 
 export function openSession(text) {
   const model = parseKeymap(text);
@@ -98,4 +99,12 @@ export function checkImport(text, layout) {
   try { model = parseKeymap(text); } catch (e) { return { ok: false, error: e.message }; }
   const wrong = validateKeymap(model, layout.keyCount).errors.filter((e) => e.kind === "layer-size" || e.kind === "layer-count");
   return wrong.length ? { ok: false, error: wrong[0].message + " O arquivo é deste teclado?" } : { ok: true };
+}
+
+// Reordena/apaga layers já com as edições pendentes aplicadas (a interface manda tudo junto,
+// e `order` usa os índices que ela está mostrando). → { ok, text } ou os erros.
+export function reorderEdits(s, incoming, layout, order) {
+  const r = applyEdits(s, incoming, layout);
+  if (!r.ok) return { ok: false, ...r.errors };
+  return reorderLayers(r.text, order);
 }
