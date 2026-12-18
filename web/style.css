@@ -176,6 +176,18 @@ dialog input, dialog select { width: 100%; }
 .cheatsheet-body svg { max-width: 100%; height: auto; }
 .image-body { overflow: auto; max-height: 75vh; border-radius: 10px; }
 .image-body img { display: block; max-width: 100%; height: auto; }
+/* PDF da imagem: imprime só ela, numa página, sem a página nem a moldura do diálogo */
+@media print {
+  html:has(#image-dialog[open]) { color-scheme: light; background: #fff; }
+  body:has(#image-dialog[open]) { background: #fff; min-height: 0; }
+  body:has(#image-dialog[open]) > :not(#image-dialog) { display: none !important; }
+  #image-dialog[open] { position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; animation: none; }
+  #image-dialog::backdrop { background: none; backdrop-filter: none; }
+  #image-dialog .dlg-head { display: none; }
+  #image-dialog .image-body { overflow: visible; max-height: none; border-radius: 0; }
+  #image-dialog .image-body img { width: auto; max-width: 100%; max-height: 96vh; margin: 0 auto; } /* shortcut: cabe em 1 página; com muitas layers fica pequeno, paginar por layer se incomodar */
+}
+
 #sync-dialog { max-width: 1060px; }
 #profile-dialog { max-width: 520px; }
 #behaviors-dialog { max-width: 680px; }

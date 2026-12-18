@@ -103,8 +103,14 @@ const fit = (s, max) => (([...s].length > max) ? [...s].slice(0, max - 1).join("
 
 // Todas as layers, uma embaixo da outra, num SVG autocontido (sem CSS nem fonte de fora):
 // serve para baixar, postar ou virar PNG. `layers`: [{ name, displayName?, bindings }].
+// `light`: fundo claro, para imprimir (cheatsheet).
 // shortcut: combos e encoders não entram no desenho; acrescentar se pedirem.
-export function keymapSvg(layout, layers, catalog, title = "") {
+const THEME = {
+  dark: { bg: "#0a0b0f", panel: "#13151c", line: "#2c3140", title: "#eceef4", muted: "#8a90a3", key: ["#242833", 0.12], tap: ["#ffffff", 0.55], hold: ["#8a90a3", 0.7], ghost: "#4d5364" },
+  light: { bg: "#ffffff", panel: "#f5f6f8", line: "#c3c8d2", title: "#111318", muted: "#5b6272", key: ["#ffffff", 0.16], tap: ["#111318", 0.4], hold: ["#3a3f4b", 0.55], ghost: "#a6adba" },
+};
+export function keymapSvg(layout, layers, catalog, title = "", light = false) {
+  const t = THEME[light ? "light" : "dark"];
   const GAP = 6, PAD = 28, HEAD = 30, TOP = title ? 54 : 16, FOOT = 30;
   const x0 = Math.min(...layout.keys.map((k) => k.x - k.w / 2));
   const y0 = Math.min(...layout.keys.map((k) => k.y - k.h / 2));
@@ -116,13 +122,13 @@ export function keymapSvg(layout, layers, catalog, title = "") {
 
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">`,
-    `<rect width="${width}" height="${height}" fill="#0a0b0f"/>`,
+    `<rect width="${width}" height="${height}" fill="${t.bg}"/>`,
   ];
-  if (title) out.push(`<text x="${PAD}" y="36" text-anchor="start" font-size="20" font-weight="700" fill="#eceef4">${esc(title)}</text>`);
+  if (title) out.push(`<text x="${PAD}" y="36" text-anchor="start" font-size="20" font-weight="700" fill="${t.title}">${esc(title)}</text>`);
   layers.forEach((layer, i) => {
     const top = TOP + i * (step + PAD / 2);
-    out.push(`<rect x="${PAD}" y="${n(top)}" width="${width - PAD * 2}" height="${n(step)}" rx="16" fill="#13151c" stroke="#2c3140"/>`);
-    out.push(`<text x="${PAD * 2}" y="${n(top + PAD + 6)}" text-anchor="start" font-size="13" font-weight="600" fill="#8a90a3">${i} · ${esc(layer.displayName || layer.name || "")}</text>`);
+    out.push(`<rect x="${PAD}" y="${n(top)}" width="${width - PAD * 2}" height="${n(step)}" rx="16" fill="${t.panel}" stroke="${t.line}"/>`);
+    out.push(`<text x="${PAD * 2}" y="${n(top + PAD + 6)}" text-anchor="start" font-size="13" font-weight="600" fill="${t.muted}">${i} · ${esc(layer.displayName || layer.name || "")}</text>`);
     out.push(`<g transform="translate(${n(PAD * 2 - x0)} ${n(top + PAD + HEAD - y0)})">`);
     layout.keys.forEach((k, pos) => {
       const b = layer.bindings[pos] || { ref: "none", params: [] };
@@ -133,17 +139,17 @@ export function keymapSvg(layout, layers, catalog, title = "") {
       const size = len > 4 ? Math.max(8, 14 - (len - 4) * 1.5) : 14;
       out.push(k.r ? `<g transform="rotate(${k.r} ${k.x} ${k.y})">` : "<g>");
       if (leg.cls) { // transparente / nenhuma: só o contorno
-        out.push(`<rect class="k" ${box} fill="none" stroke="#2c3140" stroke-dasharray="4 3"/>`);
-        out.push(`<text x="${k.x}" y="${n(k.y + 5)}" font-size="14" fill="#4d5364">${esc(tap)}</text>`);
+        out.push(`<rect class="k" ${box} fill="none" stroke="${t.line}" stroke-dasharray="4 3"/>`);
+        out.push(`<text x="${k.x}" y="${n(k.y + 5)}" font-size="14" fill="${t.ghost}">${esc(tap)}</text>`);
       } else {
-        out.push(`<rect class="k" ${box} fill="${mix(kc, "#242833", 0.12)}" stroke="#2c3140"/>`);
-        out.push(`<text x="${k.x}" y="${n(k.y + (leg.hold ? 1 : 5))}" font-size="${n(size)}" font-weight="600" fill="${mix(kc, "#ffffff", 0.55)}">${esc(tap)}</text>`);
-        if (leg.hold) out.push(`<text x="${k.x}" y="${n(k.y + 15)}" font-size="9" fill="${mix(kc, "#8a90a3", 0.7)}">${esc(fit(String(leg.hold), 9))}</text>`);
+        out.push(`<rect class="k" ${box} fill="${mix(kc, ...t.key)}" stroke="${t.line}"/>`);
+        out.push(`<text x="${k.x}" y="${n(k.y + (leg.hold ? 1 : 5))}" font-size="${n(size)}" font-weight="600" fill="${mix(kc, ...t.tap)}">${esc(tap)}</text>`);
+        if (leg.hold) out.push(`<text x="${k.x}" y="${n(k.y + 15)}" font-size="9" fill="${mix(kc, ...t.hold)}">${esc(fit(String(leg.hold), 9))}</text>`);
       }
       out.push("</g>");
     });
     out.push("</g>");
   });
-  out.push(`<text x="${width - PAD}" y="${height - 12}" text-anchor="end" font-size="12" fill="#8a90a3">keebhub.dev</text>`, "</svg>");
+  out.push(`<text x="${width - PAD}" y="${height - 12}" text-anchor="end" font-size="12" fill="${t.muted}">keebhub.dev</text>`, "</svg>");
   return { svg: out.join(""), width, height };
 }

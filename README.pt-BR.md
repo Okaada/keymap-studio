@@ -27,8 +27,8 @@ ou no seu repositório do GitHub.
 - **Qualquer teclado ZMK.** O desenho é derivado do seu repositório ou do próprio ZMK, com uma
   grade como último recurso. Layouts empacotados: **Lily58, Corne, Sofle, Avalanche e roBa**.
 - **Compartilhar por link.** O link carrega o keymap dentro dele. Nada é guardado no site.
-- **Imagem do keymap.** Todas as layers num SVG ou PNG, desenhado no seu navegador, pronto para
-  postar.
+- **Imagem do keymap e cheatsheet.** Todas as layers num SVG ou PNG, desenhado no seu navegador,
+  pronto para postar; ou em fundo claro, para imprimir ou salvar em PDF.
 - **Treino no seu keymap.** Mostra a tecla a apertar, a layer a segurar e quando precisa de Shift.
   Modos: palavras (português ou inglês), números e símbolos, código. Um mapa de erros pinta as
   teclas que você mais erra.
@@ -52,7 +52,7 @@ split ergonômicos sob encomenda (mais em [keebhub.dev/docs#buy](https://keebhub
 | Teclados | Qualquer teclado ZMK | Os que têm layout em `src/layout/` |
 | Compartilhar por link | Sim | Não |
 | Imagem do keymap (SVG/PNG) | Sim | Sim |
-| Cheatsheet/PDF | Não | Sim |
+| Cheatsheet/PDF | Sim | Sim |
 | Edição por agente | Não | Sim |
 | Coach com IA (opcional) | Conta do OpenRouter ou chave colada, depois do login | `OPENROUTER_API_KEY` |
 | Idioma da interface | Português e inglês | Português |
@@ -109,14 +109,15 @@ só os `*.example.*` são versionados.
 - **Tester**: aperte as teclas físicas para conferir o mapeamento.
 - **Importar / Exportar** o `.keymap` como arquivo.
 - **Imagem**: todas as layers numa figura só, para baixar em SVG ou PNG.
+- **Cheatsheet**: a mesma figura em fundo claro, para imprimir ou salvar em PDF. No modo local
+  ela é desenhada pelo `keymap-drawer`.
 - **Enviar pro build**: mostra o diff contra o repositório, cria branch + commit + pull request e
   acompanha o build até o firmware ficar pronto.
 - **Puxar do build**: traz de volta a versão do repositório depois do merge.
 
 Só online: **Compartilhar** copia um link com o keymap dentro dele.
 
-Só no modo local: **Recarregar** (relê o arquivo depois de uma edição do agente), **Cheatsheet** e
-**+ Perfil**.
+Só no modo local: **Recarregar** (relê o arquivo depois de uma edição do agente) e **+ Perfil**.
 
 ## Treino
 
