@@ -48,6 +48,21 @@ export function applyIncoming(model, incoming) {
     });
   }
 
+  // Layers condicionais: mesma regra dos combos (lista inteira, casada por nome).
+  if (Array.isArray(incoming.condLayers)) {
+    const byName = new Map(model.condLayers.map((c) => [c.name, c]));
+    const names = new Set(incoming.condLayers.map((c) => String(c.name ?? "").trim()));
+    model.removedCondLayers = model.condLayers.filter((c) => !names.has(c.name));
+    model.condLayers = incoming.condLayers.map((inC) => {
+      const name = String(inC.name ?? "").trim();
+      const c = byName.get(name) || { name, isNew: true };
+      byName.delete(name);
+      c.ifLayers = (inC.ifLayers || []).map(String);
+      c.thenLayer = inC.thenLayer == null || inC.thenLayer === "" ? null : String(inC.thenLayer);
+      return c;
+    });
+  }
+
   // Config de behaviors existentes (qualquer tipo conhecido): casa por ref e aplica por schema.
   if (Array.isArray(incoming.behaviors)) {
     for (const inB of incoming.behaviors) {

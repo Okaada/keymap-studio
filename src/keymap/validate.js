@@ -60,6 +60,19 @@ export function validateKeymap(model, keyCount) {
     if (noLayer != null) err(`a layer ${noLayer} não existe.`);
   }
 
+  const seenCond = new Set();
+  for (const c of model.condLayers || []) {
+    const err = (message) => errors.push({ kind: "cond-layer", name: c.name, message: `Layer condicional "${c.name}": ${message}` });
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(c.name)) err("nome inválido (use letras, números e _, começando por letra ou _).");
+    if (seenCond.has(c.name)) err("já existe outra com este nome.");
+    seenCond.add(c.name);
+    if (!c.ifLayers.length) err("marque as layers que precisam estar ativas.");
+    if (c.thenLayer == null) err("escolha a layer que será ativada.");
+    else if (c.ifLayers.includes(c.thenLayer)) err("a layer ativada não pode ser uma das condições.");
+    const noLayer = [...c.ifLayers, c.thenLayer].find((l) => l != null && isNum(l) && Number(l) >= model.layers.length);
+    if (noLayer != null) err(`a layer ${noLayer} não existe.`);
+  }
+
   return { valid: errors.length === 0, errors };
 }
 

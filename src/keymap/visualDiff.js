@@ -15,6 +15,18 @@ function classify(before, after) {
   return "modified";
 }
 
+// Itens casados por nome: novo, apagado ou alterado (`fields` = o que conta como mudança).
+function namedDiff(before, after, fields) {
+  const key = (c) => JSON.stringify(fields(c));
+  return [
+    ...after.map((a) => {
+      const b = before.find((x) => x.name === a.name);
+      return !b ? { name: a.name, kind: "added" } : key(a) !== key(b) ? { name: a.name, kind: "modified" } : null;
+    }).filter(Boolean),
+    ...before.filter((b) => !after.some((a) => a.name === b.name)).map((b) => ({ name: b.name, kind: "removed" })),
+  ];
+}
+
 export function visualDiff({
   layersBefore = [],
   layersAfter = [],
@@ -24,6 +36,8 @@ export function visualDiff({
   behaviorsAfter = [],
   combosBefore = [],
   combosAfter = [],
+  condBefore = [],
+  condAfter = [],
 } = {}) {
   // Teclas por posição/layer
   const layers = [];
@@ -64,15 +78,8 @@ export function visualDiff({
     if (bv !== a) renames.push({ index, before: bv, after: a });
   });
 
-  // Combos por nome: novo, apagado ou alterado
-  const comboKey = (c) => JSON.stringify([c.positions, c.binding, c.timeoutMs ?? null, c.layers ?? null]);
-  const combos = [
-    ...combosAfter.map((a) => {
-      const b = combosBefore.find((x) => x.name === a.name);
-      return !b ? { name: a.name, kind: "added" } : comboKey(a) !== comboKey(b) ? { name: a.name, kind: "modified" } : null;
-    }).filter(Boolean),
-    ...combosBefore.filter((b) => !combosAfter.some((a) => a.name === b.name)).map((b) => ({ name: b.name, kind: "removed" })),
-  ];
+  const combos = namedDiff(combosBefore, combosAfter, (c) => [c.positions, c.binding, c.timeoutMs ?? null, c.layers ?? null]);
+  const condLayers = namedDiff(condBefore, condAfter, (c) => [c.ifLayers, c.thenLayer]);
 
-  return { layers, behaviors, renames, combos, layerDelta: layersAfter.length - layersBefore.length };
+  return { layers, behaviors, renames, combos, condLayers, layerDelta: layersAfter.length - layersBefore.length };
 }

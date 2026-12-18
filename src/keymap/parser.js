@@ -151,18 +151,19 @@ function cellProp(body, bodyAbs, dt) {
   return { text: m[3], start: valStart, end: valStart + m[3].length, lineStart, lineEnd: lineEnd + (body[lineEnd - bodyAbs] === "\n" ? 1 : 0) };
 }
 
-// Nó `combos { ... }`: cada filho com teclas, binding, timeout e layers. Só o que está
-// escrito como nó é lido; combos gerados por macro (ZMK_COMBO) ficam como estão.
-// Posições e layers são tokens (texto): um arquivo pode usar #define no lugar de números.
-function parseCombos(text, keymapAt) {
+// Nó-lista (`combos`, `conditional_layers`): filhos com propriedades `nome = <...>;`.
+// De cada filho guarda, por propriedade pedida em `dts`, o valor normalizado (`cells`) e
+// onde ele está no arquivo (`props`), mais a faixa do nó e onde inserir o que faltar.
+// Só o que está escrito como nó é lido; o que vem de macro (ZMK_COMBO) fica como está.
+function parseCellNodes(text, nodeName, dts, keymapAt) {
   const lineIndent = (idx) => /^[\t ]*/.exec(text.slice(text.lastIndexOf("\n", idx) + 1))[0];
-  const m = /(?<![\w-])combos\s*\{/.exec(text);
+  const deeper = (ind) => ind + (ind.includes("\t") ? "\t" : "    ");
+  const m = new RegExp("(?<![\\w-])" + nodeName + "\\s*\\{").exec(text);
   const open = m ? text.indexOf("{", m.index) : -1;
   const close = m ? matchBrace(text, open) : -1;
   if (close === -1) {
-    // Sem nó combos: um novo entra logo antes do nó keymap.
-    const at = text.lastIndexOf("\n", keymapAt) + 1;
-    return { list: [], insert: { at, indent: lineIndent(keymapAt), wrap: true } };
+    // Sem o nó: um novo entra logo antes do nó keymap.
+    return { list: [], insert: { at: text.lastIndexOf("\n", keymapAt) + 1, indent: lineIndent(keymapAt), wrap: true } };
   }
   const list = [];
   const nodeRe = /([A-Za-z0-9_]+)\s*\{/g;
@@ -174,28 +175,41 @@ function parseCombos(text, keymapAt) {
     if (nodeClose === -1) break;
     nodeRe.lastIndex = nodeClose;
     const body = text.slice(nodeOpen + 1, nodeClose);
-    const abs = nodeOpen + 1;
-    const props = {
-      positions: cellProp(body, abs, "key-positions"),
-      binding: cellProp(body, abs, "bindings"),
-      timeoutMs: cellProp(body, abs, "timeout-ms"),
-      layers: cellProp(body, abs, "layers"),
-    };
-    const positions = props.positions ? words(props.positions.text) : [];
-    const binding = (props.binding && tokenizeBindings(props.binding.text)[0]) || null;
-    const timeoutMs = props.timeoutMs ? Number(props.timeoutMs.text.trim()) : null;
-    const layers = props.layers ? words(props.layers.text) : null;
+    const props = Object.fromEntries(dts.map((dt) => [dt, cellProp(body, nodeOpen + 1, dt)]));
     list.push({
-      name: nm[1], positions, binding, timeoutMs, layers,
-      // como estava no arquivo, para o serializer só tocar no que mudou
-      orig: { positions: positions.join(" "), binding: binding ? bindingToString(binding) : "", timeoutMs, layers: layers ? layers.join(" ") : null },
+      name: nm[1],
+      cells: Object.fromEntries(dts.map((dt) => [dt, props[dt] ? words(props[dt].text).join(" ") : null])),
       props,
       insertAt: text.lastIndexOf("\n", nodeClose) + 1,
-      indent: lineIndent(nm.index) + (lineIndent(nm.index).includes("\t") ? "\t" : "    "),
+      indent: deeper(lineIndent(nm.index)),
       ...nodeRange(text, nm.index, nodeClose),
     });
   }
-  return { list, insert: { at: text.lastIndexOf("\n", close) + 1, indent: lineIndent(close) + (lineIndent(close).includes("\t") ? "\t" : "    "), wrap: false } };
+  return { list, insert: { at: text.lastIndexOf("\n", close) + 1, indent: deeper(lineIndent(close)), wrap: false } };
+}
+
+const split = (s) => (s ? s.split(" ") : []);
+
+// Posições e layers são tokens (texto): um arquivo pode usar #define no lugar de números.
+function parseCombos(text, keymapAt) {
+  const r = parseCellNodes(text, "combos", ["key-positions", "bindings", "timeout-ms", "layers"], keymapAt);
+  for (const c of r.list) {
+    c.positions = split(c.cells["key-positions"]);
+    c.binding = (c.cells.bindings && tokenizeBindings(c.cells.bindings)[0]) || null;
+    c.timeoutMs = c.cells["timeout-ms"] == null ? null : Number(c.cells["timeout-ms"]);
+    c.layers = c.cells.layers == null ? null : split(c.cells.layers);
+  }
+  return r;
+}
+
+// Layer condicional: com todas as `if-layers` ativas, liga a `then-layer` (ex.: tri-layer).
+function parseCondLayers(text, keymapAt) {
+  const r = parseCellNodes(text, "conditional_layers", ["if-layers", "then-layer"], keymapAt);
+  for (const c of r.list) {
+    c.ifLayers = split(c.cells["if-layers"]);
+    c.thenLayer = c.cells["then-layer"];
+  }
+  return r;
 }
 
 export function parseKeymap(text) {
@@ -260,10 +274,14 @@ export function parseKeymap(text) {
   if (layers.length === 0) throw new Error("Nenhuma layer com `bindings` encontrada no nó `keymap`.");
 
   const beh = parseBehaviors(text);
-  const combos = parseCombos(text, /(?<![\w-])keymap\s*\{/.exec(text).index);
+  const keymapAt = /(?<![\w-])keymap\s*\{/.exec(text).index;
+  const combos = parseCombos(text, keymapAt);
+  const cond = parseCondLayers(text, keymapAt);
   return {
     combos: combos.list,
     combosInsert: combos.insert,
+    condLayers: cond.list,
+    condInsert: cond.insert,
     text,
     layers,
     behaviors: beh.list,
