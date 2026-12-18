@@ -56,6 +56,12 @@ export function visualDiff({
     if (changes.length) layers.push({ index, name: la.name, changes });
   });
 
+  // Encoders por layer
+  const str = (l) => (l?.sensors ? l.sensors.map(bindingToString).join(" ") : null);
+  const sensors = layersAfter
+    .map((la, index) => ({ index, before: str(layersBefore[index]), after: str(la) }))
+    .filter((x) => x.index < layersBefore.length && x.before !== x.after);
+
   // Config de behaviors (por ref/prop)
   const behaviors = [];
   for (const after of behaviorsAfter) {
@@ -81,5 +87,5 @@ export function visualDiff({
   const combos = namedDiff(combosBefore, combosAfter, (c) => [c.positions, c.binding, c.timeoutMs ?? null, c.layers ?? null]);
   const condLayers = namedDiff(condBefore, condAfter, (c) => [c.ifLayers, c.thenLayer]);
 
-  return { layers, behaviors, renames, combos, condLayers, layerDelta: layersAfter.length - layersBefore.length };
+  return { layers, behaviors, renames, combos, condLayers, sensors, layerDelta: layersAfter.length - layersBefore.length };
 }

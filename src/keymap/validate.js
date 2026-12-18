@@ -24,6 +24,8 @@ export function validateKeymap(model, keyCount) {
     errors.push({ kind: "layer-count", message: `O keymap tem ${model.layers.length} layers; o ZMK aceita no máximo ${MAX_LAYERS}.` });
   }
 
+  // Nº de encoders = o da primeira layer que os define; as demais têm de bater.
+  const encoders = model.layers.find((l) => l.sensors)?.sensors.length || 0;
   for (const layer of model.layers) {
     const label = layer.displayName || layer.name;
 
@@ -33,6 +35,15 @@ export function validateKeymap(model, keyCount) {
         kind: "layer-size",
         message: `Layer "${label}" tem ${layer.bindings.length} bindings, esperado ${keyCount} (posições do teclado).`,
       });
+    }
+
+    (layer.sensors || []).forEach((b, i) => {
+      if (b.ref === "inc_dec_kp" && b.params.length !== 2) {
+        errors.push({ layer: label, kind: "sensor", message: `Layer "${label}", encoder ${i}: &inc_dec_kp precisa de 2 teclas (horário e anti-horário).` });
+      }
+    });
+    if (layer.sensors && encoders && layer.sensors.length !== encoders) {
+      errors.push({ layer: label, kind: "sensor", message: `Layer "${label}" tem ${layer.sensors.length} encoder(s) em sensor-bindings; as outras layers têm ${encoders}.` });
     }
 
     layer.bindings.forEach((b, pos) => {

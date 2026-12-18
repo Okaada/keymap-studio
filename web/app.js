@@ -121,6 +121,7 @@ function addLayer(copy) {
     name: "layer_" + layers.length,
     displayName: src ? (src.displayName || src.name) + " 2" : "Layer " + layers.length,
     bindings: src ? structuredClone(src.bindings) : state.data.layout.keys.map(() => ({ ref: "trans", params: [] })),
+    sensors: src?.sensors ? structuredClone(src.sensors) : null,
   });
   state.active = layers.length - 1;
   state.selected = null;
@@ -184,6 +185,7 @@ function selectLayer(i) {
   if (state.tester) refreshKpIndex(); // tester mapeia contra a layer selecionada
   [...$("#layers").children].forEach((btn, idx) => btn.classList.toggle("active", idx === i));
   renderBoard();
+  renderEncoders();
   renderPalette();
 }
 
@@ -276,6 +278,7 @@ function renderBoard() {
     else if (!state.tester) {
       div.onclick = () => {
         state.selected = pos;
+        state.enc = null;
         render();
       };
     }
@@ -283,10 +286,74 @@ function renderBoard() {
   });
 }
 
+// ---- encoders (sensor-bindings): um botão por encoder embaixo do teclado ----
+const encoderCount = () => Math.max(0, ...state.data.layers.map((l) => l.sensors?.length || 0));
+// Layer sem sensor-bindings herda o da layer ativa mais próxima abaixo; aqui, a anterior que tiver.
+const inheritedSensors = (i) => state.data.layers.slice(0, i).findLast((l) => l.sensors)?.sensors || null;
+
+function renderEncoders() {
+  const el = $("#encoders");
+  const n = encoderCount();
+  el.classList.toggle("hidden", !n);
+  if (state.enc != null && state.enc >= n) state.enc = null;
+  const layer = state.data.layers[state.active];
+  el.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const b = layer.sensors?.[i];
+    const btn = document.createElement("button");
+    btn.className = "encoder" + (state.enc === i && !state.tester && !state.comboMode ? " active" : "");
+    btn.textContent = "⟳ " + (b ? b.params.map((p) => legend({ ref: "kp", params: [p] }).tap).join(" / ") || b.ref : "▽");
+    btn.title = b ? `encoder ${i}: &${b.ref} ${b.params.join(" ")}` : `encoder ${i}: herda da layer de baixo`;
+    btn.onclick = () => {
+      if (state.tester || state.comboMode) return;
+      state.enc = i; state.selected = null;
+      render();
+    };
+    el.appendChild(btn);
+  }
+}
+
+function renderEncoderPanel(el) {
+  const layer = state.data.layers[state.active];
+  const own = layer.sensors?.[state.enc];
+  const cur = own || inheritedSensors(state.active)?.[state.enc] || { ref: "inc_dec_kp", params: ["C_VOL_UP", "C_VOL_DN"] };
+  const knob = cur.ref === "inc_dec_kp";
+  el.innerHTML = `
+    <h2>Editar encoder</h2>
+    <p class="pos">Layer <strong>${escapeHtml(layer.displayName || layer.name)}</strong> · encoder ${state.enc}${own ? "" : " · herdando da layer de baixo"}</p>
+    ${knob ? `
+    <label>Girar no sentido horário <span class="hint-desc">tecla enviada a cada passo (ex.: C_VOL_UP, PG_UP, RIGHT)</span></label>
+    <input id="enc-cw" value="${escapeHtml(cur.params[0] ?? "")}" />
+    <label>Girar no sentido anti-horário</label>
+    <input id="enc-ccw" value="${escapeHtml(cur.params[1] ?? "")}" />` : `
+    <label>Binding <span class="hint-desc">behavior de sensor fora do padrão: texto livre</span></label>
+    <input id="enc-raw" value="${escapeHtml(`&${cur.ref} ${cur.params.join(" ")}`.trim())}" />`}
+    <button class="apply primary" id="enc-apply">Aplicar ao encoder</button>
+    ${layer.sensors ? '<button class="apply" id="enc-inherit">Herdar da layer de baixo</button>' : ""}
+  `;
+  $("#enc-apply").onclick = () => {
+    let b;
+    if (knob) b = { ref: "inc_dec_kp", params: [$("#enc-cw").value.trim(), $("#enc-ccw").value.trim()].filter(Boolean) };
+    else {
+      const [ref, ...params] = $("#enc-raw").value.trim().replace(/^&/, "").split(/\s+/);
+      b = { ref, params };
+    }
+    // Layer que herdava passa a ter a própria linha: começa como cópia da herdada.
+    if (!layer.sensors) {
+      layer.sensors = structuredClone(inheritedSensors(state.active)) ||
+        Array.from({ length: encoderCount() }, () => ({ ref: "inc_dec_kp", params: ["C_VOL_UP", "C_VOL_DN"] }));
+    }
+    layer.sensors[state.enc] = b;
+    render();
+  };
+  if (layer.sensors) $("#enc-inherit").onclick = () => { layer.sensors = null; render(); };
+}
+
 function renderPalette() {
   const el = $("#palette");
   if (state.tester) return renderTesterPanel(el);
   if (state.comboMode) return renderComboPanel(el);
+  if (state.enc != null) return renderEncoderPanel(el);
   if (state.selected == null) {
     el.innerHTML = '<p class="palette-empty">Selecione uma tecla para ver as funções disponíveis.</p>';
     return;
@@ -509,6 +576,7 @@ function renderComboPanel(el) {
 function render() {
   renderLayers();
   renderBoard();
+  renderEncoders();
   renderPalette();
   showValidation(state.data.validation);
 }
@@ -694,6 +762,10 @@ function renderVisualFooter(el, v) {
   if (v.combos?.length) {
     const sign = { added: "+", removed: "−", modified: "~" };
     parts.push("<strong>Combos:</strong> " + v.combos.map((c) => sign[c.kind] + escapeHtml(c.name)).join(" · "));
+  }
+  if (v.sensors?.length) {
+    parts.push("<strong>Encoders:</strong> " + v.sensors
+      .map((x) => `L${x.index}: ${escapeHtml(x.before ?? "▽")} → ${escapeHtml(x.after ?? "▽")}`).join(" · "));
   }
   if (v.condLayers?.length) {
     const sign = { added: "+", removed: "−", modified: "~" };

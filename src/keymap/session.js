@@ -28,7 +28,7 @@ export function sessionPayload(s, layout, info) {
     behaviorTypeOptions: behaviorTypeOptions(),
     paramTypeDesc: PARAM_TYPE_DESC,
     behaviors: m.behaviors.map((b) => ({ ref: b.ref, compatible: b.compatible, isHoldTap: b.isHoldTap, config: b.config })),
-    layers: m.layers.map((l) => ({ name: l.name, displayName: l.displayName, bindings: l.bindings })),
+    layers: m.layers.map((l) => ({ name: l.name, displayName: l.displayName, bindings: l.bindings, sensors: l.sensors })),
     combos: m.combos.map((c) => ({ name: c.name, positions: c.positions, binding: c.binding, timeoutMs: c.timeoutMs, layers: c.layers })),
     condLayers: m.condLayers.map((c) => ({ name: c.name, ifLayers: c.ifLayers, thenLayer: c.thenLayer })),
     validation: validateKeymap(m, layout.keyCount),

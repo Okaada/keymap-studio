@@ -25,6 +25,9 @@ export function applyIncoming(model, incoming) {
     if (Array.isArray(l.bindings)) {
       layer.bindings = l.bindings.map((b) => ({ ref: b.ref, params: Array.isArray(b.params) ? b.params : [] }));
     }
+    if (l.sensors !== undefined) {
+      layer.sensors = Array.isArray(l.sensors) ? l.sensors.map((b) => ({ ref: String(b.ref), params: (b.params || []).map(String) })) : null;
+    }
     if (l.displayName !== undefined) {
       layer.displayName = l.displayName === null ? null : String(l.displayName);
     }

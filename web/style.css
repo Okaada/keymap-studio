@@ -125,6 +125,9 @@ main { display: flex; gap: 20px; padding: 24px 20px 72px; align-items: flex-star
 .key.pressed { translate: 0 2px; background: var(--accent); box-shadow: 0 1px 0 #9a6208, 0 0 20px rgba(245,165,36,.7); }
 .key.pressed .tap, .key.pressed .hold { color: var(--accent-ink); }
 .board.tester .key { cursor: default; }
+.encoders { display: flex; gap: 10px; justify-content: center; margin: 14px 0 0; }
+.encoder { border-radius: 99px; padding: 6px 16px; font-family: var(--mono); font-size: 13px; }
+.encoder.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .hint { color: var(--muted); font-size: 12px; text-align: center; margin: 16px 0 0; }
 .chip { --kc: #9aa3b8; display: inline-block; margin: 0 3px; padding: 1px 8px; border-radius: 99px; font-size: 11px; color: color-mix(in srgb, var(--kc) 70%, #fff); background: color-mix(in srgb, var(--kc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--kc) 35%, transparent); }
 /* depois de .key e .chip: sobrescreve o --kc padrão dos dois (.glyph usa especificidade maior) */
