@@ -31,5 +31,7 @@ export async function chat(key, body) {
 export async function listModels() {
   const res = await fetch(`${API}/models`);
   const data = await res.json().catch(() => ({}));
-  return (data.data || []).map((m) => ({ id: m.id, name: m.name || m.id }));
+  // Preço em US$ por 1 milhão de tokens (a API informa por token); null se não vier número.
+  const perM = (v) => (v != null && Number.isFinite(Number(v)) ? Math.round(Number(v) * 1e9) / 1e3 : null);
+  return (data.data || []).map((m) => ({ id: m.id, name: m.name || m.id, in: perM(m.pricing?.prompt), out: perM(m.pricing?.completion) }));
 }
