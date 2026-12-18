@@ -6,6 +6,18 @@ import { typeFor } from "./behaviorTypes.js";
 import { validateNewBehavior } from "./validate.js";
 
 export function applyIncoming(model, incoming) {
+  // A lista de layers manda na quantidade: a mais = layers novas no fim; a menos = apaga
+  // as últimas. Só no fim porque &mo/&lt/combos apontam layers pelo índice.
+  const count = Array.isArray(incoming.layers) ? incoming.layers.length : 0;
+  if (count) {
+    model.removedLayers = model.layers.splice(count);
+    while (model.layers.length < count) {
+      let name = `layer_${model.layers.length}`;
+      while (model.layers.some((l) => l.name === name)) name += "_";
+      model.layers.push({ name, displayName: null, bindings: [], isNew: true });
+    }
+  }
+
   // Bindings/nomes por índice de layer.
   (incoming.layers || []).forEach((l, i) => {
     const layer = model.layers[i];

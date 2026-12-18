@@ -5,9 +5,14 @@
 
 import { baseBehavior, arityOf, effectiveCatalog } from "./catalog.js";
 
+export const MAX_LAYERS = 32; // limite do ZMK
+
 export function validateKeymap(model, keyCount) {
   const errors = [];
   const custom = new Set((model.customBehaviors || []).map((c) => c.ref));
+  if (model.layers.length > MAX_LAYERS) {
+    errors.push({ kind: "layer-count", message: `O keymap tem ${model.layers.length} layers; o ZMK aceita no máximo ${MAX_LAYERS}.` });
+  }
 
   for (const layer of model.layers) {
     const label = layer.displayName || layer.name;

@@ -109,6 +109,68 @@ function renderLayers() {
   });
 }
 
+// Criar/duplicar/apagar ficam pendentes como qualquer edição: gravam no Salvar.
+function addLayer(copy) {
+  const layers = state.data.layers;
+  if (layers.length >= 32) return flash("O ZMK aceita no máximo 32 layers.", true);
+  const src = copy ? layers[state.active] : null;
+  layers.push({
+    name: "layer_" + layers.length,
+    displayName: src ? (src.displayName || src.name) + " 2" : "Layer " + layers.length,
+    bindings: src ? structuredClone(src.bindings) : state.data.layout.keys.map(() => ({ ref: "trans", params: [] })),
+  });
+  state.active = layers.length - 1;
+  state.selected = null;
+  render();
+  flash("Layer criada. Salve para gravar.");
+}
+
+// Só a última: apagar outra mudaria o índice das seguintes, e &mo/&lt/combos apontam por índice.
+function deleteLayer() {
+  const layers = state.data.layers;
+  const last = layers.length - 1;
+  if (last < 1) return flash("O keymap precisa de pelo menos uma layer.", true);
+  if (state.active !== last) return flash("Só a última layer pode ser apagada: as teclas de layer apontam pelo número.", true);
+  // Behaviors custom (ex.: `&mo_mt 3 LBKT`) não têm tipos: vale o 1º parâmetro, como no treino.
+  const used = layers.slice(0, last).some((l) => l.bindings.some((b) => {
+    const e = behaviorEntry(b.ref);
+    return e?.custom ? b.params.length >= 2 && b.params[0] === String(last)
+      : (e?.params || []).some((p, i) => p.type === "layer" && b.params[i] === String(last));
+  }));
+  if (used) return flash("Há teclas que ativam esta layer: troque-as antes de apagar.", true);
+  layers.pop();
+  state.active = last - 1;
+  state.selected = null;
+  render();
+  flash("Layer apagada. Salve para gravar.");
+}
+
+// ---- importar / exportar o .keymap como arquivo ----
+async function exportKeymap() {
+  const { ok, json } = await api("/api/keymap/export", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ layers: state.data.layers }),
+  });
+  if (!ok) { showValidation(json.validation); return flash("Não exportado: corrija os erros.", true); }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([json.text], { type: "text/plain" }));
+  a.download = state.data.keymapPath.split(/[\\/]/).pop();
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function importKeymap(file) {
+  if (!file) return;
+  const en = document.documentElement.lang === "en";
+  if (!confirm(en ? `Replace the current keymap with ${file.name}?` : `Substituir o keymap atual por ${file.name}?`)) return;
+  const { ok, json } = await api("/api/keymap/import", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: await file.text() }),
+  });
+  if (!ok) return flash("Não importado: " + (json.error || "falhou"), true);
+  state.data = json; state.active = 0; state.selected = null;
+  render();
+  flash("Keymap importado.");
+}
+
 function selectLayer(i) {
   state.active = i;
   state.selected = null;
@@ -485,6 +547,7 @@ function drawVisualBoard(board, layer, layerDiff) {
 
 function renderVisualFooter(el, v) {
   const parts = [];
+  if (v.layerDelta) parts.push(`<strong>Layers:</strong> ${v.layerDelta > 0 ? "+" : ""}${v.layerDelta}`);
   if (v.behaviors.length) {
     parts.push("<strong>Behaviors:</strong> " + v.behaviors
       .map((x) => `&${escapeHtml(x.ref)}.${escapeHtml(x.prop)}: ${escapeHtml(String(x.before))} → ${escapeHtml(String(x.after))}`).join(" · "));
@@ -948,6 +1011,12 @@ $("#new-profile").onclick = openNewProfile;
 $("#create-profile").onclick = createProfile;
 $("#close-profile").onclick = () => $("#profile-dialog").close();
 $("#preview").onclick = openPreview;
+$("#add-layer").onclick = () => addLayer(false);
+$("#dup-layer").onclick = () => addLayer(true);
+$("#del-layer").onclick = deleteLayer;
+$("#export").onclick = exportKeymap;
+$("#import").onclick = () => $("#import-file").click();
+$("#import-file").onchange = (e) => { importKeymap(e.target.files[0]); e.target.value = ""; };
 $("#pv-visual").onclick = () => setPreviewView("visual");
 $("#pv-text").onclick = () => setPreviewView("text");
 $("#preview-save").onclick = async () => { await save(); $("#preview-dialog").close(); };

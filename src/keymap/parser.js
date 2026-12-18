@@ -166,6 +166,12 @@ export function parseKeymap(text) {
       const vStart = braceBefore + dn.index + dn[0].indexOf('"') + 1;
       dnValue = { start: vStart, end: vStart + dn[1].length };
     }
+    // Faixa do nó inteiro (linha do nome até o `};`), para apagar a layer ou inserir depois dela.
+    const nodeStart = text.lastIndexOf("\n", pre.length - name.length) + 1;
+    let nodeEnd = null;
+    if (layerBodyEnd !== -1) {
+      nodeEnd = layerBodyEnd + 1 + /^\s*;?[\t ]*(\r?\n)?/.exec(text.slice(layerBodyEnd + 1))[0].length;
+    }
     const indentMatch = /\n([\t ]*)[^\n]*bindings\s*=/.exec(layerBody);
     const dnIndent = indentMatch ? indentMatch[1] : "            ";
 
@@ -178,6 +184,8 @@ export function parseKeymap(text) {
       dnValue,
       dnInsertAt: braceBefore + 1,
       dnIndent,
+      nodeStart,
+      nodeEnd,
     });
     bindRe.lastIndex = end;
   }

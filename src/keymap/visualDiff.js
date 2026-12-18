@@ -56,10 +56,11 @@ export function visualDiff({
   // Renomeações de layer (display-name)
   const renames = [];
   dnAfter.forEach((av, index) => {
+    if (index >= layersBefore.length) return; // layer nova, não renomeação
     const bv = dnBefore[index] ?? null;
     const a = av ?? null;
     if (bv !== a) renames.push({ index, before: bv, after: a });
   });
 
-  return { layers, behaviors, renames };
+  return { layers, behaviors, renames, layerDelta: layersAfter.length - layersBefore.length };
 }

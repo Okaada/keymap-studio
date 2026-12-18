@@ -2,7 +2,7 @@
 // local. O keymap em edição é um rascunho no localStorage; o repo de build é acessado
 // pela API do GitHub via proxy `/api/gh/*` (o token fica num cookie HttpOnly).
 
-import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts } from "./src/keymap/session.js";
+import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts, exportEdits, checkImport } from "./src/keymap/session.js";
 
 // shortcut: só os layouts empacotados em /src/layout; derivar do physical layout do
 // ZMK quando houver demanda por outros teclados.
@@ -170,6 +170,13 @@ async function route(method, path, q, body) {
     return { ok: true, validation: r.errors.validation, ...payload() };
   }
   if (key === "POST /api/keymap/preview") return previewEdits(st.session, body, st.layout, st.text);
+  if (key === "POST /api/keymap/export") return exportEdits(st.session, body, st.layout);
+  if (key === "POST /api/keymap/import") {
+    const r = checkImport(body.text, st.layout);
+    if (!r.ok) return r;
+    setText(body.text);
+    return { ok: true, ...payload() };
+  }
 
   // Daqui pra baixo: precisa de um repo de build (login + repo escolhido).
   if (!isRepo()) return { ok: false, code: "no-repo", user: st.user, repos: st.repos, error: NO_REPO, message: NO_REPO };

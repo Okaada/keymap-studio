@@ -80,3 +80,20 @@ export async function compareTexts(a, b, labels) {
   }
   return { changed, diff, visual };
 }
+
+// Texto do `.keymap` com as edições pendentes aplicadas, para baixar como arquivo.
+export function exportEdits(s, incoming, layout) {
+  const r = applyEdits(s, incoming, layout);
+  return r.ok ? { ok: true, text: r.text } : { ok: false, ...r.errors };
+}
+
+// Confere um `.keymap` enviado pelo usuário antes de ele substituir o atual: precisa
+// parsear e ter o número de teclas deste teclado. Os demais avisos aparecem depois de abrir.
+export function checkImport(text, layout) {
+  if (typeof text !== "string" || !text.trim()) return { ok: false, error: "Arquivo vazio." };
+  if (text.length > 200_000) return { ok: false, error: "Arquivo grande demais para um .keymap." };
+  let model;
+  try { model = parseKeymap(text); } catch (e) { return { ok: false, error: e.message }; }
+  const wrong = validateKeymap(model, layout.keyCount).errors.filter((e) => e.kind === "layer-size" || e.kind === "layer-count");
+  return wrong.length ? { ok: false, error: wrong[0].message + " O arquivo é deste teclado?" } : { ok: true };
+}
