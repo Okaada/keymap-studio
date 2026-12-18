@@ -574,6 +574,7 @@ function renderComboPanel(el) {
 }
 
 function render() {
+  $("#approx").classList.toggle("hidden", !state.data.layout.approx);
   renderLayers();
   renderBoard();
   renderEncoders();

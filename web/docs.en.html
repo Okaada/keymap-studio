@@ -33,7 +33,7 @@
           <li>Open the <a href="/en/editor">Editor</a> and pick the repository in the selector next to the name.</li>
         </ol>
         <p>Without signing in, the Editor and the Trainer open with a sample keymap: you can explore everything except the build.</p>
-        <p class="note">Supported keyboards: <strong>Lily58, Corne, Sofle, Avalanche and roBa</strong>. Without signing in, the profile selector in the Editor has a sample keymap for each.</p>
+        <p class="note">Works with <strong>any ZMK keyboard</strong>: the shape comes from your repository or from ZMK itself. Without signing in, the profile selector in the Editor has a sample keymap for Lily58, Corne, Sofle, Avalanche and roBa.</p>
       </section>
 
       <section id="editor">
@@ -138,8 +138,8 @@ npm start</pre>
         <dl>
           <dt>My repository is not in the selector.</dt>
           <dd>The app is not installed on it. GitHub → Settings → Applications → Installed GitHub Apps → Configure → tick <code>zmk-config</code>.</dd>
-          <dt>It says there is no supported keymap.</dt>
-          <dd>KeebHub looks in <code>config/</code> for a keymap named after a supported keyboard (Lily58, Corne, Sofle, Avalanche and roBa), such as <code>config/sofle.keymap</code>. Variants with a different key count (for example a 36-key Corne) are not supported yet.</dd>
+          <dt>My keyboard is not one of the five samples.</dt>
+          <dd>KeebHub opens the first <code>.keymap</code> in <code>config/</code>. To draw the keyboard it looks, in this order, for: a layout that ships with the site (Lily58, Corne, Sofle, Avalanche, roBa), <code>config/&lt;keyboard&gt;.json</code> (QMK info.json), a <em>physical layout</em> in a devicetree file of your repository, and the shield of the same name in ZMK. If none fits, the keys are shown as a grid in keymap order: everything is editable, only the shape is not the real one.</dd>
           <dt>I got signed out.</dt>
           <dd>A session lasts 8 hours. Sign in again: your draft is still in the browser.</dd>
           <dt>Do I lose my draft if I close the tab?</dt>

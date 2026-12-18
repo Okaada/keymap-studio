@@ -23,7 +23,7 @@ Para quem ainda não tem teclado, a referência no Brasil é a [Tupinikeebs](htt
 (detalhes em [keebhub.dev/docs#buy](https://keebhub.dev/docs#buy)).
 
 O site tem versão em inglês em [keebhub.dev/en](https://keebhub.dev/en/) e um guia de uso em
-[keebhub.dev/docs](https://keebhub.dev/docs). Teclados suportados: **Lily58, Corne, Sofle, Avalanche e roBa**. Para adicionar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
+[keebhub.dev/docs](https://keebhub.dev/docs). Online, qualquer teclado ZMK funciona: o desenho é derivado do repositório do usuário ou do ZMK (`src/layout/derive.js`), com uma grade como último recurso. Layouts empacotados: **Lily58, Corne, Sofle, Avalanche e roBa**. Para empacotar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
 
 ## Dois jeitos de usar
 
