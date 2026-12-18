@@ -96,7 +96,7 @@ export function boardHtml(layout, bindings, catalog, extra = () => "") {
 }
 
 // ---- imagem do keymap ----
-const KIND_COLOR = { "k-key": "#9aa3b8", "k-mod": "#a78bfa", "k-hold": "#f5a524", "k-layer": "#2dd4bf", "k-fn": "#f472b6" };
+const KIND_COLOR = { "k-key": "#e9e1cf", "k-mod": "#a78bfa", "k-hold": "#f5a524", "k-layer": "#2dd4bf", "k-fn": "#f472b6" };
 // Mistura de duas cores hex: a imagem não pode depender do `color-mix` do CSS.
 const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * t + parseInt(b.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, "0")).join("");
 const fit = (s, max) => (([...s].length > max) ? [...s].slice(0, max - 1).join("") + "…" : s);
@@ -106,7 +106,7 @@ const fit = (s, max) => (([...s].length > max) ? [...s].slice(0, max - 1).join("
 // `light`: fundo claro, para imprimir (cheatsheet).
 // shortcut: combos e encoders não entram no desenho; acrescentar se pedirem.
 const THEME = {
-  dark: { bg: "#0a0b0f", panel: "#13151c", line: "#2c3140", title: "#eceef4", muted: "#8a90a3", key: ["#242833", 0.12], tap: ["#ffffff", 0.55], hold: ["#8a90a3", 0.7], ghost: "#4d5364" },
+  dark: { bg: "#1f2a44", panel: "#2b3858", line: "#141b2f", title: "#e9e1cf", muted: "#b3ad9c", key: ["#e9e1cf", 1], tap: ["#1f2a44", 0.12], hold: ["#1f2a44", 0.3], ghost: "#7d8299" },
   light: { bg: "#ffffff", panel: "#f5f6f8", line: "#c3c8d2", title: "#111318", muted: "#5b6272", key: ["#ffffff", 0.16], tap: ["#111318", 0.4], hold: ["#3a3f4b", 0.55], ghost: "#a6adba" },
 };
 export function keymapSvg(layout, layers, catalog, title = "", light = false) {
