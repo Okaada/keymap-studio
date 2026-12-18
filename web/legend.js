@@ -45,10 +45,12 @@ export function legendOf(b, catalog) {
 }
 
 // Família da tecla (só cor no board): layer, hold-tap, modificador ou função do firmware.
+const FN_PARAM = ["bt", "out", "rgb", "bl", "ep", "mkp", "mmv", "msc"];
 const MOD_KEY = /SHIFT|SHFT|CTRL|CONTROL|ALT|GUI|CMD|COMMAND/;
 export function kindOf(b, catalog) {
   const entry = catalog.find((e) => e.ref === b.ref) || null;
   if (entry?.params.some((p) => p.type === "layer")) return "k-layer";
+  if (FN_PARAM.includes(entry?.params[0]?.type)) return "k-fn"; // `&bt BT_SEL 0` tem 2 params e não é hold-tap
   if (b.params.length >= 2) return "k-hold";
   if (b.ref === "kp" || b.ref === "sk") return MOD_KEY.test(b.params[0] || "") ? "k-mod" : "k-key";
   return "k-fn";

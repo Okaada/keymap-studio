@@ -4,6 +4,7 @@
 
 import { bindingToString } from "./parser.js";
 import { typeFor, renderBehaviorNode } from "./behaviorTypes.js";
+import { baseBehavior } from "./catalog.js";
 
 function indentBefore(text, pos) {
   const lineStart = text.lastIndexOf("\n", pos - 1) + 1;
@@ -107,6 +108,20 @@ export function serializeKeymap(model, originalByLayer, rows, originalDisplayNam
       .map((nb) => "\n" + renderBehaviorNode(nb.ref, nb.compatible, { config: nb.config || {}, bindings: nb.bindings || [] }, insert.indent))
       .join("");
     edits.push({ start: insert.at, end: insert.at, text: nodes });
+  }
+
+  // (e) header dos behaviors que passaram a ser usados nesta edição (sem ele o build falha).
+  // Só os recém-usados: um arquivo que já funcionava não ganha include por tabela.
+  const before = new Set(originalByLayer.flat().map((s) => s.split(" ")[0].slice(1)));
+  const headers = new Set();
+  for (const b of model.layers.flatMap((l) => l.bindings)) {
+    const inc = before.has(b.ref) ? null : baseBehavior(b.ref)?.include;
+    if (inc && !inc.some((h) => model.text.includes(h))) headers.add(inc[0]);
+  }
+  if (headers.size) {
+    const last = [...model.text.matchAll(/^[\t ]*#include[^\n]*\n/gm)].at(-1);
+    const at = last ? last.index + last[0].length : 0;
+    edits.push({ start: at, end: at, text: [...headers].map((h) => `#include <${h}>\n`).join("") });
   }
 
   // Aplica da maior offset para a menor para não invalidar offsets pendentes.

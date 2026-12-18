@@ -330,8 +330,9 @@ function renderParams(ref, values) {
           .map((l, li) => `<option value="${li}" ${String(li) === String(v) ? "selected" : ""}>${li} — ${escapeHtml(l.displayName || l.name)}</option>`)
           .join("")}</select>`;
       } else if (opts[p.type]) {
-        field = `<select data-i="${i}">${opts[p.type]
-          .map((o) => `<option value="${o}" ${o === v ? "selected" : ""}>${o}</option>`)
+        // Valor fora das sugestões (ex.: MOVE_X(100)) continua lá em vez de virar a 1ª opção.
+        field = `<select data-i="${i}">${(!v || opts[p.type].includes(v) ? opts[p.type] : [v, ...opts[p.type]])
+          .map((o) => `<option value="${escapeHtml(o)}" ${o === v ? "selected" : ""}>${escapeHtml(o)}</option>`)
           .join("")}</select>`;
       } else {
         field = `<input data-i="${i}" value="${escapeHtml(v)}" placeholder="${escapeHtml(p.name)}" />`;
