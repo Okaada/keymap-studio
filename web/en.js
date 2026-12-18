@@ -87,12 +87,12 @@ export const EXACT = {
   "↻ Recarregado do disco.": "↻ Reloaded from disk.",
   "⬇ Já está igual ao repo de build.": "⬇ Already matches the build repo.", "⬇ Adotado do repo de build.": "⬇ Adopted from the build repo.",
   // diálogos de diff
-  "⬇ Atualização do repo de build": "⬇ Update from the build repo",
+  "Atualização do repo de build": "Update from the build repo",
   "O repo de build tem uma versão diferente da do editor. \"Adotar\" substitui a cópia do editor pela do repo (fonte da verdade após o merge).":
     "The build repo has a different version from the editor. \"Adopt\" replaces the editor's copy with the repo's (the source of truth after a merge).",
   "Adotar versão do repo": "Adopt the repo version", "Texto": "Text",
   "adicionada": "added", "alterada": "changed", "removida": "removed",
-  "👁️ Pré-visualizar mudanças": "👁️ Preview changes", "Calculando diff…": "Computing diff…",
+  "Pré-visualizar mudanças": "Preview changes", "Calculando diff…": "Computing diff…",
   "⚠ Edição inválida — corrija antes de salvar:": "⚠ Invalid edit — fix it before saving:",
   "Nenhuma mudança pendente em relação ao arquivo salvo.": "No pending changes against the saved file.",
   "Renomeações:": "Renames:", "Behaviors:": "Behaviors:",
@@ -121,7 +121,7 @@ export const EXACT = {
   "Você está no keymap de exemplo. Escolha o repositório para editar e enviar ao build:": "You are on the sample keymap. Pick the repository to edit and send to build:",
   "Falta algum?": "Missing one?", "Instale o app nele": "Install the app on it",
   // behaviors
-  "⚙️ Behaviors configuráveis": "⚙️ Configurable behaviors",
+  "Behaviors configuráveis": "Configurable behaviors",
   "A config fica na": "The settings live in the behavior", "definição": "definition",
   "do behavior e vale para": "and apply to", "todas": "all", "as teclas que o usam.": "keys that use it.",
   "Salvar behaviors": "Save behaviors", "➕ Novo behavior": "➕ New behavior", "tipo": "type", "Montar formulário": "Build form",

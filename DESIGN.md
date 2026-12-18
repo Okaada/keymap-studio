@@ -1,128 +1,166 @@
 ---
 name: KeebHub
-description: Visual ZMK keymap editor, build bridge and typing trainer, lit like a night workbench.
+description: Visual ZMK keymap editor, build bridge and typing trainer, laid out like a keycap group-buy kit sheet.
 colors:
-  night-bench: "#0a0b0f"
-  workbench-graphite: "#13151c"
-  raised-graphite: "#191c25"
-  keycap-slate: "#232733"
-  keycap-edge: "#2c3140"
-  hairline: "#232735"
-  lamp-white: "#eceef4"
-  dust-grey: "#8a90a3"
-  prose-grey: "#c9cedb"
-  soldering-amber: "#f5a524"
-  amber-hot: "#ffb84a"
-  amber-ink: "#1a1203"
+  navy-colorway: "#1f2a44"
+  navy-well: "#18213a"
+  navy-panel: "#25314f"
+  navy-plate: "#2b3858"
+  navy-raised: "#33416a"
+  molded-edge: "#141b2f"
+  seam-line: "#34416a"
+  seam-strong: "#46557f"
+  beige-alpha: "#e9e1cf"
+  alpha-hot: "#f4eee0"
+  alpha-edge: "#a79f8c"
+  faded-legend: "#b3ad9c"
+  prose-beige: "#d6cfbe"
+  navy-ink: "#1f2a44"
   modifier-violet: "#a78bfa"
+  holdtap-amber: "#f5a524"
   layer-teal: "#2dd4bf"
   firmware-pink: "#f472b6"
   fault-red: "#f2555a"
+  fault-text: "#ffb4b6"
   pass-green: "#3ecf8e"
 typography:
   display:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "clamp(34px, 5.2vw, 84px)"
+    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "clamp(40px, 5vw, 76px)"
     fontWeight: 700
-    lineHeight: 1.04
-    letterSpacing: "-0.035em"
+    lineHeight: 1.02
+    letterSpacing: "-0.025em"
   headline:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "clamp(30px, 4vw, 48px)"
+    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "clamp(30px, 4.4vw, 56px)"
     fontWeight: 700
     lineHeight: 1.06
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.025em"
   title:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "15px"
-    fontWeight: 650
+    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "clamp(18px, 1.35vw, 22px)"
+    fontWeight: 600
     letterSpacing: "-0.01em"
+  lede:
+    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "clamp(16px, 1.25vw, 20px)"
+    fontWeight: 400
+    lineHeight: 1.5
   body:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.45
   prose:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.7
   label:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "12px"
-    fontWeight: 400
-  eyebrow:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "clamp(11px, .8vw, 14px)"
-    letterSpacing: "0.16em"
+    fontWeight: 500
+    letterSpacing: "0.1em"
   keycap:
     fontFamily: "ui-monospace, SF Mono, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: "14px"
     fontWeight: 600
     lineHeight: 1.1
-  trainer-text:
+  data:
     fontFamily: "ui-monospace, SF Mono, SFMono-Regular, Menlo, Consolas, monospace"
-    fontSize: "clamp(20px, 2.1vw, 32px)"
-    lineHeight: 1.65
+    fontSize: "24px"
+    fontWeight: 600
+    fontFeature: "tnum"
 rounded:
+  tick: "6px"
   control: "8px"
   key: "9px"
-  group: "10px"
-  card: "14px"
+  well: "10px"
+  cta: "12px"
+  tile: "14px"
   panel: "16px"
-  dialog: "18px"
+  sheet: "18px"
   board: "22px"
   pill: "99px"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
+  hair: "2px"
+  xs: "6px"
+  sm: "10px"
+  md: "14px"
   lg: "20px"
-  xl: "24px"
+  xl: "40px"
+  section: "clamp(64px, 7vw, 112px)"
 components:
   button:
-    backgroundColor: "{colors.raised-graphite}"
-    textColor: "{colors.lamp-white}"
+    backgroundColor: "{colors.navy-plate}"
+    textColor: "{colors.beige-alpha}"
+    typography: "{typography.body}"
     rounded: "{rounded.control}"
     padding: "6px 12px"
+  button-hover:
+    backgroundColor: "{colors.navy-raised}"
   button-primary:
-    backgroundColor: "{colors.soldering-amber}"
-    textColor: "{colors.amber-ink}"
+    backgroundColor: "{colors.beige-alpha}"
+    textColor: "{colors.navy-ink}"
     rounded: "{rounded.control}"
     padding: "6px 12px"
   button-primary-hover:
-    backgroundColor: "{colors.amber-hot}"
-  button-ship:
-    textColor: "{colors.layer-teal}"
-    rounded: "{rounded.control}"
-    padding: "6px 12px"
-  btn-primary-cta:
-    backgroundColor: "{colors.soldering-amber}"
-    textColor: "{colors.amber-ink}"
-    rounded: "{rounded.card}"
-    padding: ".8em 1.5em"
+    backgroundColor: "{colors.alpha-hot}"
+  cta-primary:
+    backgroundColor: "{colors.beige-alpha}"
+    textColor: "{colors.navy-ink}"
+    rounded: "{rounded.cta}"
+    padding: ".85em 1.45em"
+  cta-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.beige-alpha}"
+    rounded: "{rounded.cta}"
+    padding: "calc(.85em - 2px) calc(1.45em - 2px)"
   input:
-    backgroundColor: "{colors.night-bench}"
-    textColor: "{colors.lamp-white}"
+    backgroundColor: "{colors.navy-well}"
+    textColor: "{colors.beige-alpha}"
     rounded: "{rounded.control}"
     padding: "7px 9px"
-  key:
-    backgroundColor: "{colors.keycap-slate}"
-    textColor: "{colors.lamp-white}"
+  keycap-alpha:
+    backgroundColor: "{colors.beige-alpha}"
+    textColor: "{colors.navy-ink}"
     typography: "{typography.keycap}"
     rounded: "{rounded.key}"
-  palette-panel:
-    backgroundColor: "{colors.workbench-graphite}"
-    rounded: "{rounded.panel}"
-    padding: "18px"
-    width: "320px"
+  keycap-modifier:
+    backgroundColor: "{colors.modifier-violet}"
+    textColor: "{colors.navy-ink}"
+    rounded: "{rounded.key}"
+  keycap-holdtap:
+    backgroundColor: "{colors.holdtap-amber}"
+    textColor: "{colors.navy-ink}"
+    rounded: "{rounded.key}"
+  keycap-layer:
+    backgroundColor: "{colors.layer-teal}"
+    textColor: "{colors.navy-ink}"
+    rounded: "{rounded.key}"
+  keycap-firmware:
+    backgroundColor: "{colors.firmware-pink}"
+    textColor: "{colors.navy-ink}"
+    rounded: "{rounded.key}"
+  tab-active:
+    backgroundColor: "{colors.beige-alpha}"
+    textColor: "{colors.navy-ink}"
+    rounded: "{rounded.control}"
+    padding: "5px 12px"
   chip:
+    backgroundColor: "{colors.beige-alpha}"
+    textColor: "{colors.navy-ink}"
     rounded: "{rounded.pill}"
     padding: "1px 8px"
+  plate-panel:
+    backgroundColor: "{colors.navy-panel}"
+    textColor: "{colors.beige-alpha}"
+    rounded: "{rounded.panel}"
+    padding: "18px"
   dialog:
-    backgroundColor: "{colors.workbench-graphite}"
-    textColor: "{colors.lamp-white}"
-    rounded: "{rounded.dialog}"
+    backgroundColor: "{colors.navy-panel}"
+    textColor: "{colors.beige-alpha}"
+    rounded: "{rounded.sheet}"
     padding: "20px"
 ---
 
@@ -130,216 +168,152 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Night Workbench"**
+**Creative North Star: "The Kit Sheet"**
 
-KeebHub is a dark maker's bench under one warm lamp. The room is near-black graphite; the only
-warm light is Soldering Amber, and it falls where the work is: the selected key, the primary
-action, the current letter in the trainer, the next step. Everything that is not the work stays
-tool-quiet in cool greys.
+KeebHub is laid out like a keycap group-buy sales sheet. The page is the colorway: a flat navy base, beige alpha keycaps with navy legends, and the key families as solid colour keycaps. The product is shown the way a set is sold: rendered on a board, then broken into named kits, each kit opened by its own small row of keycaps. Every surface, from the home sheet to the editor, trainer and docs, uses the same parts box, so the editor looks like the set the home page sold.
 
-The keyboard is the hero object. Keys are drawn as real keycaps (raised, shadowed, pressable) on
-a board that sits on the bench, and that keycap form leaks into the rest of the interface: the
-loader is four keycaps being typed, step numbers and icons sit on little caps, `kbd` hints are
-caps. Colour on a key means something (modifier, hold-tap, layer, firmware function); it is never
-decoration.
+Depth is physical and molded, never lit. A keycap is a solid fill sitting on a darker molded edge directly beneath it; it presses down by closing that edge. Plates, boards and dialogs sit on the same kind of edge in dark navy. There is no glow, no gradient, no blur, and no translucency carrying meaning. Type is Rubik, whose rounded corners echo keycap legends, for everything human; monospace is kept for keycodes, files and numbers.
 
-The bench is dark by default. Light surfaces exist only for output that leaves the screen
-(cheatsheet, print/PDF). It rejects the generic SaaS look (flat corporate dashboards, purple
-gradients, stock illustration, glassy hero cards) and gamer RGB excess (neon rainbow, glow on
-everything): one amber lamp, not a light show.
+This world replaces the earlier dark, amber-lit "Night Workbench". Confirmed rejections: a dark background with glow; the generic SaaS home (eyebrow labels, icon-card rows, 01/02/03 step rows); the generic dev-tool look; gamer RGB excess. A light theme exists only for print and cheatsheet output.
 
 **Key Characteristics:**
-- Near-black, cool-graphite surfaces stacked by tone, with hairline borders.
-- One warm accent, Soldering Amber, reserved for focus, selection and the primary action.
-- Physical keycaps: gradient face, hard bottom edge shadow, inset top highlight.
-- Four key-family colours that carry keymap meaning only.
-- Monospace for anything that is a key, keycode, file or number; Inter-stack sans for the rest.
-- Dense, quiet tool chrome in the editor; generous fluid type on home and docs.
+- Navy colorway base with beige alpha keycaps and navy legends.
+- Key families are solid keycap fills that keep their meaning everywhere: violet modifier, amber hold-tap, teal layer, pink firmware.
+- Every raised thing stands on a zero-blur molded edge; pressing closes the edge.
+- Flat sheet: no glows, gradients, blur or glass.
+- Rubik for people, monospace for machines.
+- The amber keycap K brand mark is fixed.
 
 ## Colors
 
-A cool graphite bench, one warm lamp, and four semantic key-family hues.
+A two-material colorway (navy plastic and beige alpha keycaps) plus four family accents that are only ever keycap fills or keycap-adjacent marks.
 
 ### Primary
-- **Soldering Amber** (#f5a524): the lamp. Primary buttons, focus outlines, selected key ring and
-  glow, active-tab underline (`inset 0 -2px 0`), eyebrow text, links, step numbers, trainer
-  cursor. Also the hold-tap key family (`--k-hold`).
-- **Amber Hot** (#ffb84a): hover state of amber buttons only.
-- **Amber Ink** (#1a1203): text on amber.
+- **Navy Colorway** (#1f2a44): the page base on every surface and the image export background. Also the header background, so the header reads as part of the sheet, not a bar on top of it.
+- **Beige Alpha** (#e9e1cf): the alpha keycap fill, primary buttons, active tabs, selection rings and all primary text. One beige does both jobs, as on a real colorway where legends and alphas share a dye.
+- **Alpha Edge** (#a79f8c): the molded edge under every beige keycap and primary button.
+- **Alpha Hot** (#f4eee0): hover fill of beige buttons; the pressed keycap in the tester uses a near-white (#fffaf0).
+- **Navy Ink** (#1f2a44): legend colour on every keycap, chip and beige button. Same value as the base by design: legends are printed in the colorway.
 
 ### Secondary (key families)
-- **Modifier Violet** (#a78bfa): modifier keys; Shift hints in the trainer.
-- **Layer Teal** (#2dd4bf): layer keys; "via layer" hints; the "Send to build" ship button;
-  "soon" badges.
-- **Firmware Pink** (#f472b6): firmware functions (Bluetooth, RGB, power, output).
-- Plain keys use the neutral key tint (#9aa3b8).
+- **Modifier Violet** (#a78bfa): modifier keycaps; the Shift cue in the trainer.
+- **Hold-Tap Amber** (#f5a524): hold-tap keycaps, the brand mark K, the loader press and diff count badges.
+- **Layer Teal** (#2dd4bf): layer keycaps and the via-layer cue in the trainer, nothing else.
+- **Firmware Pink** (#f472b6): firmware and system keycaps.
 
 ### Neutral
-- **Night Bench** (#0a0b0f): page background; also input fields and code/diff wells (recessed).
-- **Workbench Graphite** (#13151c): panels, dialogs, segmented groups, the trainer text card.
-- **Raised Graphite** (#191c25): default buttons, inner cards, behaviour cards.
-- **Keycap Slate** (#232733): key base, active layer tab, `kbd`, caps.
-- **Keycap Edge** (#2c3140): control and key borders; hover border lifts to #47506a.
-- **Hairline** (#232735): dividers and panel borders.
-- **Lamp White** (#eceef4): primary text.
-- **Dust Grey** (#8a90a3): secondary text, labels, inactive tabs.
-- **Prose Grey** (#c9cedb): long-form reading text in docs.
+- **Navy Well** (#18213a): recessed wells: inputs, code, diffs, segmented groups.
+- **Navy Panel** (#25314f): side palette, dialogs, trainer text plate, docs tiles.
+- **Navy Plate** (#2b3858): the keyboard board and showcase plate, default buttons, inner cards.
+- **Navy Raised** (#33416a): hover fill of default buttons.
+- **Molded Edge** (#141b2f): the zero-blur edge under plates, boards, buttons, dialogs.
+- **Seam Line** (#34416a) and **Seam Strong** (#46557f): hairlines and control borders; Seam Strong also draws the 2px kit rules.
+- **Faded Legend** (#b3ad9c): secondary text, nav links, ledes.
+- **Prose Beige** (#d6cfbe): long-form reading text in docs.
 
 ### Status
-- **Pass Green** (#3ecf8e) and **Fault Red** (#f2555a) for validation chips and errors (error
-  text uses the softer #ffb4b6). Diffs use their own set: added #2ea043, changed #d29922,
-  removed Fault Red.
+- **Fault Red** (#f2555a) with **Fault Text** (#ffb4b6) for errors on navy; **Pass Green** (#3ecf8e) for success. Diff marks use their own trio (#3fb950 added, #e3b341 modified, #ff7b7f removed), always paired with a + ~ − glyph so state never depends on hue alone.
 
 ### Named Rules
-**The One Lamp Rule.** Amber is the only UI accent. If something glows amber, it is selected,
-focused, primary, or next. Never add a second accent hue for chrome.
+**The Colorway Rule.** The page is navy and beige; colour appears only as a keycap. If a family hue is filling a card, a background band or a headline, it is wrong.
 
-**The Key Meaning Rule.** Violet, teal, pink and the hold-tap amber describe what a key does.
-Do not reuse them as decoration; Layer Teal on the ship button and trainer hints is the only
-chrome use, because both point at layers or the build pipeline.
+**The Family Meaning Rule.** Violet, amber, teal and pink mean modifier, hold-tap, layer and firmware on every surface, the keymap image included. Never reuse one as decoration.
 
 ## Typography
 
-**UI Font:** Inter, falling back to `ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-Roboto`. Inter is not bundled, so most visitors see the system sans; the design must hold up in
-either.
-**Mono Font:** `ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas`, for keys, keycodes,
-file names, metrics, step numbers and the trainer text.
-
-Weights are 400, 500 (controls), 600 and 650 (titles), 700 (display). Large type tightens
-tracking (-0.035em at display size); small caps-style labels open it up (0.08 to 0.16em).
+**UI Font:** Rubik (self-hosted variable, weights 300 to 900, OFL), falling back to the system sans stack. Its rounded terminals echo keycap legends.
+**Mono Font:** the system monospace stack (ui-monospace, SF Mono, Menlo, Consolas), only for keycodes, keycap legends, file names and tabular numbers.
 
 ### Hierarchy
-- **Display** (700, clamp(34px, 5.2vw, 84px), 1.04, -0.035em, `text-wrap: balance`): home hero only.
-- **Headline** (700, clamp(30px, 4vw, 48px to 56px), ~1.06, -0.03em): docs and guide page titles.
-- **Section** (650, clamp(17px, 1.3vw, 22px) to 22px, -0.01em): feature cards, docs sections.
-- **Title** (650, 15px, -0.01em): app header, panel and dialog titles.
-- **Body** (400, 14px, 1.45): app UI. Controls at 13px/500.
-- **Prose** (400, 16px, 1.7, Prose Grey, ~62ch to 820px column): docs.
-- **Lede** (clamp(16px, 1.35vw, 22px), Dust Grey, max 44em): under hero and page titles.
-- **Label** (12px, Dust Grey); **Eyebrow** (uppercase, 0.16em, amber); **Stat label** (11px,
-  uppercase, 0.08em).
-- **Keycap** (mono 600, 14px tap legend; 9px hold legend below it).
-- **Trainer text** (mono, clamp(20px, 2.1vw, 32px), 1.65).
+- **Display** (700, clamp(40px, 5vw, 76px), line-height 1.02, -0.025em, balanced wrap): the home headline only.
+- **Headline** (700, clamp(30px, 4.4vw, 56px), 1.06, -0.025em): docs and guide page titles.
+- **Title** (600, clamp(18px, 1.35vw, 22px), -0.01em): section headings. Kit names (BASE, MODS, BUILD, TREINO) are the kit headings themselves: 700, clamp(18px, 1.4vw, 22px), uppercase, 0.12em tracking.
+- **Lede** (400, clamp(16px, 1.25vw, 20px), 1.5, max 34em, Faded Legend): the sentence under a headline.
+- **Body** (400, 14px, 1.45): the app chrome, panels and dialogs.
+- **Prose** (400, 16px, 1.7, Prose Beige, max 820px column): docs reading text.
+- **Label** (500, 12px, 0.1em tracking, uppercase): nav links and the wordmark (15px, 700). Guide sub-section headings use the same treatment at 0.14em.
+- **Keycap** (mono 600, 14px, hold line 9px): legends on keys; scales in cqw on the showcase.
+- **Data** (mono 600, 24px, tabular numbers): trainer stats.
+
+**The Two Voices Rule.** Rubik speaks to people; monospace speaks for the firmware. A sentence never sets in mono, and a keycode never sets in Rubik.
 
 ## Layout
 
-- App (`main`): flex row, 20px gap, `24px 20px 72px` padding, max 1900px. Board takes the free
-  width; the 320px side palette is sticky at `top: 124px`. Below 1100px it stacks.
-- Header: sticky, 12px 20px padding, blurred translucent Night Bench, hairline bottom border.
-  Toolbars are wrapping flex rows with 10px gaps.
-- Home: centred, max min(1320px, 92vw), fluid vertical rhythm with `clamp()` (sections 56px to
-  120px apart). Feature and step grids use `repeat(auto-fit, minmax(240-260px, 1fr))`.
-- Docs: `main.prose` max min(820px, 92vw); guide is a 190px sticky index plus content column,
-  collapsing to one column with pill nav below 860px.
-- Trainer: max min(1200px, 94vw).
-- The showcase keyboard scales by container query units (`cqw`), no script.
-- Spacing steps in use: 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24px; larger gaps are fluid clamps.
-- Breakpoints: 720px (showcase loses tilt), 860px (guide), 1100px (app stacks).
+The home is a sheet, not a stack of bands: max width min(1320px, 92vw), a 5:7 top grid (headline and two keycap CTAs left, the rendered board right), then a four-column kit strip at the fold (BASE, MODS, BUILD, TREINO), each kit separated by a 2px Seam Strong rule on top rather than a card. Section gaps are fluid, clamp(64px, 7vw, 112px). The editor is a centred board (max 1900px) with a 320px sticky palette; docs use a 190px sticky index beside a reading column (max 1120px); prose pages cap at 820px; the trainer at 1200px.
+
+Breakpoints: 1100px (editor palette drops below the board), 960px (home top grid stacks, kits go to two columns), 860px (guide index becomes a wrapped pill row), 560px (kits single column; the showcase container query hides the file name and extra tabs below 560px of its own width). The showcase scales entirely in cqw, with no script.
+
+Spacing is a loose 2/6/10/14/20/40 rhythm; header padding 12px 20px.
 
 ## Elevation & Depth
 
-Layered by tone first (Night Bench under Workbench Graphite under Raised Graphite under Keycap
-Slate), then by shadow. Shadows are soft and deep ambient, plus a 1px inset top highlight that
-reads as a lit edge. Keys and caps get a hard offset bottom shadow that reads as physical
-height.
+No ambient shadows. Every lift is a zero-blur offset edge in a darker version of the thing itself, which is how a molded keycap or a case plate reads. Pressing translates the element down by the edge height and collapses the edge.
 
-**Shadow Vocabulary**
-- **Panel** (`0 1px 0 rgba(255,255,255,.04) inset, 0 12px 32px rgba(0,0,0,.45)`): `--shadow`;
-  board, palette, feature cards, trainer card, coach.
-- **Keycap** (`0 3px 0 #0c0e13, 0 5px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09)`):
-  every key; caps and `kbd` use 2px variants.
-- **Selected key** (`0 0 0 2px #f5a524, 0 0 22px rgba(245,165,36,.45), 0 3px 0 #0c0e13`).
-- **Primary glow** (`0 4px 16px rgba(245,165,36,.25)`; home CTA `0 8px 30px rgba(245,165,36,.35)`).
-- **Dialog** (`0 30px 80px rgba(0,0,0,.6)`), backdrop `rgba(5,6,9,.65)` with 4px blur.
-- **Floating chip** (`0 10px 30px rgba(0,0,0,.5)`), 10px backdrop blur.
-- **Showcase** (`0 60px 140px rgba(0,0,0,.7), 0 0 160px rgba(245,165,36,.13)`), tilted with
-  `perspective(2400px) rotateX(9deg)`.
+**Shadow Vocabulary:**
+- **Key edge** (`0 3px 0 color-mix(in srgb, var(--kc) 62%, #000), inset 0 -6px 0 rgba(0,0,0,.06)`): every keycap; the inset gives the dished bottom.
+- **Alpha edge** (`0 3px 0 var(--alpha-edge)` on buttons, `0 5px 0` on hero CTAs, `0 4px 0` on step caps): beige elements.
+- **Control edge** (`0 2px 0 var(--edge)`): default buttons.
+- **Plate** (`0 4px 0 var(--edge)`): palette, trainer plate, coach, validation chip.
+- **Board** (`0 6px 0 var(--edge)`) and **Dialog** (`0 8px 0 var(--edge)`).
+- **Selection ring** (`0 0 0 2px var(--panel-2), 0 0 0 4px var(--alpha)` plus the key edge): a beige ring separated from the key by a navy gap.
 
-**The Pressable Rule.** Anything shaped like a key must look pressable: gradient face, hard
-bottom shadow, inset highlight. Pressing moves it down (`translate: 0 2px`) and removes depth.
+**The Molded Edge Rule.** Depth is a solid darker edge directly below, never a blur. Any `box-shadow` with a blur radius is out of system.
 
 ## Shapes
 
-Soft rounded rectangles that grow with the object: controls 8px, keys 9px, groups 10px, cards
-12 to 14px, panels 16px, dialogs and big cards 18px, the board 22px, chips and pills 99px.
-Borders are 1px: Hairline for dividers, Keycap Edge for controls. Empty keys (`&trans`,
-`&none`) are dashed outlines with no fill or shadow.
+Rounded, soft-square forms taken from keycaps: keys 9px, controls 8px, wells 10px, CTAs 12px, tiles 14px, panels 16px, dialogs and trainer plates 18px, the board 22px, chips and tags full pills. Borders are 1px Seam Line hairlines; emphasis borders are 2px (the outline CTA, kit rules, the trainer result). Transparent and empty keys are dashed outlines in a faint beige.
 
 ## Components
 
-### Buttons
-Quiet graphite tools; amber only for the one thing to do next.
-- **Default:** Raised Graphite, Keycap Edge border, 8px radius, 6px 12px, 13px/500. Hover:
-  border #47506a, background #20242f. Active: `translateY(1px)`. Disabled: 45% opacity.
-- **Primary:** Soldering Amber with Amber Ink, 650 weight, amber glow; hover Amber Hot.
-- **Ship ("Send to build"):** Layer Teal text, teal 8% tint, teal 50% border.
-- **Toggled tool** (tester, combos, heat map): turns amber while active.
-- **Home CTA:** `.btn-primary` / `.btn-ghost`, 12px radius, fluid 15 to 18px, lift 1px on hover.
-
-### Segmented groups and layer tabs
-A Workbench Graphite tray (3px padding, 10px radius) holding transparent buttons in Dust Grey.
-The active tab becomes a Keycap Slate cap with an amber underline (`inset 0 -2px 0`). Main nav
-links use the same underline.
-
-### Inputs
-Recessed into Night Bench, Keycap Edge border, 8px radius, 7px 9px. Focus: amber border plus
-`0 0 0 3px rgba(245,165,36,.18)` ring. Labels sit above in 12px Dust Grey.
-
-### Key (signature component)
-Absolutely positioned on the board from the layout geometry. Mono legends: tap (14px/600) over
-hold (9px). The face is tinted by its family colour through `--kc` mixed into the slate
-gradient. Hover lifts 1px and brightens. Selected: amber ring and glow. Diff states ring in
-green, yellow or red and carry a mono corner mark (`+`, `~`, `−`), matched in the legend
-swatches. Heat-map states fill from green to red.
+### Keycap (signature component)
+The unit of the whole system. A solid fill (`--kc`, Beige Alpha by default, overridden by `.k-mod`, `.k-hold`, `.k-layer`, `.k-fn`), Navy Ink mono legend, optional small hold line below, 9px corners, key edge beneath. Hover lifts 1px; pressed drops 3px and closes the edge; selected gets the beige selection ring. Reused at every size: editor keys, showcase keys (cqw), kit caps (46px), step numbers (40px), docs caps (30px), `kbd`, chips and the four-key loader.
 
 ### Board and showcase
-The board is a 22px-radius graphite slab with the panel shadow plus a 6px faint outer ring. On
-home and in the trainer, the showcase version has a file-tab bar and, on home, a 9° tilt and an
-amber under-glow.
+The keyboard sits on a Navy Plate board (22px corners, board edge). The home showcase is the same board with a tab bar of layer names (active tab is a beige keycap) and the keymap file name in mono.
 
-### Side palette
-A 320px sticky Workbench Graphite panel (16px radius, 18px padding) for the selected key's
-behaviour and parameters; a full-width Apply button closes it out.
+### Kit strip
+Four kits, each opened by its own small keycap set in family colours, then the kit's heading and a one-line Faded Legend description. A 2px Seam Strong rule divides kits; no card fills.
 
-### Chips and badges
-Pill chips tinted by `--kc` (14% fill, 35% border). The preview badge is solid amber with ink.
-"Soon" badges are teal outline pills.
+### Buttons
+- **Default:** Navy Plate fill, Seam Strong border, 8px corners, control edge; hover Navy Raised; active drops 2px.
+- **Primary:** a beige keycap: Beige Alpha fill, Navy Ink 600, alpha edge; hover Alpha Hot.
+- **Hero CTA pair:** primary beige keycap (12px corners, 5px alpha edge, presses 4px) beside a 2px beige outline button with no fill.
+- **Disabled:** 45% opacity, not-allowed cursor.
 
-### Dialogs
-Workbench Graphite, 18px radius, 20px padding, up to 1100px wide, pop-in over 140ms. Header
-row separated by a hairline.
+### Tabs and segmented groups
+A Navy Well tray (3px padding) holding transparent buttons in Faded Legend; the active tab becomes a beige keycap with a 2px alpha edge. Nav links follow the same pattern with uppercase tracked labels.
+
+### Inputs
+Navy Well fill, Seam Strong border, 8px corners. Focus swaps the border to Beige Alpha with a 3px translucent beige ring (no blur).
+
+### Panels and dialogs
+Navy Panel with a Seam Line border and a plate edge. Dialogs open with a 160ms rise (`cubic-bezier(.2, .8, .2, 1)`) over a 78% navy backdrop.
+
+### Chips, tags and badges
+Pill keycaps: family fill, Navy Ink text, 2px key edge. The "em breve" tag is a teal pill; diff count badges are amber.
 
 ### Validation chip
-Floating at bottom centre, translucent and blurred, 14px radius; green or red text and border
-by state.
+Fixed bottom-centre Navy Panel label with plate edge; text and border take Pass Green or Fault Red.
 
 ### Loader
-Four keycaps typed in sequence, each flashing amber, delayed 120ms so fast loads never flash.
-
-### Docs tiles, steps and caps
-Tiles are gradient graphite cards (14px). Numbered steps and flow items carry mono amber
-numbers, the flow numbers sitting on small keycaps.
+Four beige keycaps pressed in sequence, each turning hold-tap amber at the bottom of its press. Shown only while booting, after a 120ms delay.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep Night Bench (#0a0b0f) as the default page; switch to white only for the
-  cheatsheet and print output.
-- **Do** spend Soldering Amber (#f5a524) on one primary action per area, focus, selection, and
-  "what's next".
-- **Do** draw anything key-like as a pressable keycap (hard 2 to 3px bottom shadow, inset 1px
-  highlight).
-- **Do** use mono for keycodes, file names, numbers and key legends.
-- **Do** separate surfaces by tone and 1px hairlines before reaching for heavier shadows.
-- **Do** honour `prefers-reduced-motion`: transitions and animations are switched off.
+- **Do** keep the page on Navy Colorway (#1f2a44) and set primary text in Beige Alpha (#e9e1cf).
+- **Do** show colour only as a keycap fill: Modifier Violet (#a78bfa), Hold-Tap Amber (#f5a524), Layer Teal (#2dd4bf), Firmware Pink (#f472b6), each with Navy Ink legends.
+- **Do** give every raised element a zero-blur edge directly below (`0 3px 0` keys, `0 4px 0` plates) and press it down by that edge.
+- **Do** introduce a feature the way a kit is sold: its own small keycap set first, then its name and one line.
+- **Do** set keycodes, file names and counters in monospace, everything else in Rubik.
+- **Do** pair every diff colour with its + ~ − mark.
+- **Do** keep the amber keycap K brand mark unchanged.
 
 ### Don't:
-- **Don't** ship a light theme as the default.
-- **Don't** add a second UI accent colour, or use the key-family colours as decoration.
-- **Don't** drift into generic SaaS: no flat corporate dashboards, purple gradients, stock
-  illustration or glassy hero cards.
-- **Don't** go gamer RGB: no rainbow, no neon, no glow beyond the amber lamp on selected,
-  pressed or primary elements.
-- **Don't** let colour alone carry key meaning or diff state; pair it with legend text or a
-  shape cue.
+- **Don't** use a dark background with glow, neon, or any blurred shadow.
+- **Don't** use gradients, glassmorphism, backdrop blur or translucent colour fills.
+- **Don't** build the generic SaaS home: eyebrow labels over headings, icon-card rows, 01/02/03 step rows.
+- **Don't** drift into the generic dev-tool look (grey-on-black terminals, neon accents).
+- **Don't** add gamer RGB excess: rainbow keys, animated colour cycling, more than the four family hues.
+- **Don't** use a family colour as decoration, a background band or a text accent with no key meaning.
+- **Don't** make a light theme the default; light is for print and cheatsheet output only.

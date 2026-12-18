@@ -1,269 +1,350 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T12:53:48.723Z",
+  "generatedAt": "2026-12-18T13:19:54+00:00",
   "title": "Design System: KeebHub",
   "extensions": {
     "colorMeta": {
-      "night-bench": {
-        "role": "neutral",
-        "displayName": "Night Bench",
-        "canonical": "#0a0b0f",
-        "tonalRamp": [
-          "oklch(15% 0.003 274.269)",
-          "oklch(26% 0.005 274.269)",
-          "oklch(37% 0.008 274.269)",
-          "oklch(48% 0.009 274.269)",
-          "oklch(60% 0.009 274.269)",
-          "oklch(72% 0.008 274.269)",
-          "oklch(84% 0.005 274.269)",
-          "oklch(95% 0.003 274.269)"
-        ]
-      },
-      "workbench-graphite": {
-        "role": "neutral",
-        "displayName": "Workbench Graphite",
-        "canonical": "#13151c",
-        "tonalRamp": [
-          "oklch(15% 0.005 272.524)",
-          "oklch(26% 0.009 272.524)",
-          "oklch(37% 0.013 272.524)",
-          "oklch(48% 0.014 272.524)",
-          "oklch(60% 0.014 272.524)",
-          "oklch(72% 0.013 272.524)",
-          "oklch(84% 0.009 272.524)",
-          "oklch(95% 0.005 272.524)"
-        ]
-      },
-      "raised-graphite": {
-        "role": "neutral",
-        "displayName": "Raised Graphite",
-        "canonical": "#191c25",
-        "tonalRamp": [
-          "oklch(15% 0.006 270.5)",
-          "oklch(26% 0.011 270.5)",
-          "oklch(37% 0.016 270.5)",
-          "oklch(48% 0.018 270.5)",
-          "oklch(60% 0.018 270.5)",
-          "oklch(72% 0.017 270.5)",
-          "oklch(84% 0.011 270.5)",
-          "oklch(95% 0.006 270.5)"
-        ]
-      },
-      "keycap-slate": {
-        "role": "neutral",
-        "displayName": "Keycap Slate",
-        "canonical": "#232733",
-        "tonalRamp": [
-          "oklch(15% 0.008 270.44)",
-          "oklch(26% 0.014 270.44)",
-          "oklch(37% 0.021 270.44)",
-          "oklch(48% 0.023 270.44)",
-          "oklch(60% 0.023 270.44)",
-          "oklch(72% 0.021 270.44)",
-          "oklch(84% 0.014 270.44)",
-          "oklch(95% 0.008 270.44)"
-        ]
-      },
-      "keycap-edge": {
-        "role": "neutral",
-        "displayName": "Keycap Edge",
-        "canonical": "#2c3140",
-        "tonalRamp": [
-          "oklch(15% 0.01 270.381)",
-          "oklch(26% 0.017 270.381)",
-          "oklch(37% 0.025 270.381)",
-          "oklch(48% 0.028 270.381)",
-          "oklch(60% 0.028 270.381)",
-          "oklch(72% 0.026 270.381)",
-          "oklch(84% 0.017 270.381)",
-          "oklch(95% 0.01 270.381)"
-        ]
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#232735",
-        "tonalRamp": [
-          "oklch(15% 0.009 272.171)",
-          "oklch(26% 0.017 272.171)",
-          "oklch(37% 0.024 272.171)",
-          "oklch(48% 0.027 272.171)",
-          "oklch(60% 0.027 272.171)",
-          "oklch(72% 0.025 272.171)",
-          "oklch(84% 0.017 272.171)",
-          "oklch(95% 0.009 272.171)"
-        ]
-      },
-      "lamp-white": {
-        "role": "neutral",
-        "displayName": "Lamp White",
-        "canonical": "#eceef4",
-        "tonalRamp": [
-          "oklch(15% 0.003 271.327)",
-          "oklch(26% 0.005 271.327)",
-          "oklch(37% 0.007 271.327)",
-          "oklch(48% 0.008 271.327)",
-          "oklch(60% 0.008 271.327)",
-          "oklch(72% 0.008 271.327)",
-          "oklch(84% 0.005 271.327)",
-          "oklch(95% 0.003 271.327)"
-        ]
-      },
-      "dust-grey": {
-        "role": "neutral",
-        "displayName": "Dust Grey",
-        "canonical": "#8a90a3",
-        "tonalRamp": [
-          "oklch(15% 0.01 271.67)",
-          "oklch(26% 0.018 271.67)",
-          "oklch(37% 0.026 271.67)",
-          "oklch(48% 0.029 271.67)",
-          "oklch(60% 0.029 271.67)",
-          "oklch(72% 0.027 271.67)",
-          "oklch(84% 0.018 271.67)",
-          "oklch(95% 0.01 271.67)"
-        ]
-      },
-      "prose-grey": {
-        "role": "neutral",
-        "displayName": "Prose Grey",
-        "canonical": "#c9cedb",
-        "tonalRamp": [
-          "oklch(15% 0.007 269.063)",
-          "oklch(26% 0.012 269.063)",
-          "oklch(37% 0.017 269.063)",
-          "oklch(48% 0.019 269.063)",
-          "oklch(60% 0.019 269.063)",
-          "oklch(72% 0.017 269.063)",
-          "oklch(84% 0.012 269.063)",
-          "oklch(95% 0.007 269.063)"
-        ]
-      },
-      "soldering-amber": {
+      "navy-colorway": {
         "role": "primary",
-        "displayName": "Soldering Amber",
-        "canonical": "#f5a524",
+        "displayName": "Navy Colorway",
+        "canonical": "#1f2a44",
+        "oklch": "oklch(28.8% 0.050 265.9)",
         "tonalRamp": [
-          "oklch(15% 0.055 72.327)",
-          "oklch(26% 0.099 72.327)",
-          "oklch(37% 0.143 72.327)",
-          "oklch(48% 0.158 72.327)",
-          "oklch(60% 0.158 72.327)",
-          "oklch(72% 0.147 72.327)",
-          "oklch(84% 0.099 72.327)",
-          "oklch(95% 0.055 72.327)"
+          "#070b15",
+          "#18233c",
+          "#333f5b",
+          "#505d7b",
+          "#72809f",
+          "#96a5c5",
+          "#bbcbec",
+          "#e7effe"
         ]
       },
-      "amber-hot": {
+      "beige-alpha": {
         "role": "primary",
-        "displayName": "Amber Hot",
-        "canonical": "#ffb84a",
+        "displayName": "Beige Alpha",
+        "canonical": "#e9e1cf",
+        "oklch": "oklch(91.1% 0.026 86.9)",
         "tonalRamp": [
-          "oklch(15% 0.051 74.706)",
-          "oklch(26% 0.092 74.706)",
-          "oklch(37% 0.132 74.706)",
-          "oklch(48% 0.147 74.706)",
-          "oklch(60% 0.147 74.706)",
-          "oklch(72% 0.136 74.706)",
-          "oklch(84% 0.092 74.706)",
-          "oklch(95% 0.051 74.706)"
+          "#0d0b06",
+          "#292316",
+          "#463f30",
+          "#645d4d",
+          "#87806f",
+          "#aba493",
+          "#d2cab8",
+          "#f2eee6"
         ]
       },
-      "amber-ink": {
+      "alpha-edge": {
         "role": "primary",
-        "displayName": "Amber Ink",
-        "canonical": "#1a1203",
+        "displayName": "Alpha Edge",
+        "canonical": "#a79f8c",
+        "oklch": "oklch(70.4% 0.028 87.9)",
         "tonalRamp": [
-          "oklch(15% 0.011 83.9)",
-          "oklch(26% 0.02 83.9)",
-          "oklch(37% 0.028 83.9)",
-          "oklch(48% 0.032 83.9)",
-          "oklch(60% 0.032 83.9)",
-          "oklch(72% 0.029 83.9)",
-          "oklch(84% 0.02 83.9)",
-          "oklch(95% 0.011 83.9)"
+          "#0d0b06",
+          "#2a2314",
+          "#463f2f",
+          "#645d4c",
+          "#87806d",
+          "#aca491",
+          "#d2cab6",
+          "#f2eee5"
+        ]
+      },
+      "alpha-hot": {
+        "role": "primary",
+        "displayName": "Alpha Hot",
+        "canonical": "#f4eee0",
+        "oklch": "oklch(95.0% 0.020 87.5)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#282419",
+          "#443f34",
+          "#625d51",
+          "#858073",
+          "#aaa497",
+          "#d0cabc",
+          "#f1eee8"
+        ]
+      },
+      "navy-ink": {
+        "role": "primary",
+        "displayName": "Navy Ink",
+        "canonical": "#1f2a44",
+        "oklch": "oklch(28.8% 0.050 265.9)",
+        "tonalRamp": [
+          "#070b15",
+          "#18233c",
+          "#333f5b",
+          "#505d7b",
+          "#72809f",
+          "#96a5c5",
+          "#bbcbec",
+          "#e7effe"
         ]
       },
       "modifier-violet": {
         "role": "secondary",
         "displayName": "Modifier Violet",
         "canonical": "#a78bfa",
+        "oklch": "oklch(70.9% 0.159 293.5)",
         "tonalRamp": [
-          "oklch(15% 0.056 293.541)",
-          "oklch(26% 0.099 293.541)",
-          "oklch(37% 0.143 293.541)",
-          "oklch(48% 0.159 293.541)",
-          "oklch(60% 0.159 293.541)",
-          "oklch(72% 0.147 293.541)",
-          "oklch(84% 0.099 293.541)",
-          "oklch(95% 0.056 293.541)"
+          "#0e0226",
+          "#2d0067",
+          "#482289",
+          "#6545ad",
+          "#8669d5",
+          "#aa8efe",
+          "#d0b5ff",
+          "#f0e6ff"
+        ]
+      },
+      "holdtap-amber": {
+        "role": "secondary",
+        "displayName": "Hold-Tap Amber",
+        "canonical": "#f5a524",
+        "oklch": "oklch(78.2% 0.158 72.3)",
+        "tonalRamp": [
+          "#1c0300",
+          "#4d0000",
+          "#6f2700",
+          "#914800",
+          "#b86c00",
+          "#e09100",
+          "#ffb840",
+          "#ffe8ba"
         ]
       },
       "layer-teal": {
         "role": "secondary",
         "displayName": "Layer Teal",
         "canonical": "#2dd4bf",
+        "oklch": "oklch(78.5% 0.133 181.9)",
         "tonalRamp": [
-          "oklch(15% 0.046 181.912)",
-          "oklch(26% 0.083 181.912)",
-          "oklch(37% 0.119 181.912)",
-          "oklch(48% 0.133 181.912)",
-          "oklch(60% 0.133 181.912)",
-          "oklch(72% 0.123 181.912)",
-          "oklch(84% 0.083 181.912)",
-          "oklch(95% 0.046 181.912)"
+          "#00120d",
+          "#003529",
+          "#005445",
+          "#007463",
+          "#009986",
+          "#00bfab",
+          "#49e6d1",
+          "#c3fcf1"
         ]
       },
       "firmware-pink": {
         "role": "secondary",
         "displayName": "Firmware Pink",
         "canonical": "#f472b6",
+        "oklch": "oklch(72.5% 0.175 349.8)",
         "tonalRamp": [
-          "oklch(15% 0.061 349.761)",
-          "oklch(26% 0.11 349.761)",
-          "oklch(37% 0.158 349.761)",
-          "oklch(48% 0.175 349.761)",
-          "oklch(60% 0.175 349.761)",
-          "oklch(72% 0.162 349.761)",
-          "oklch(84% 0.11 349.761)",
-          "oklch(95% 0.061 349.761)"
+          "#200010",
+          "#560030",
+          "#7a004d",
+          "#9f216c",
+          "#c84a8f",
+          "#f270b4",
+          "#ff97db",
+          "#ffdaf6"
+        ]
+      },
+      "navy-well": {
+        "role": "neutral",
+        "displayName": "Navy Well",
+        "canonical": "#18213a",
+        "oklch": "oklch(25.3% 0.049 267.8)",
+        "tonalRamp": [
+          "#070b15",
+          "#1a233c",
+          "#343f5a",
+          "#515d7a",
+          "#73809e",
+          "#97a4c4",
+          "#bdcaec",
+          "#e8eefe"
+        ]
+      },
+      "navy-panel": {
+        "role": "neutral",
+        "displayName": "Navy Panel",
+        "canonical": "#25314f",
+        "oklch": "oklch(31.8% 0.056 266.7)",
+        "tonalRamp": [
+          "#070b16",
+          "#17223f",
+          "#323f5e",
+          "#4f5d7e",
+          "#7180a3",
+          "#94a4c9",
+          "#bacaf0",
+          "#e7efff"
+        ]
+      },
+      "navy-plate": {
+        "role": "neutral",
+        "displayName": "Navy Plate",
+        "canonical": "#2b3858",
+        "oklch": "oklch(34.5% 0.059 266.5)",
+        "tonalRamp": [
+          "#060b16",
+          "#172240",
+          "#313f5f",
+          "#4e5d7f",
+          "#7080a4",
+          "#94a4ca",
+          "#b9caf2",
+          "#e6efff"
+        ]
+      },
+      "navy-raised": {
+        "role": "neutral",
+        "displayName": "Navy Raised",
+        "canonical": "#33416a",
+        "oklch": "oklch(38.3% 0.073 268.6)",
+        "tonalRamp": [
+          "#060a19",
+          "#152147",
+          "#303d66",
+          "#4c5c87",
+          "#6e7fac",
+          "#91a3d3",
+          "#b7c9fb",
+          "#e5eeff"
+        ]
+      },
+      "molded-edge": {
+        "role": "neutral",
+        "displayName": "Molded Edge",
+        "canonical": "#141b2f",
+        "oklch": "oklch(22.6% 0.040 268.4)",
+        "tonalRamp": [
+          "#080b13",
+          "#1c2338",
+          "#373f56",
+          "#545d75",
+          "#768099",
+          "#9aa4bf",
+          "#bfcae6",
+          "#e9eefb"
+        ]
+      },
+      "seam-line": {
+        "role": "neutral",
+        "displayName": "Seam Line",
+        "canonical": "#34416a",
+        "oklch": "oklch(38.4% 0.072 269.5)",
+        "tonalRamp": [
+          "#060a19",
+          "#162147",
+          "#303d66",
+          "#4d5c87",
+          "#6f7eac",
+          "#92a3d3",
+          "#b8c9fb",
+          "#e6eeff"
+        ]
+      },
+      "seam-strong": {
+        "role": "neutral",
+        "displayName": "Seam Strong",
+        "canonical": "#46557f",
+        "oklch": "oklch(45.6% 0.072 268.5)",
+        "tonalRamp": [
+          "#060a19",
+          "#162146",
+          "#303d66",
+          "#4d5c86",
+          "#6e7fac",
+          "#92a3d2",
+          "#b7c9fa",
+          "#e5eeff"
+        ]
+      },
+      "faded-legend": {
+        "role": "neutral",
+        "displayName": "Faded Legend",
+        "canonical": "#b3ad9c",
+        "oklch": "oklch(74.8% 0.025 90.8)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#282416",
+          "#453f31",
+          "#635d4e",
+          "#868070",
+          "#aaa493",
+          "#d0cab9",
+          "#f1eee6"
+        ]
+      },
+      "prose-beige": {
+        "role": "neutral",
+        "displayName": "Prose Beige",
+        "canonical": "#d6cfbe",
+        "oklch": "oklch(85.5% 0.024 88.2)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#292316",
+          "#453f31",
+          "#635d4e",
+          "#868070",
+          "#aba494",
+          "#d1cab9",
+          "#f1eee6"
         ]
       },
       "fault-red": {
         "role": "status",
         "displayName": "Fault Red",
         "canonical": "#f2555a",
+        "oklch": "oklch(66.3% 0.193 22.3)",
         "tonalRamp": [
-          "oklch(15% 0.067 22.295)",
-          "oklch(26% 0.12 22.295)",
-          "oklch(37% 0.173 22.295)",
-          "oklch(48% 0.193 22.295)",
-          "oklch(60% 0.193 22.295)",
-          "oklch(72% 0.178 22.295)",
-          "oklch(84% 0.12 22.295)",
-          "oklch(95% 0.067 22.295)"
+          "#250000",
+          "#640000",
+          "#8a0001",
+          "#b10225",
+          "#db3f48",
+          "#ff686b",
+          "#ff9090",
+          "#ffd8d4"
+        ]
+      },
+      "fault-text": {
+        "role": "status",
+        "displayName": "Fault Text",
+        "canonical": "#ffb4b6",
+        "oklch": "oklch(84.1% 0.088 17.3)",
+        "tonalRamp": [
+          "#190406",
+          "#450a14",
+          "#66292e",
+          "#88484b",
+          "#ae6a6d",
+          "#d68e90",
+          "#ffb4b6",
+          "#ffe5e5"
         ]
       },
       "pass-green": {
         "role": "status",
         "displayName": "Pass Green",
         "canonical": "#3ecf8e",
+        "oklch": "oklch(76.2% 0.154 159.4)",
         "tonalRamp": [
-          "oklch(15% 0.054 159.355)",
-          "oklch(26% 0.096 159.355)",
-          "oklch(37% 0.139 159.355)",
-          "oklch(48% 0.154 159.355)",
-          "oklch(60% 0.154 159.355)",
-          "oklch(72% 0.143 159.355)",
-          "oklch(84% 0.096 159.355)",
-          "oklch(95% 0.054 159.355)"
+          "#001302",
+          "#003600",
+          "#00551e",
+          "#00763c",
+          "#009b5e",
+          "#29c181",
+          "#5ee9a6",
+          "#c7fede"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Home hero only."
+        "purpose": "Home headline only."
       },
       "headline": {
         "displayName": "Headline",
@@ -271,243 +352,268 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "App header, panel and dialog titles."
+        "purpose": "Kit and section headings."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The sentence under a headline."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "App UI text; controls at 13px/500."
+        "purpose": "App chrome, panels and dialogs."
       },
       "prose": {
         "displayName": "Prose",
-        "purpose": "Long-form docs reading text."
+        "purpose": "Docs reading text."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Form labels and secondary metadata."
-      },
-      "eyebrow": {
-        "displayName": "Eyebrow",
-        "purpose": "Uppercase amber kicker above hero titles."
+        "purpose": "Uppercase tracked nav links and wordmark."
       },
       "keycap": {
         "displayName": "Keycap",
-        "purpose": "Key tap legends (hold legend 9px)."
+        "purpose": "Mono legends on keys."
       },
-      "trainer-text": {
-        "displayName": "Trainer text",
-        "purpose": "The text the user types in the trainer."
+      "data": {
+        "displayName": "Data",
+        "purpose": "Trainer stats, tabular numbers."
       }
     },
     "shadows": [
       {
-        "name": "panel",
-        "value": "0 1px 0 rgba(255,255,255,.04) inset, 0 12px 32px rgba(0,0,0,.45)",
-        "purpose": "--shadow: board, palette, cards, trainer, coach."
+        "name": "key-edge",
+        "value": "0 3px 0 color-mix(in srgb, var(--kc) 62%, #000), inset 0 -6px 0 rgba(0,0,0,.06)",
+        "purpose": "Every keycap; inset gives the dished bottom."
       },
       {
-        "name": "keycap",
-        "value": "0 3px 0 #0c0e13, 0 5px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09)",
-        "purpose": "Every key; 2px variants for caps and kbd."
+        "name": "alpha-edge",
+        "value": "0 3px 0 var(--alpha-edge)",
+        "purpose": "Beige buttons; 5px on hero CTAs, 4px on step caps."
       },
       {
-        "name": "key-selected",
-        "value": "0 0 0 2px #f5a524, 0 0 22px rgba(245,165,36,.45), 0 3px 0 #0c0e13",
-        "purpose": "Selected key and active combo keys."
+        "name": "control-edge",
+        "value": "0 2px 0 var(--edge)",
+        "purpose": "Default buttons."
       },
       {
-        "name": "primary-glow",
-        "value": "0 4px 16px rgba(245,165,36,.25)",
-        "purpose": "Primary buttons."
+        "name": "plate",
+        "value": "0 4px 0 var(--edge)",
+        "purpose": "Palette, trainer plate, coach, validation chip."
       },
       {
-        "name": "cta-glow",
-        "value": "0 8px 30px rgba(245,165,36,.35), inset 0 1px 0 rgba(255,255,255,.4)",
-        "purpose": "Home CTA."
+        "name": "board",
+        "value": "0 6px 0 var(--edge)",
+        "purpose": "Keyboard board and showcase (0 .8cqw 0 on the showcase)."
       },
       {
         "name": "dialog",
-        "value": "0 30px 80px rgba(0,0,0,.6)",
+        "value": "0 8px 0 var(--edge)",
         "purpose": "Dialogs."
       },
       {
-        "name": "floating-chip",
-        "value": "0 10px 30px rgba(0,0,0,.5)",
-        "purpose": "Validation chip."
+        "name": "selection-ring",
+        "value": "0 0 0 2px var(--panel-2), 0 0 0 4px var(--alpha)",
+        "purpose": "Selected key, combo member, trainer target; stacked with the key edge."
       },
       {
-        "name": "showcase",
-        "value": "0 1px 0 rgba(255,255,255,.06) inset, 0 60px 140px rgba(0,0,0,.7), 0 0 160px rgba(245,165,36,.13)",
-        "purpose": "Tilted home showcase keyboard."
+        "name": "field-focus",
+        "value": "0 0 0 3px rgba(233,225,207,.2)",
+        "purpose": "Input and select focus."
       }
     ],
     "motion": [
       {
-        "name": "control",
-        "value": ".12s",
-        "purpose": "Background, border, colour transitions on controls."
+        "name": "press",
+        "value": "translate .06s, box-shadow .06s",
+        "purpose": "Buttons and CTAs drop by their edge."
       },
       {
-        "name": "key-press",
-        "value": ".07s",
-        "purpose": "Key translate and shadow."
+        "name": "key",
+        "value": "translate .07s, box-shadow .07s, filter .12s",
+        "purpose": "Keycap hover lift and press."
+      },
+      {
+        "name": "hover",
+        "value": ".12s",
+        "purpose": "Colour and border hovers."
       },
       {
         "name": "dialog-pop",
-        "value": ".14s ease-out",
-        "purpose": "Dialog entrance (8px rise, .985 scale)."
+        "value": ".16s cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Dialog rises 10px and fades in."
       },
       {
         "name": "fade",
         "value": ".18s ease-out",
-        "purpose": "Main and toolbar entrance."
+        "purpose": "Main and toolbar enter after boot."
       },
       {
-        "name": "loader-keypress",
-        "value": "1.2s ease-in-out infinite, .15s stagger, .12s start delay",
-        "purpose": "Boot loader keycaps."
+        "name": "keypress-loader",
+        "value": "1.2s ease-in-out infinite, .15s stagger",
+        "purpose": "Four-key boot loader, 120ms delayed."
       },
       {
-        "name": "shake",
+        "name": "miss-shake",
         "value": ".16s",
-        "purpose": "Trainer miss."
+        "purpose": "Trainer wrong key."
       },
       {
         "name": "reduced-motion",
-        "value": "transition/animation: none",
-        "purpose": "prefers-reduced-motion: reduce."
+        "value": "transition: none; animation: none",
+        "purpose": "prefers-reduced-motion removes all motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "showcase-flat",
-        "value": "720px"
+        "name": "kits-single",
+        "value": "560px"
       },
       {
         "name": "guide-stack",
         "value": "860px"
       },
       {
-        "name": "app-stack",
+        "name": "sheet-stack",
+        "value": "960px"
+      },
+      {
+        "name": "editor-stack",
         "value": "1100px"
       }
     ]
   },
   "components": [
     {
-      "name": "Default Button",
+      "name": "Keycap",
+      "kind": "custom",
+      "refersTo": "keycap-alpha",
+      "description": "Signature unit: solid fill on a darker molded edge, mono navy legend, family colour via modifier class.",
+      "html": "<div class=\"ds-keys\"><span class=\"ds-key\"><b>Q</b></span><span class=\"ds-key ds-mod\"><b>CTRL</b></span><span class=\"ds-key ds-hold\"><b>ESC</b><i>CTRL</i></span><span class=\"ds-key ds-layer\"><b>LWR</b></span><span class=\"ds-key ds-fn\"><b>BT</b></span><span class=\"ds-key ds-sel\"><b>D</b></span></div>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-keys{display:flex;gap:10px;padding:18px;background:var(--panel-2)} .ds-key{--kc:var(--alpha);display:grid;place-content:center;text-align:center;min-width:48px;height:48px;padding:0 8px;border-radius:9px;font:600 14px/1.1 var(--mono);color:var(--ink);background:var(--kc);box-shadow:0 3px 0 color-mix(in srgb,var(--kc) 62%,#000),inset 0 -6px 0 rgba(0,0,0,.06);transition:translate .07s,box-shadow .07s;cursor:pointer} .ds-key i{font-style:normal;font-size:9px;font-weight:500;color:color-mix(in srgb,var(--ink) 72%,var(--kc))} .ds-key:hover{translate:0 -1px} .ds-key:active{translate:0 3px;box-shadow:0 0 0 color-mix(in srgb,var(--kc) 62%,#000)} .ds-key:focus-visible{outline:2px solid var(--alpha);outline-offset:2px} .ds-mod{--kc:var(--k-mod)} .ds-hold{--kc:var(--k-hold)} .ds-layer{--kc:var(--k-layer)} .ds-fn{--kc:var(--k-fn)} .ds-sel{box-shadow:0 0 0 2px var(--panel-2),0 0 0 4px var(--alpha),0 3px 0 color-mix(in srgb,var(--kc) 62%,#000)}"
+    },
+    {
+      "name": "Hero CTA Primary",
+      "kind": "button",
+      "refersTo": "cta-primary",
+      "description": "Beige keycap call to action; presses down by its 5px edge.",
+      "html": "<a class=\"ds-cta\" href=\"#\">Experimentar sem login</a>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-cta{display:inline-block;padding:.85em 1.45em;font:600 16px var(--ui);border-radius:12px;text-decoration:none;background:var(--alpha);color:var(--ink);box-shadow:0 5px 0 var(--alpha-edge);transition:background .12s,translate .06s,box-shadow .06s} .ds-cta:hover{background:#f4eee0} .ds-cta:active{translate:0 4px;box-shadow:0 1px 0 var(--alpha-edge)} .ds-cta:focus-visible{outline:2px solid var(--alpha);outline-offset:2px}"
+    },
+    {
+      "name": "Hero CTA Outline",
+      "kind": "button",
+      "refersTo": "cta-outline",
+      "description": "Secondary call to action: 2px beige outline, no fill.",
+      "html": "<a class=\"ds-ghost\" href=\"#\">Entrar com GitHub</a>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-ghost{display:inline-block;padding:calc(.85em - 2px) calc(1.45em - 2px);font:600 16px var(--ui);border-radius:12px;text-decoration:none;color:var(--text);border:2px solid var(--alpha);background:var(--bg);transition:background .12s,translate .06s} .ds-ghost:hover{background:rgba(233,225,207,.08)} .ds-ghost:active{translate:0 2px} .ds-ghost:focus-visible{outline:2px solid var(--alpha);outline-offset:2px}"
+    },
+    {
+      "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Quiet graphite tool button for most actions.",
-      "html": "<button class=\"ds-btn\">Import</button>",
-      "css": ".ds-btn{font:500 13px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;color:#eceef4;background:#191c25;border:1px solid #2c3140;border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .12s,border-color .12s,transform .06s}.ds-btn:hover{border-color:#47506a;background:#20242f}.ds-btn:focus-visible{outline:2px solid #f5a524;outline-offset:2px}.ds-btn:active{transform:translateY(1px)}.ds-btn:disabled{opacity:.45;cursor:not-allowed}"
+      "description": "Default app control on a navy plate with a 2px molded edge.",
+      "html": "<button class=\"ds-btn\">Pré-visualizar</button>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-btn{font:500 13px var(--ui);color:var(--text);background:var(--panel-2);border:1px solid var(--line-strong);border-radius:8px;padding:6px 12px;cursor:pointer;box-shadow:0 2px 0 var(--edge);transition:background .12s,border-color .12s,translate .06s,box-shadow .06s} .ds-btn:hover{background:var(--panel-3);border-color:#5a6a96} .ds-btn:active{translate:0 2px;box-shadow:0 0 0 var(--edge)} .ds-btn:focus-visible{outline:2px solid var(--alpha);outline-offset:2px} .ds-btn:disabled{opacity:.45;cursor:not-allowed}"
     },
     {
-      "name": "Primary Button",
+      "name": "Button Primary",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one amber action per area (Save, Apply).",
-      "html": "<button class=\"ds-btn-primary\">Save</button>",
-      "css": ".ds-btn-primary{font:650 13px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;color:#1a1203;background:#f5a524;border:1px solid #f5a524;border-radius:8px;padding:6px 12px;cursor:pointer;box-shadow:0 4px 16px rgba(245,165,36,.25);transition:background .12s,transform .06s}.ds-btn-primary:hover{background:#ffb84a;border-color:#ffb84a}.ds-btn-primary:focus-visible{outline:2px solid #f5a524;outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
+      "description": "Beige keycap app button for the main action in a panel or dialog.",
+      "html": "<button class=\"ds-btn-primary\">Salvar</button>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-btn-primary{font:600 13px var(--ui);color:var(--ink);background:var(--alpha);border:1px solid var(--alpha);border-radius:8px;padding:6px 12px;cursor:pointer;box-shadow:0 3px 0 var(--alpha-edge);transition:background .12s,translate .06s,box-shadow .06s} .ds-btn-primary:hover{background:#f4eee0;border-color:#f4eee0} .ds-btn-primary:active{translate:0 2px;box-shadow:0 1px 0 var(--alpha-edge)} .ds-btn-primary:focus-visible{outline:2px solid var(--alpha);outline-offset:2px}"
     },
     {
-      "name": "Ship Button",
-      "kind": "button",
-      "refersTo": "button-ship",
-      "description": "Send to build: teal, pointing at the build pipeline.",
-      "html": "<button class=\"ds-btn-ship\">⬆️ Send to build</button>",
-      "css": ".ds-btn-ship{font:500 13px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;color:#2dd4bf;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.5);border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .12s,border-color .12s}.ds-btn-ship:hover{background:rgba(45,212,191,.16);border-color:#2dd4bf}.ds-btn-ship:focus-visible{outline:2px solid #f5a524;outline-offset:2px}.ds-btn-ship:active{transform:translateY(1px)}"
+      "name": "Layer Tabs",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Navy well tray of tabs; the active one becomes a beige keycap.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-on\" role=\"tab\">Base</button><button class=\"ds-tab\" role=\"tab\">Lower</button><button class=\"ds-tab\" role=\"tab\">Raise</button></div>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-tabs{display:inline-flex;gap:2px;padding:3px;background:var(--bg-deep);border:1px solid var(--line);border-radius:10px} .ds-tab{font:500 13px var(--ui);background:transparent;border:1px solid transparent;color:var(--muted);padding:5px 12px;border-radius:8px;cursor:pointer;transition:background .12s,color .12s} .ds-tab:hover{background:var(--panel-2);color:var(--text)} .ds-tab:focus-visible{outline:2px solid var(--alpha);outline-offset:2px} .ds-tab:active{translate:0 1px} .ds-on,.ds-on:hover{background:var(--alpha);color:var(--ink);border-color:var(--alpha);font-weight:600;box-shadow:0 2px 0 var(--alpha-edge)}"
+    },
+    {
+      "name": "Top Nav",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Wordmark with the amber K keycap and uppercase tracked links.",
+      "html": "<header class=\"ds-head\"><span class=\"ds-brand\"><span class=\"ds-mark\"></span>KeebHub</span><nav class=\"ds-nav\"><a class=\"ds-act\" href=\"#\">Início</a><a href=\"#\">Editor</a><a href=\"#\">Treino</a><a href=\"#\">Docs</a></nav></header>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-head{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line);font-family:var(--ui);color:var(--text)} .ds-brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase} .ds-mark{width:22px;height:22px;border-radius:6px;background:var(--k-hold);box-shadow:0 3px 0 #9a6208,inset 0 -7px 0 rgba(0,0,0,.08)} .ds-nav{display:flex;gap:2px} .ds-nav a{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .12s,background .12s} .ds-nav a:hover{color:var(--text);background:var(--panel-2)} .ds-nav a:focus-visible{outline:2px solid var(--alpha);outline-offset:2px} .ds-nav a:active{translate:0 1px} .ds-nav a.ds-act{color:var(--ink);background:var(--alpha)}"
     },
     {
       "name": "Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Recessed field with amber focus ring.",
-      "html": "<label class=\"ds-label\">Tapping term (ms)<input class=\"ds-input\" value=\"200\"></label>",
-      "css": ".ds-label{display:block;font:12px Inter,ui-sans-serif,system-ui,sans-serif;color:#8a90a3}.ds-input{display:block;margin-top:4px;font:13px Inter,ui-sans-serif,system-ui,sans-serif;color:#eceef4;background:#0a0b0f;border:1px solid #2c3140;border-radius:8px;padding:7px 9px;transition:border-color .12s,box-shadow .12s}.ds-input:hover{border-color:#47506a}.ds-input:focus-visible,.ds-input:focus{outline:none;border-color:#f5a524;box-shadow:0 0 0 3px rgba(245,165,36,.18)}"
+      "description": "Recessed navy well field; focus turns the border beige.",
+      "html": "<label class=\"ds-lbl\">Nome da layer<input class=\"ds-input\" placeholder=\"Lower\"></label>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-lbl{display:block;font:12px var(--ui);color:var(--muted);padding:14px;background:var(--panel)} .ds-input{display:block;margin-top:4px;font:13px var(--ui);color:var(--text);background:var(--bg-deep);border:1px solid var(--line-strong);border-radius:8px;padding:7px 9px;transition:border-color .12s,box-shadow .12s} .ds-input::placeholder{color:#8f8a7c} .ds-input:hover{border-color:#5a6a96} .ds-input:focus,.ds-input:focus-visible{outline:none;border-color:var(--alpha);box-shadow:0 0 0 3px rgba(233,225,207,.2)} .ds-input:active{border-color:var(--alpha)}"
     },
     {
-      "name": "Layer Tabs",
-      "kind": "nav",
-      "refersTo": "button",
-      "description": "Segmented tray; active tab is a keycap with an amber underline.",
-      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-on\">Base</button><button class=\"ds-tab\">Lower</button><button class=\"ds-tab\">Raise</button></div>",
-      "css": ".ds-tabs{display:inline-flex;gap:2px;padding:3px;background:#13151c;border:1px solid #232735;border-radius:10px}.ds-tab{font:500 13px Inter,ui-sans-serif,system-ui,sans-serif;color:#8a90a3;background:transparent;border:1px solid transparent;border-radius:8px;padding:5px 12px;cursor:pointer}.ds-tab:hover{background:#191c25;color:#eceef4}.ds-tab:focus-visible{outline:2px solid #f5a524;outline-offset:2px}.ds-tab:active{transform:translateY(1px)}.ds-tab.ds-on{background:#232733;color:#eceef4;border-color:#2c3140;box-shadow:inset 0 -2px 0 #f5a524}"
+      "name": "Kit",
+      "kind": "card",
+      "refersTo": "keycap-alpha",
+      "description": "Kit strip entry: its own keycap set, a heading, one line; divided by a 2px rule, no card fill.",
+      "html": "<article class=\"ds-kit\"><div class=\"ds-caps\"><span class=\"ds-cap ds-m\">CTRL</span><span class=\"ds-cap ds-h\">ESC</span><span class=\"ds-cap ds-l\">LWR</span></div><h3>Combos e behaviors</h3><p>Combos, layers condicionais, encoders e funções de firmware, cada um com o seu painel.</p></article>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-kit{max-width:300px;padding:22px 0 0;border-top:2px solid var(--line-strong);font-family:var(--ui);background:var(--bg);color:var(--text)} .ds-caps{display:flex;gap:8px;margin-bottom:18px} .ds-cap{--kc:var(--alpha);display:grid;place-content:center;min-width:46px;height:46px;padding:0 8px;border-radius:9px;font:600 13px/1.05 var(--mono);color:var(--ink);background:var(--kc);box-shadow:0 4px 0 color-mix(in srgb,var(--kc) 62%,#000),inset 0 -6px 0 rgba(0,0,0,.06)} .ds-m{--kc:var(--k-mod)} .ds-h{--kc:var(--k-hold)} .ds-l{--kc:var(--k-layer)} .ds-kit h3{margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-.01em} .ds-kit p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)} .ds-kit a:hover,.ds-kit a:focus-visible,.ds-kit a:active{outline:2px solid var(--alpha)}"
     },
     {
-      "name": "Keycap",
-      "kind": "custom",
-      "refersTo": "key",
-      "description": "Signature key: family-tinted keycap with tap and hold legends.",
-      "html": "<div class=\"ds-keys\"><button class=\"ds-key\">A</button><button class=\"ds-key ds-hold\"><span>ESC</span><small>LCTRL</small></button><button class=\"ds-key ds-layer\">NAV</button><button class=\"ds-key ds-sel\">B</button></div>",
-      "css": ".ds-keys{display:flex;gap:8px;padding:16px;background:linear-gradient(180deg,#171a23,#101219);border:1px solid #232735;border-radius:22px}.ds-key{--kc:#9aa3b8;width:54px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 14px/1.1 ui-monospace,\"SF Mono\",Menlo,monospace;color:color-mix(in srgb,var(--kc) 55%,#fff);border-radius:9px;border:1px solid rgba(0,0,0,.55);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 16%,#2a2f3c),color-mix(in srgb,var(--kc) 8%,#1e222c));box-shadow:0 3px 0 #0c0e13,0 5px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09);cursor:pointer;transition:translate .07s,filter .12s}.ds-key small{font-size:9px;margin-top:2px;color:color-mix(in srgb,var(--kc) 70%,#8a90a3)}.ds-key:hover{translate:0 -1px;filter:brightness(1.18)}.ds-key:focus-visible{outline:2px solid #f5a524;outline-offset:2px}.ds-key:active{translate:0 2px;background:#f5a524;color:#1a1203;box-shadow:0 1px 0 #9a6208,0 0 20px rgba(245,165,36,.7)}.ds-hold{--kc:#f5a524}.ds-layer{--kc:#2dd4bf}.ds-sel{box-shadow:0 0 0 2px #f5a524,0 0 22px rgba(245,165,36,.45),0 3px 0 #0c0e13;filter:brightness(1.15)}"
-    },
-    {
-      "name": "Key-family Chips",
+      "name": "Chip",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Legend chips tinted by key family.",
-      "html": "<span class=\"ds-chip\">key</span><span class=\"ds-chip ds-mod\">modifier</span><span class=\"ds-chip ds-hold\">hold-tap</span><span class=\"ds-chip ds-layer\">layer</span><span class=\"ds-chip ds-fn\">firmware</span>",
-      "css": ".ds-chip{--kc:#9aa3b8;display:inline-block;margin:0 3px;padding:1px 8px;border-radius:99px;font:11px Inter,ui-sans-serif,system-ui,sans-serif;color:color-mix(in srgb,var(--kc) 70%,#fff);background:color-mix(in srgb,var(--kc) 14%,transparent);border:1px solid color-mix(in srgb,var(--kc) 35%,transparent)}.ds-mod{--kc:#a78bfa}.ds-hold{--kc:#f5a524}.ds-layer{--kc:#2dd4bf}.ds-fn{--kc:#f472b6}"
-    },
-    {
-      "name": "Panel Card",
-      "kind": "card",
-      "refersTo": "palette-panel",
-      "description": "Side palette / feature card surface.",
-      "html": "<section class=\"ds-panel\"><h2>Key 14</h2><p>&amp;mt LCTRL ESC</p><button class=\"ds-panel-apply\">Apply</button></section>",
-      "css": ".ds-panel{width:320px;background:#13151c;border:1px solid #232735;border-radius:16px;padding:18px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 32px rgba(0,0,0,.45);color:#eceef4;font:14px/1.45 Inter,ui-sans-serif,system-ui,sans-serif}.ds-panel h2{margin:0 0 4px;font-size:15px;font-weight:650}.ds-panel p{margin:0 0 14px;color:#8a90a3;font-size:12px;font-family:ui-monospace,Menlo,monospace}.ds-panel-apply{width:100%;font:650 13px Inter,ui-sans-serif,system-ui,sans-serif;color:#1a1203;background:#f5a524;border:1px solid #f5a524;border-radius:8px;padding:9px 12px;cursor:pointer}.ds-panel-apply:hover{background:#ffb84a}.ds-panel-apply:focus-visible{outline:2px solid #f5a524;outline-offset:2px}.ds-panel-apply:active{transform:translateY(1px)}"
-    },
-    {
-      "name": "Kbd Hint",
-      "kind": "custom",
-      "refersTo": "key",
-      "description": "Inline keycap for shortcut hints in trainer and docs.",
-      "html": "<p class=\"ds-kbd-p\">Press <kbd class=\"ds-kbd\">Esc</kbd> for new text</p>",
-      "css": ".ds-kbd-p{color:#8a90a3;font:15px Inter,ui-sans-serif,system-ui,sans-serif}.ds-kbd{display:inline-block;min-width:1.7em;padding:1px 7px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:.92em;text-align:center;color:#eceef4;background:#232733;border:1px solid #2c3140;box-shadow:0 2px 0 #0a0c10}"
+      "description": "Pill keycap naming a key family in text.",
+      "html": "<p class=\"ds-p\">Segure <span class=\"ds-chip ds-c-hold\">hold-tap</span> ou troque de <span class=\"ds-chip ds-c-layer\">layer</span></p>",
+      "css": ":host{--bg:#1f2a44;--bg-deep:#18213a;--panel:#25314f;--panel-2:#2b3858;--panel-3:#33416a;--edge:#141b2f;--line:#34416a;--line-strong:#46557f;--text:#e9e1cf;--muted:#b3ad9c;--alpha:#e9e1cf;--alpha-edge:#a79f8c;--ink:#1f2a44;--k-mod:#a78bfa;--k-hold:#f5a524;--k-layer:#2dd4bf;--k-fn:#f472b6;--ui:Rubik,ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace} .ds-p{font:14px var(--ui);color:var(--muted);padding:12px;background:var(--panel)} .ds-chip{--kc:var(--alpha);display:inline-block;margin:0 3px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:500;color:var(--ink);background:var(--kc);box-shadow:0 2px 0 color-mix(in srgb,var(--kc) 62%,#000)} .ds-chip:hover{filter:brightness(1.05)} .ds-chip:focus-visible{outline:2px solid var(--alpha);outline-offset:2px} .ds-chip:active{translate:0 2px} .ds-c-hold{--kc:var(--k-hold)} .ds-c-layer{--kc:var(--k-layer)}"
     }
   ],
   "narrative": {
-    "northStar": "The Night Workbench",
-    "overview": "KeebHub is a dark maker's bench under one warm lamp. The room is near-black graphite; the only\nwarm light is Soldering Amber, and it falls where the work is: the selected key, the primary\naction, the current letter in the trainer, the next step. Everything that is not the work stays\ntool-quiet in cool greys.\n\nThe keyboard is the hero object. Keys are drawn as real keycaps (raised, shadowed, pressable) on\na board that sits on the bench, and that keycap form leaks into the rest of the interface: the\nloader is four keycaps being typed, step numbers and icons sit on little caps, `kbd` hints are\ncaps. Colour on a key means something (modifier, hold-tap, layer, firmware function); it is never\ndecoration.\n\nThe bench is dark by default. Light surfaces exist only for output that leaves the screen\n(cheatsheet, print/PDF). It rejects the generic SaaS look (flat corporate dashboards, purple\ngradients, stock illustration, glassy hero cards) and gamer RGB excess (neon rainbow, glow on\neverything): one amber lamp, not a light show.",
+    "northStar": "The Kit Sheet",
+    "overview": "KeebHub is laid out like a keycap group-buy sales sheet. The page is the colorway: a flat navy base, beige alpha keycaps with navy legends, and the key families as solid colour keycaps. The product is shown the way a set is sold: rendered on a board, then broken into named kits, each kit opened by its own small row of keycaps. Every surface, from the home sheet to the editor, trainer and docs, uses the same parts box, so the editor looks like the set the home page sold.\n\nDepth is physical and molded, never lit. A keycap is a solid fill sitting on a darker molded edge directly beneath it; it presses down by closing that edge. Plates, boards and dialogs sit on the same kind of edge in dark navy. There is no glow, no gradient, no blur, and no translucency carrying meaning. Type is Rubik, whose rounded corners echo keycap legends, for everything human; monospace is kept for keycodes, files and numbers.\n\nThis world replaces the earlier dark, amber-lit \"Night Workbench\". Confirmed rejections: a dark background with glow; the generic SaaS home (eyebrow labels, icon-card rows, 01/02/03 step rows); the generic dev-tool look; gamer RGB excess. A light theme exists only for print and cheatsheet output.",
     "keyCharacteristics": [
-      "Near-black, cool-graphite surfaces stacked by tone, with hairline borders.",
-      "One warm accent, Soldering Amber, reserved for focus, selection and the primary action.",
-      "Physical keycaps: gradient face, hard bottom edge shadow, inset top highlight.",
-      "Four key-family colours that carry keymap meaning only.",
-      "Monospace for anything that is a key, keycode, file or number; Inter-stack sans for the rest.",
-      "Dense, quiet tool chrome in the editor; generous fluid type on home and docs."
+      "Navy colorway base with beige alpha keycaps and navy legends.",
+      "Key families are solid keycap fills that keep their meaning everywhere: violet modifier, amber hold-tap, teal layer, pink firmware.",
+      "Every raised thing stands on a zero-blur molded edge; pressing closes the edge.",
+      "Flat sheet: no glows, gradients, blur or glass.",
+      "Rubik for people, monospace for machines.",
+      "The amber keycap K brand mark is fixed."
     ],
     "rules": [
       {
-        "name": "The One Lamp Rule",
-        "body": "Amber is the only UI accent. If something glows amber, it is selected, focused, primary, or next. Never add a second accent hue for chrome.",
+        "name": "The Colorway Rule",
+        "body": "The page is navy and beige; colour appears only as a keycap. If a family hue is filling a card, a background band or a headline, it is wrong.",
         "section": "colors"
       },
       {
-        "name": "The Key Meaning Rule",
-        "body": "Violet, teal, pink and the hold-tap amber describe what a key does. Do not reuse them as decoration; Layer Teal on the ship button and trainer hints is the only chrome use, because both point at layers or the build pipeline.",
+        "name": "The Family Meaning Rule",
+        "body": "Violet, amber, teal and pink mean modifier, hold-tap, layer and firmware on every surface, the keymap image included. Never reuse one as decoration.",
         "section": "colors"
       },
       {
-        "name": "The Pressable Rule",
-        "body": "Anything shaped like a key must look pressable: gradient face, hard bottom shadow, inset highlight. Pressing moves it down (`translate: 0 2px`) and removes depth.",
+        "name": "The Two Voices Rule",
+        "body": "Rubik speaks to people; monospace speaks for the firmware. A sentence never sets in mono, and a keycode never sets in Rubik.",
+        "section": "typography"
+      },
+      {
+        "name": "The Molded Edge Rule",
+        "body": "Depth is a solid darker edge directly below, never a blur. Any `box-shadow` with a blur radius is out of system.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** keep Night Bench (#0a0b0f) as the default page; switch to white only for the cheatsheet and print output.",
-      "**Do** spend Soldering Amber (#f5a524) on one primary action per area, focus, selection, and \"what's next\".",
-      "**Do** draw anything key-like as a pressable keycap (hard 2 to 3px bottom shadow, inset 1px highlight).",
-      "**Do** use mono for keycodes, file names, numbers and key legends.",
-      "**Do** separate surfaces by tone and 1px hairlines before reaching for heavier shadows.",
-      "**Do** honour `prefers-reduced-motion`: transitions and animations are switched off."
+      "**Do** keep the page on Navy Colorway (#1f2a44) and set primary text in Beige Alpha (#e9e1cf).",
+      "**Do** show colour only as a keycap fill: Modifier Violet (#a78bfa), Hold-Tap Amber (#f5a524), Layer Teal (#2dd4bf), Firmware Pink (#f472b6), each with Navy Ink legends.",
+      "**Do** give every raised element a zero-blur edge directly below (`0 3px 0` keys, `0 4px 0` plates) and press it down by that edge.",
+      "**Do** introduce a feature the way a kit is sold: its own small keycap set first, then its name and one line.",
+      "**Do** set keycodes, file names and counters in monospace, everything else in Rubik.",
+      "**Do** pair every diff colour with its + ~ − mark.",
+      "**Do** keep the amber keycap K brand mark unchanged."
     ],
     "donts": [
-      "**Don't** ship a light theme as the default.",
-      "**Don't** add a second UI accent colour, or use the key-family colours as decoration.",
-      "**Don't** drift into generic SaaS: no flat corporate dashboards, purple gradients, stock illustration or glassy hero cards.",
-      "**Don't** go gamer RGB: no rainbow, no neon, no glow beyond the amber lamp on selected, pressed or primary elements.",
-      "**Don't** let colour alone carry key meaning or diff state; pair it with legend text or a shape cue."
+      "**Don't** use a dark background with glow, neon, or any blurred shadow.",
+      "**Don't** use gradients, glassmorphism, backdrop blur or translucent colour fills.",
+      "**Don't** build the generic SaaS home: eyebrow labels over headings, icon-card rows, 01/02/03 step rows.",
+      "**Don't** drift into the generic dev-tool look (grey-on-black terminals, neon accents).",
+      "**Don't** add gamer RGB excess: rainbow keys, animated colour cycling, more than the four family hues.",
+      "**Don't** use a family colour as decoration, a background band or a text accent with no key meaning.",
+      "**Don't** make a light theme the default; light is for print and cheatsheet output only."
     ]
   }
 }

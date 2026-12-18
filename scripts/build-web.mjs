@@ -43,5 +43,6 @@ for (const [from, to, transform = (h) => h] of pages) {
   await writeFile(join("dist", to), versioned(transform(await readFile(join("web", from), "utf8"))));
 }
 await cp("web/favicon.svg", "dist/favicon.svg");
+await cp("web/fonts", "dist/fonts", { recursive: true });
 await writeFile("dist/_headers", (await readFile("web/_headers", "utf8")) + "\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n");
 console.log("site: assets em " + base);
