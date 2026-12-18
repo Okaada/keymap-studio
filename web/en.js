@@ -36,6 +36,16 @@ export const EXACT = {
   "Arquivo vazio.": "Empty file.",
   "Não achei o desenho físico deste teclado: as teclas estão numa grade, na ordem do keymap. Para o desenho real, adicione": "I could not find this keyboard's physical layout: the keys are shown as a grid, in keymap order. For the real shape, add",
   "(info.json do QMK) ao seu repositório.": "(QMK info.json) to your repository.",
+  // compartilhar por link
+  "Compartilhar": "Share", "Copiar um link que abre este keymap para qualquer pessoa": "Copy a link that opens this keymap for anyone",
+  "Keymap aberto por link. O que você mudar aqui fica só nesta aba.": "Keymap opened from a link. What you change here stays in this tab only.",
+  "Usar no meu repositório": "Use in my repository",
+  "Link não criado: corrija os erros.": "Link not created: fix the errors.",
+  "🔗 Link copiado. Quem abrir vê este keymap e pode editar uma cópia.": "🔗 Link copied. Whoever opens it sees this keymap and can edit a copy.",
+  "🔗 O link está na barra de endereço: copie de lá.": "🔗 The link is in the address bar: copy it from there.",
+  "Keymap copiado para o seu repositório como rascunho. Confira e use Enviar pro build.": "Keymap copied to your repository as a draft. Review it and use Send to build.",
+  "Link de compartilhamento inválido ou incompleto.": "Invalid or incomplete share link.", "Link grande demais.": "Link too large.",
+  "Nenhum link aberto.": "No link is open.", "Falhou.": "Failed.",
   // encoders
   "Editar encoder": "Edit encoder", "· herdando da layer de baixo": "· inheriting from the layer below",
   "Girar no sentido horário": "Turn clockwise", "Girar no sentido anti-horário": "Turn counter-clockwise",
@@ -216,6 +226,7 @@ export const PATTERNS = [
   [/^encoder (\d+): herda da layer de baixo$/, "encoder $1: inherits from the layer below"],
   [/^Layer "(.+)", encoder (\d+): &inc_dec_kp precisa de 2 teclas \(horário e anti-horário\)\.$/, 'Layer "$1", encoder $2: &inc_dec_kp needs 2 keys (clockwise and counter-clockwise).'],
   [/^Layer "(.+)" tem (\d+) encoder\(s\) em sensor-bindings; as outras layers têm (\d+)\.$/, 'Layer "$1" has $2 encoder(s) in sensor-bindings; the other layers have $3.'],
+  [/^O keymap do link não serve em (\S+): (.+)$/, "The keymap from the link does not fit $1: $2"],
   [/^• (.+)$/, "• $1"], // lista de erros do Pré-visualizar: traduz a mensagem depois do marcador
   [/^Layer condicional "(.+)": nome inválido \(use letras, números e _, começando por letra ou _\)\.$/, 'Conditional layer "$1": invalid name (use letters, digits and _, starting with a letter or _).'],
   [/^Layer condicional "(.+)": já existe outra com este nome\.$/, 'Conditional layer "$1": another one already has this name.'],

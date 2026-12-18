@@ -4,7 +4,8 @@
 
 import { openSession, sessionPayload, applyEdits, previewEdits, compareTexts, exportEdits, checkImport } from "./src/keymap/session.js";
 
-import { fromDts, fromQmk, layoutIncludes, gridFromKeymap, pickByCount, buildLayout } from "./src/layout/derive.js";
+import { fromDts, fromQmk, layoutIncludes, gridFromKeymap, pickByCount, buildLayout, sanitizeLayout } from "./src/layout/derive.js";
+import { encodeShare, decodeShare } from "./src/keymap/share.js";
 
 // Layouts empacotados em /src/layout (também os teclados do demo). Os demais são
 // derivados do repositório do usuário: ver `deriveLayout`.
@@ -13,6 +14,7 @@ const asset = (path) => new URL(path, import.meta.url); // mesma pasta versionad
 const DEMO = "demo"; // exemplo do Lily58; os demais teclados são "demo:<teclado>"
 const demoName = (kb) => (kb === "lily58" ? DEMO : `${DEMO}:${kb}`);
 const demoKeyboard = (name) => LAYOUTS.find((kb) => demoName(kb) === name) ?? null; // null = perfil de repositório
+const LINK = "link"; // perfil de um keymap aberto por link compartilhado
 const NO_REPO = "Entre com o GitHub e escolha um repositório zmk-config para usar o build.";
 
 const st = { user: undefined, repos: [], profile: null, layout: null, session: null, text: null };
@@ -68,11 +70,39 @@ function startProfile() {
   return st.repos[0] || DEMO;
 }
 
+// Código do link compartilhado: no fragmento da URL, ou guardado nesta aba (o login com
+// GitHub volta para /editor sem o fragmento).
+const shareCode = () => (location.hash.startsWith("#s=") ? location.hash.slice(3) : sessionStorage.getItem("ks.share"));
+function leaveShare() {
+  sessionStorage.removeItem("ks.share");
+  if (location.hash.startsWith("#s=")) history.replaceState(null, "", location.pathname + location.search);
+}
+
+// Abre o keymap de um link. O conteúdo é de terceiros: passa pelas mesmas conferências
+// do importar, e o layout (quando vem junto) é refeito só com números.
+async function openShared(code) {
+  const { keyboard, text, layout: sent } = await decodeShare(code);
+  const bundled = LAYOUTS.find((kb) => kb.toLowerCase() === keyboard.toLowerCase());
+  const layout = sent ? sanitizeLayout(keyboard, sent) : bundled && await fetch(asset(`src/layout/${bundled}.layout.json`)).then((r) => r.json());
+  if (!layout) throw new Error("Link de compartilhamento inválido ou incompleto.");
+  const check = checkImport(text, layout);
+  if (!check.ok) throw new Error(check.error);
+  sessionStorage.setItem("ks.share", code);
+  // Edições salvas nesta aba valem enquanto o link aberto for o mesmo.
+  const mine = sessionStorage.getItem("ks.share.draft.of") === code ? sessionStorage.getItem("ks.share.draft") : null;
+  const current = mine ?? text;
+  Object.assign(st, { profile: { name: LINK, keyboard: layout.keyboard, keymapPath: `${layout.keyboard}.keymap`, shared: code, bundled: !sent }, layout, text: current, session: openSession(current) });
+}
+
 // Sem `name`: abertura automática, que cai no demo se o repositório não puder ser aberto
 // (e avisa por `st.notice`). Com `name`: escolha explícita, erro vai pra quem chamou.
 async function activate(name) {
   await whoami();
   if (name) return open(name);
+  const code = shareCode();
+  if (code) {
+    try { return await openShared(code); } catch (e) { leaveShare(); st.notice = e.message; }
+  }
   const start = startProfile();
   try { await open(start); } catch (e) {
     if (demoKeyboard(start)) throw e;
@@ -154,7 +184,8 @@ async function open(name) {
   const first = session.model.layers[0];
   let layout = bundled && await fetch(asset(`src/layout/${bundled}.layout.json`)).then((r) => r.json());
   // Variante com outro nº de teclas (ex.: Corne de 36): o layout empacotado não serve.
-  if (!demo && layout?.keyCount !== first.bindings.length) {
+  p.bundled = !!layout && (!!demo || layout.keyCount === first.bindings.length);
+  if (!p.bundled) {
     // Derivar custa várias chamadas ao GitHub: guarda o resultado (menos a grade, que é
     // tentada de novo a cada abertura) enquanto o nº de teclas do keymap for o mesmo.
     const cached = JSON.parse(localStorage.getItem(layoutKey(name)) || "null");
@@ -167,16 +198,20 @@ async function open(name) {
 function setText(text) {
   st.text = text;
   st.session = openSession(text);
-  localStorage.setItem(draftKey(st.profile.name), text);
+  if (st.profile.shared) { // rascunho de link fica só nesta aba
+    sessionStorage.setItem("ks.share.draft", text);
+    sessionStorage.setItem("ks.share.draft.of", st.profile.shared);
+  } else localStorage.setItem(draftKey(st.profile.name), text);
 }
 
 const payload = () => sessionPayload(st.session, st.layout, {
   notice: st.notice,
   keymapPath: st.profile.keymapPath,
   profile: { name: st.profile.name, keyboard: st.profile.keyboard },
+  shared: !!st.profile.shared,
 });
 
-const isRepo = () => !demoKeyboard(st.profile.name);
+const isRepo = () => !demoKeyboard(st.profile.name) && !st.profile.shared;
 
 async function sync(message) {
   const p = st.profile, api = repoApi(p);
@@ -214,10 +249,12 @@ async function route(method, path, q, body) {
 
   if (key === "GET /api/keymap") return payload();
   if (key === "GET /api/profiles") {
-    return { active: st.profile.name, user: st.user, profiles: [...LAYOUTS.map((kb) => ({ name: demoName(kb), keyboard: kb })), ...st.repos.map((name) => ({ name, keyboard: "GitHub" }))] };
+    return { active: st.profile.name, user: st.user, profiles: [...(st.profile.shared ? [{ name: LINK, keyboard: st.profile.keyboard }] : []), ...LAYOUTS.map((kb) => ({ name: demoName(kb), keyboard: kb })), ...st.repos.map((name) => ({ name, keyboard: "GitHub" }))] };
   }
   if (key === "POST /api/profiles/select") {
+    if (body.name === LINK) return { ok: true, ...payload() };
     await activate(body.name);
+    leaveShare();
     st.notice = null;
     localStorage.setItem("ks.active", body.name); // só a escolha explícita é lembrada
     localStorage.setItem("ks.pick", "1");
@@ -237,6 +274,34 @@ async function route(method, path, q, body) {
     if (!r.ok) return r;
     setText(body.text);
     return { ok: true, ...payload() };
+  }
+
+  // Link com o keymap da tela (edições pendentes incluídas). Layout só vai junto quando
+  // o teclado não é um dos empacotados.
+  if (key === "POST /api/share") {
+    const r = exportEdits(st.session, body, st.layout);
+    if (!r.ok) return r;
+    const code = await encodeShare({ keyboard: st.profile.keyboard, text: r.text, ...(st.profile.bundled ? {} : { layout: st.layout }) });
+    return { ok: true, url: `${location.origin}${location.pathname}#s=${code}` };
+  }
+  // Leva o keymap do link para o repositório do usuário, como rascunho (nada é enviado ao GitHub).
+  if (key === "POST /api/share/adopt") {
+    if (!st.profile.shared) return { ok: false, error: "Nenhum link aberto." };
+    const repo = st.repos[0];
+    if (!repo) return { ok: false, code: "no-repo", user: st.user, repos: st.repos, error: NO_REPO, message: NO_REPO };
+    const text = st.text, from = { ...st };
+    await open(repo);
+    const check = checkImport(text, st.layout);
+    if (!check.ok) { Object.assign(st, from); return { ok: false, error: `O keymap do link não serve em ${repo}: ${check.error}` }; }
+    if (!body.confirmed && localStorage.getItem(draftKey(repo)) !== null && st.text !== text) {
+      Object.assign(st, from);
+      return { ok: false, confirm: true, repo };
+    }
+    setText(text);
+    leaveShare();
+    localStorage.setItem("ks.active", repo);
+    localStorage.setItem("ks.pick", "1");
+    return { ok: true, repo, ...payload() };
   }
 
   // Daqui pra baixo: precisa de um repo de build (login + repo escolhido).

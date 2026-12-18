@@ -4,7 +4,7 @@ const path = location.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
 
 // O idioma escolhido vale pro site todo (ex.: a volta do login cai sempre em /editor).
 const want = localStorage.getItem("ks.lang");
-if (want && (want === "en") !== en) location.replace((want === "en" ? "/en" : "") + path + location.search);
+if (want && (want === "en") !== en) location.replace((want === "en" ? "/en" : "") + path + location.search + location.hash); // o fragmento carrega o link compartilhado
 
 const lang = document.querySelector("#lang");
 if (lang) lang.onclick = () => localStorage.setItem("ks.lang", en ? "pt" : "en");
