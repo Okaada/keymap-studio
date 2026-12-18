@@ -42,22 +42,22 @@ typography:
     fontWeight: 600
     letterSpacing: "-0.01em"
   lede:
-    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "clamp(16px, 1.25vw, 20px)"
     fontWeight: 400
     lineHeight: 1.5
   body:
-    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.45
   prose:
-    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.7
   label:
-    fontFamily: "Rubik, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "12px"
     fontWeight: 500
     letterSpacing: "0.1em"
@@ -172,7 +172,7 @@ components:
 
 KeebHub is laid out like a keycap group-buy sales sheet. The page is the colorway: a flat navy base, beige alpha keycaps with navy legends, and the key families as solid colour keycaps. The product is shown the way a set is sold: rendered on a board, then broken into named kits, each kit opened by its own small row of keycaps. Every surface, from the home sheet to the editor, trainer and docs, uses the same parts box, so the editor looks like the set the home page sold.
 
-Depth is physical and molded, never lit. A keycap is a solid fill sitting on a darker molded edge directly beneath it; it presses down by closing that edge. Plates, boards and dialogs sit on the same kind of edge in dark navy. There is no glow, no gradient, no blur, and no translucency carrying meaning. Type is Rubik, whose rounded corners echo keycap legends, for everything human; monospace is kept for keycodes, files and numbers.
+Depth is physical and molded, never lit. A keycap is a solid fill sitting on a darker molded edge directly beneath it; it presses down by closing that edge. Plates, boards and dialogs sit on the same kind of edge in dark navy. There is no glow, no gradient, no blur, and no translucency carrying meaning. Headings and the brand are set in Rubik, whose rounded corners echo keycap legends; running text and interface are set in Inter; monospace is kept for keycodes, files and numbers.
 
 This world replaces the earlier dark, amber-lit "Night Workbench". Confirmed rejections: a dark background with glow; the generic SaaS home (eyebrow labels, icon-card rows, 01/02/03 step rows); the generic dev-tool look; gamer RGB excess. A light theme exists only for print and cheatsheet output.
 
@@ -181,7 +181,7 @@ This world replaces the earlier dark, amber-lit "Night Workbench". Confirmed rej
 - Key families are solid keycap fills that keep their meaning everywhere: violet modifier, amber hold-tap, teal layer, pink firmware.
 - Every raised thing stands on a zero-blur molded edge; pressing closes the edge.
 - Flat sheet: no glows, gradients, blur or glass.
-- Rubik for people, monospace for machines.
+- Rubik for headings, Inter for reading and interface, monospace for machines.
 - The amber keycap K brand mark is fixed.
 
 ## Colors
@@ -221,7 +221,8 @@ A two-material colorway (navy plastic and beige alpha keycaps) plus four family 
 
 ## Typography
 
-**UI Font:** Rubik (self-hosted variable, weights 300 to 900, OFL), falling back to the system sans stack. Its rounded terminals echo keycap legends.
+**Display Font:** Rubik (self-hosted variable, OFL) for the brand and h1 to h3 headings; its rounded terminals echo keycap legends.
+**UI Font:** Inter (self-hosted variable, OFL) for running text, buttons, menus, panels and labels; both fall back to the system sans stack.
 **Mono Font:** the system monospace stack (ui-monospace, SF Mono, Menlo, Consolas), only for keycodes, keycap legends, file names and tabular numbers.
 
 ### Hierarchy
@@ -235,7 +236,7 @@ A two-material colorway (navy plastic and beige alpha keycaps) plus four family 
 - **Keycap** (mono 600, 14px, hold line 9px): legends on keys; scales in cqw on the showcase.
 - **Data** (mono 600, 24px, tabular numbers): trainer stats.
 
-**The Two Voices Rule.** Rubik speaks to people; monospace speaks for the firmware. A sentence never sets in mono, and a keycode never sets in Rubik.
+**The Two Voices Rule.** Rubik and Inter speak to people (Rubik in headings, Inter in everything read or operated); monospace speaks for the firmware. A sentence never sets in mono, and a keycode never sets in a sans.
 
 ## Layout
 
@@ -305,7 +306,7 @@ Four beige keycaps pressed in sequence, each turning hold-tap amber at the botto
 - **Do** show colour only as a keycap fill: Modifier Violet (#a78bfa), Hold-Tap Amber (#f5a524), Layer Teal (#2dd4bf), Firmware Pink (#f472b6), each with Navy Ink legends.
 - **Do** give every raised element a zero-blur edge directly below (`0 3px 0` keys, `0 4px 0` plates) and press it down by that edge.
 - **Do** introduce a feature the way a kit is sold: its own small keycap set first, then its name and one line.
-- **Do** set keycodes, file names and counters in monospace, everything else in Rubik.
+- **Do** set keycodes, file names and counters in monospace, headings in Rubik, and everything else in Inter.
 - **Do** pair every diff colour with its + ~ − mark.
 - **Do** keep the amber keycap K brand mark unchanged.
 

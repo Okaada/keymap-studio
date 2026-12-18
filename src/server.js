@@ -287,7 +287,7 @@ async function handleApi(req, res, url) {
 // Arquivos servidos (lista explícita). `online.js` fica de fora de propósito: é a
 // ausência dele que faz a UI usar esta API em vez do backend do browser.
 const STATIC = { "/": "index.html", "/index.html": "index.html", "/editor": "index.html", "/trainer": "trainer.html" };
-for (const f of ["app.js", "legend.js", "trainer.js", "ai.js", "charmap.js", "words.js", "header.js", "i18n.js", "en.js", "style.css", "favicon.svg", "fonts/rubik-latin.woff2", "fonts/rubik-latin-ext.woff2"]) STATIC["/" + f] = f;
+for (const f of ["app.js", "legend.js", "trainer.js", "ai.js", "charmap.js", "words.js", "header.js", "i18n.js", "en.js", "style.css", "favicon.svg", "fonts/rubik-latin.woff2", "fonts/rubik-latin-ext.woff2", "fonts/inter-latin.woff2", "fonts/inter-latin-ext.woff2"]) STATIC["/" + f] = f;
 
 // Coach com IA no modo local: a chave vem de OPENROUTER_API_KEY e nunca sai da máquina.
 async function handleAi(req, res, url) {
