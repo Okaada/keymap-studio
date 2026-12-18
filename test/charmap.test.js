@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseKeymap } from "../src/keymap/parser.js";
 import { effectiveCatalog } from "../src/keymap/validate.js";
-import { keycodeChar, buildCharMap, locate, layerKeyPos } from "../web/charmap.js";
+import { keycodeChar, buildCharMap, locate, layerKeyPos, heatByPos, heatLevel } from "../web/charmap.js";
 
 test("keycodeChar: letras, dígitos, nomes e LS()", () => {
   assert.equal(keycodeChar("A"), "a");
@@ -48,4 +48,14 @@ test("ABNT2: o mesmo keycode digita outro caractere; teclas mortas ficam fora do
   const us = buildCharMap(layers, catalog);
   assert.deepEqual(locate(us, ":"), { layer: 0, pos: 0, shift: true });
   assert.deepEqual(locate(us, '"'), { layer: 0, pos: 2, shift: true });
+});
+
+test("mapa de erros: soma por tecla física e faixas pela taxa de erro", () => {
+  const layers = [{ bindings: ["A", "SEMI", "N1"].map((p) => ({ ref: "kp", params: [p] })) }, { bindings: ["LBRC", "A", "A"].map((p) => ({ ref: "kp", params: [p] })) }];
+  const map = buildCharMap(layers, [{ ref: "kp", params: [{ type: "keycode" }] }]);
+  const heat = heatByPos({ a: { h: 8, m: 0 }, A: { h: 1, m: 1 }, ";": { h: 3, m: 1 }, ":": { h: 0, m: 2 }, "{": { h: 9, m: 1 }, "é": { h: 0, m: 9 }, "1": { h: 2, m: 0 } }, map);
+  assert.deepEqual(Object.fromEntries(heat), { "0:0": { h: 9, m: 1 }, "0:1": { h: 3, m: 3 }, "1:0": { h: 9, m: 1 }, "0:2": { h: 2, m: 0 } });
+  assert.deepEqual([heat.get("0:0"), heat.get("0:1"), heat.get("0:2"), undefined].map(heatLevel), [2, 4, null, null]);
+  assert.deepEqual([{ h: 5, m: 0 }, { h: 99, m: 1 }, { h: 17, m: 3 }].map(heatLevel), [0, 1, 3]);
+  assert.equal(heatByPos(null, map).size, 0);
 });

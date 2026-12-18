@@ -2,7 +2,7 @@
 // qual layer segurar e se precisa de Shift. Só no modo online (usa o perfil do editor).
 import { initCoach } from "./ai.js";
 import { boardHtml, setLocale } from "./legend.js";
-import { buildCharMap, locate, layerKeyPos, LOCALES, savedLocale } from "./charmap.js";
+import { buildCharMap, locate, layerKeyPos, LOCALES, savedLocale, heatByPos, heatLevel } from "./charmap.js";
 import { WORDS, SYMBOL_TOKENS, CODE_LINES } from "./words.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -30,6 +30,7 @@ const st = {
   mode: localStorage.getItem("ks.train.mode") || "words",
   lang: localStorage.getItem("ks.train.lang") || (document.documentElement.lang === "en" ? "en" : "pt"),
   text: "", i: 0, errors: 0, miss: new Map(), start: null, end: null, custom: null,
+  heat: false, heatLayer: 0,
 };
 
 const pick = (list, n) => Array.from({ length: n }, () => list[Math.floor(Math.random() * list.length)]);
@@ -91,13 +92,37 @@ function render() {
   renderBoard(loc);
 }
 
+// Mapa de erros: o teclado colorido pela taxa de erro de cada tecla, com o histórico de
+// todas as rodadas. As abas escolhem a layer; a digitação segue funcionando.
+function renderHeat() {
+  const heat = heatByPos(stats, st.map);
+  const worst = Object.entries(stats)
+    .filter(([c, s]) => s.h + s.m >= 5 && s.m && locate(st.map, c))
+    .sort((a, b) => b[1].m / (b[1].h + b[1].m) - a[1].m / (a[1].h + a[1].m)).slice(0, 6)
+    .map(([c, s]) => `<kbd>${c === " " ? "espaço" : esc(c)}</kbd> ${Math.round((s.m / (s.h + s.m)) * 100)}%`);
+  $("#tr-hint").innerHTML = (heat.size
+    ? `Mapa de erros: <span class="heat-scale"><i class="heat-0"></i><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i></span> de nenhum erro a mais de 20%` +
+      (worst.length ? ` · piores: ${worst.join(" ")}` : "")
+    : "Mapa de erros: ainda sem dados. Faça algumas rodadas.") +
+    ` · <a id="tr-reset" href="#">zerar histórico</a>`;
+  $("#tr-reset").onclick = (e) => {
+    e.preventDefault();
+    const en = document.documentElement.lang === "en";
+    if (!confirm(en ? "Erase the typing history used by the error map and the coach?" : "Apagar o histórico de digitação usado pelo mapa de erros e pelo coach?")) return;
+    for (const c of Object.keys(stats)) delete stats[c];
+    localStorage.removeItem(STATS_KEY);
+    render();
+  };
+  return (pos) => { const l = heatLevel(heat.get(`${st.heatLayer}:${pos}`)); return l == null ? "heat-none" : "heat-" + l; };
+}
+
 function renderBoard(loc) {
   const { layers, layout, catalog } = st.data;
-  const active = loc ? loc.layer : 0;
+  const active = st.heat ? Math.min(st.heatLayer, layers.length - 1) : loc ? loc.layer : 0;
   const via = active ? layerKeyPos(layers, catalog, active) : null;
-  const board = boardHtml(layout, layers[active].bindings, catalog, (pos) =>
+  const board = boardHtml(layout, layers[active].bindings, catalog, st.heat ? renderHeat() : (pos) =>
     loc && pos === loc.pos ? "target" : pos === via ? "via" : loc?.shift && st.shiftPos.has(pos) ? "shift" : "");
-  $("#tr-tabs").innerHTML = layers.map((l, i) => `<span class="${i === active ? "active" : ""}">${esc(l.displayName || l.name)}</span>`).join("");
+  $("#tr-tabs").innerHTML = layers.map((l, i) => `<span data-layer="${i}" class="${i === active ? "active" : ""}">${esc(l.displayName || l.name)}</span>`).join("");
   $("#tr-board").style.aspectRatio = board.ratio;
   $("#tr-board").innerHTML = board.html;
 }
@@ -148,6 +173,8 @@ $("#tr-modes").onclick = (e) => {
 };
 $("#tr-lang").value = st.lang;
 $("#tr-lang").onchange = (e) => { st.lang = e.target.value; localStorage.setItem("ks.train.lang", st.lang); e.target.blur(); newRound(); };
+$("#tr-heat").onclick = (e) => { st.heat = !st.heat; e.target.classList.toggle("active", st.heat); e.target.blur(); render(); };
+$("#tr-tabs").onclick = (e) => { if (st.heat && e.target.dataset.layer) { st.heatLayer = Number(e.target.dataset.layer); render(); } };
 $("#tr-again").onclick = (e) => { e.target.blur(); newRound(); };
 
 const { ok, json } = await api("/api/keymap");
