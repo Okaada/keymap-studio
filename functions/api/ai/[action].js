@@ -1,12 +1,10 @@
-import { cookie } from "../../_cookie.js";
+import { cookie, AI_KEY as KEY, AI_ATTRS as ATTRS } from "../../_cookie.js";
 import { chat, listModels, KEY_RE } from "../../../src/ai/openrouter.js";
 
 // Coach com IA: a chave do OpenRouter do usuário fica num cookie HttpOnly restrito a
 // /api/ai (o JS da página nunca a lê, e ela não acompanha as outras requisições).
 // Nada é gravado nem logado aqui: a Function só repassa a chamada.
-const KEY = "__Secure-ks_ai";
 const PKCE = "__Secure-ks_ai_pkce";
-const ATTRS = "Path=/api/ai; HttpOnly; Secure; SameSite=Lax";
 const DAYS_30 = 2592000; // casa com a validade sugerida na autorização
 
 const json = (status, body, headers = {}) => Response.json(body, { status, headers: { "cache-control": "no-store", ...headers } });
