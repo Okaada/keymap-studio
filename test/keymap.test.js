@@ -518,3 +518,39 @@ test("combos: validação", () => {
   assert.equal(errs({ ...ok, layers: ["99"] }), 1);
   assert.equal(errs([ok, ok]), 1);
 });
+
+// ---- layers condicionais ----
+const condOf = (m) => m.condLayers.map((c) => ({ name: c.name, ifLayers: c.ifLayers, thenLayer: c.thenLayer }));
+
+test("layers condicionais: criar do zero, editar, no-op e apagar", () => {
+  const s = openSession(SAMPLE);
+  assert.equal(s.model.condLayers.length, 0);
+  const tri = [{ name: "tri_layer", ifLayers: ["1", "2"], thenLayer: "3" }];
+  const r = applyEdits(s, { layers: plain(s.model), condLayers: tri }, layout);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.match(r.text, /conditional_layers \{\n\s+compatible = "zmk,conditional-layers";\n\n\s+tri_layer \{\n\s+if-layers = <1 2>;\n\s+then-layer = <3>;\n\s+\};\n\s+\};\n\n\s+keymap \{/);
+
+  const s2 = openSession(r.text);
+  assert.deepEqual(condOf(s2.model), tri);
+  assert.equal(applyEdits(s2, { layers: plain(s2.model), condLayers: tri, combos: [] }, layout).text, r.text);
+  const edited = applyEdits(s2, { layers: plain(s2.model), condLayers: [{ ...tri[0], ifLayers: ["0", "1"], thenLayer: "2" }] }, layout);
+  assert.deepEqual(condOf(parseKeymap(edited.text)), [{ name: "tri_layer", ifLayers: ["0", "1"], thenLayer: "2" }]);
+  assert.equal(parseKeymap(applyEdits(s2, { layers: plain(s2.model), condLayers: [] }, layout).text).condLayers.length, 0);
+
+  // combo + layer condicional criados juntos num arquivo sem nenhum dos dois nós
+  const both = applyEdits(s, { layers: plain(s.model), condLayers: tri, combos: [{ name: "c1", positions: ["0", "1"], binding: { ref: "kp", params: ["ESC"] }, timeoutMs: null, layers: null }] }, layout);
+  const mb = parseKeymap(both.text);
+  assert.deepEqual([mb.combos.length, mb.condLayers.length, mb.layers.length], [1, 1, s.model.layers.length]);
+});
+
+test("layers condicionais: validação", () => {
+  const s = openSession(SAMPLE);
+  const errs = (c) => applyEdits(s, { layers: plain(s.model), condLayers: [].concat(c) }, layout).errors.validation.errors.length;
+  const ok = { name: "tri", ifLayers: ["1", "2"], thenLayer: "3" };
+  assert.equal(errs(ok), 0);
+  assert.equal(errs({ ...ok, ifLayers: [] }), 1);
+  assert.equal(errs({ ...ok, thenLayer: null }), 1);
+  assert.equal(errs({ ...ok, thenLayer: "1" }), 1);
+  assert.equal(errs({ ...ok, thenLayer: "99" }), 1);
+  assert.equal(errs([ok, ok]), 1);
+});

@@ -30,6 +30,7 @@ export function sessionPayload(s, layout, info) {
     behaviors: m.behaviors.map((b) => ({ ref: b.ref, compatible: b.compatible, isHoldTap: b.isHoldTap, config: b.config })),
     layers: m.layers.map((l) => ({ name: l.name, displayName: l.displayName, bindings: l.bindings })),
     combos: m.combos.map((c) => ({ name: c.name, positions: c.positions, binding: c.binding, timeoutMs: c.timeoutMs, layers: c.layers })),
+    condLayers: m.condLayers.map((c) => ({ name: c.name, ifLayers: c.ifLayers, thenLayer: c.thenLayer })),
     validation: validateKeymap(m, layout.keyCount),
   };
 }
@@ -46,12 +47,12 @@ export function applyEdits(s, incoming, layout) {
   return { ok, draft, text, errors: { validation, behaviorValidation, newBehaviorErrors } };
 }
 
-const diffSide = (m) => ({ layers: m.layers, dn: m.layers.map((l) => l.displayName ?? null), behaviors: m.behaviors, combos: m.combos });
+const diffSide = (m) => ({ layers: m.layers, dn: m.layers.map((l) => l.displayName ?? null), behaviors: m.behaviors, combos: m.combos, cond: m.condLayers });
 const modelDiff = (before, after) => {
   const a = diffSide(before), b = diffSide(after);
   return visualDiff({
     layersBefore: a.layers, layersAfter: b.layers, dnBefore: a.dn, dnAfter: b.dn,
-    behaviorsBefore: a.behaviors, behaviorsAfter: b.behaviors, combosBefore: a.combos, combosAfter: b.combos,
+    behaviorsBefore: a.behaviors, behaviorsAfter: b.behaviors, combosBefore: a.combos, combosAfter: b.combos, condBefore: a.cond, condAfter: b.cond,
   });
 };
 

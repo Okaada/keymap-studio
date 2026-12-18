@@ -24,6 +24,32 @@ function formatInner(bindingStrings, rows, indent) {
 // Ao apagar um nó, leva junto a linha em branco que o separava do anterior.
 const blankBefore = (text, start) => (text.slice(start - 2, start) === "\n\n" ? start - 1 : start);
 
+// Edições de um nó-lista (ver parseCellNodes). `valuesOf(item)` → [[propriedade, valor|null]].
+function cellNodeEdits(edits, text, items, removed, insert, nodeName, compatible, valuesOf) {
+  for (const c of removed || []) edits.push({ start: blankBefore(text, c.nodeStart), end: c.nodeEnd, text: "" });
+  for (const c of items.filter((x) => !x.isNew)) {
+    for (const [dt, value] of valuesOf(c)) {
+      if (String(value ?? "") === String(c.cells[dt] ?? "")) continue;
+      const p = c.props[dt];
+      if (p && value != null) edits.push({ start: p.start, end: p.end, text: String(value) });
+      else if (p) edits.push({ start: p.lineStart, end: p.lineEnd, text: "" });
+      else edits.push({ start: c.insertAt, end: c.insertAt, text: `${c.indent}${dt} = <${value}>;\n` });
+    }
+  }
+  const fresh = items.filter((c) => c.isNew);
+  if (!fresh.length || !insert) return;
+  const unit = insert.indent.includes("\t") ? "\t" : "    ";
+  const ni = insert.wrap ? insert.indent + unit : insert.indent;
+  const nodes = fresh.map((c) => `${ni}${c.name} {\n` +
+    valuesOf(c).filter(([, v]) => v != null).map(([dt, v]) => `${ni}${unit}${dt} = <${v}>;\n`).join("") + `${ni}};\n`);
+  edits.push({
+    start: insert.at, end: insert.at,
+    text: insert.wrap
+      ? `${insert.indent}${nodeName} {\n${ni}compatible = "${compatible}";\n\n${nodes.join("\n")}${insert.indent}};\n\n`
+      : nodes.map((n) => "\n" + n).join(""),
+  });
+}
+
 // Nome seguro para gravar como string de devicetree.
 function sanitizeName(name) {
   return String(name).replace(/[\r\n]+/g, " ").replace(/"/g, '\\"').trim().slice(0, 64);
@@ -112,39 +138,22 @@ export function serializeKeymap(model, originalByLayer, rows, originalDisplayNam
     edits.push({ start: insert.at, end: insert.at, text: nodes });
   }
 
-  // (c2) combos: apagados somem inteiros; nos existentes só a propriedade que mudou é
-  // reescrita (o resto do nó, como require-prior-idle-ms, fica); novos entram no fim.
+  // (c2) combos e layers condicionais: apagados somem inteiros; nos existentes só a
+  // propriedade que mudou é reescrita (o resto do nó, como require-prior-idle-ms, fica);
+  // novos entram no fim do nó-lista, que é criado antes do keymap se não existir.
   const combos = model.combos || [];
   const refOf = (s) => s.split(" ")[0].slice(1);
-  const comboRefsBefore = [...combos, ...(model.removedCombos || [])].map((c) => refOf(c.orig?.binding || ""));
-  for (const c of model.removedCombos || []) edits.push({ start: blankBefore(model.text, c.nodeStart), end: c.nodeEnd, text: "" });
-  const comboValues = (c) => [
-    ["positions", "key-positions", c.positions.join(" ")],
-    ["binding", "bindings", c.binding ? bindingToString(c.binding) : ""],
-    ["timeoutMs", "timeout-ms", c.timeoutMs],
-    ["layers", "layers", c.layers ? c.layers.join(" ") : null],
-  ];
-  for (const c of combos.filter((x) => !x.isNew)) {
-    for (const [key, dt, value] of comboValues(c)) {
-      if (String(value ?? "") === String(c.orig[key] ?? "")) continue;
-      const p = c.props[key];
-      if (p && value != null) edits.push({ start: p.start, end: p.end, text: String(value) });
-      else if (p) edits.push({ start: p.lineStart, end: p.lineEnd, text: "" });
-      else edits.push({ start: c.insertAt, end: c.insertAt, text: `${c.indent}${dt} = <${value}>;\n` });
-    }
-  }
-  const newCombos = combos.filter((c) => c.isNew);
-  const ci = model.combosInsert;
-  if (newCombos.length && ci) {
-    const unit = ci.indent.includes("\t") ? "\t" : "    ";
-    const ni = ci.wrap ? ci.indent + unit : ci.indent;
-    const nodes = newCombos.map((c) => `${ni}${c.name} {\n` +
-      comboValues(c).filter(([, , v]) => v != null).map(([, dt, v]) => `${ni}${unit}${dt} = <${v}>;\n`).join("") + `${ni}};\n`);
-    const text = ci.wrap
-      ? `${ci.indent}combos {\n${ni}compatible = "zmk,combos";\n\n${nodes.join("\n")}${ci.indent}};\n\n`
-      : nodes.map((n) => "\n" + n).join("");
-    edits.push({ start: ci.at, end: ci.at, text });
-  }
+  const comboRefsBefore = [...combos, ...(model.removedCombos || [])].map((c) => refOf(c.cells?.bindings || ""));
+  cellNodeEdits(edits, model.text, combos, model.removedCombos, model.combosInsert, "combos", "zmk,combos", (c) => [
+    ["key-positions", c.positions.join(" ")],
+    ["bindings", c.binding ? bindingToString(c.binding) : ""],
+    ["timeout-ms", c.timeoutMs],
+    ["layers", c.layers ? c.layers.join(" ") : null],
+  ]);
+  cellNodeEdits(edits, model.text, model.condLayers || [], model.removedCondLayers, model.condInsert, "conditional_layers", "zmk,conditional-layers", (c) => [
+    ["if-layers", c.ifLayers.join(" ")],
+    ["then-layer", c.thenLayer],
+  ]);
 
   // (e) header dos behaviors que passaram a ser usados nesta edição (sem ele o build falha).
   // Só os recém-usados: um arquivo que já funcionava não ganha include por tabela.

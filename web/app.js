@@ -26,7 +26,7 @@ async function api(path, opts) {
 }
 
 // O que o Salvar/Pré-visualizar/Exportar enviam: tudo o que está pendente na tela.
-const pending = () => ({ layers: state.data.layers, combos: state.data.combos });
+const pending = () => ({ layers: state.data.layers, combos: state.data.combos, condLayers: state.data.condLayers });
 
 async function load() {
   const { json } = await api("/api/keymap");
@@ -142,8 +142,9 @@ function deleteLayer() {
   };
   const combos = state.data.combos || [];
   const used = layers.slice(0, last).some((l) => l.bindings.some(pointsAt)) ||
-    combos.some((c) => c.layers?.includes(String(last)) || (c.binding && pointsAt(c.binding)));
-  if (used) return flash("Há teclas ou combos que usam esta layer: troque-os antes de apagar.", true);
+    combos.some((c) => c.layers?.includes(String(last)) || (c.binding && pointsAt(c.binding))) ||
+    (state.data.condLayers || []).some((c) => c.thenLayer === String(last) || c.ifLayers.includes(String(last)));
+  if (used) return flash("Há teclas, combos ou layers condicionais que usam esta layer: troque-os antes de apagar.", true);
   layers.pop();
   state.active = last - 1;
   state.selected = null;
@@ -405,6 +406,41 @@ function toggleComboKey(pos) {
   $("#combo-keys").textContent = comboKeysText(c);
 }
 
+// Cada mudança nos campos já vale (fica pendente até o Salvar); não há botão de aplicar.
+function renderCondLayers() {
+  const conds = state.data.condLayers || (state.data.condLayers = []);
+  const layers = state.data.layers;
+  const name = (l, i) => `${i} — ${escapeHtml(l.displayName || l.name)}`;
+  $("#cond-list").innerHTML = conds.map((c, ci) => `
+    <div class="beh-card" data-cond="${ci}">
+      <h3>${escapeHtml(c.name)}</h3>
+      <label>Quando ativas</label>
+      ${layers.map((l, i) => `<label class="check"><input type="checkbox" data-if="${i}" ${c.ifLayers.includes(String(i)) ? "checked" : ""} /> ${name(l, i)}</label>`).join("")}
+      <label>Liga a layer</label>
+      <select data-then>${layers.map((l, i) => `<option value="${i}" ${c.thenLayer === String(i) ? "selected" : ""}>${name(l, i)}</option>`).join("")}</select>
+      <button class="apply" data-del>Apagar</button>
+    </div>`).join("");
+  $("#cond-list").querySelectorAll("[data-cond]").forEach((card) => {
+    const c = conds[card.dataset.cond];
+    card.onchange = () => {
+      // Layers escritas com #define não viram caixinha: ficam como estão até o usuário marcar algo.
+      const picked = [...card.querySelectorAll("[data-if]:checked")].map((x) => x.dataset.if);
+      if (picked.length || c.ifLayers.every((l) => /^\d+$/.test(l))) c.ifLayers = picked;
+      c.thenLayer = card.querySelector("[data-then]").value;
+    };
+    card.querySelector("[data-del]").onclick = () => { conds.splice(card.dataset.cond, 1); renderCondLayers(); };
+  });
+  $("#cond-add").onclick = () => {
+    if (layers.length < 3) return flash("Uma layer condicional precisa de pelo menos 3 layers.", true);
+    let n = conds.length;
+    const taken = (x) => conds.some((c) => c.name === x);
+    const fresh = taken("tri_layer") ? (() => { while (taken("cond_" + n)) n++; return "cond_" + n; })() : "tri_layer";
+    const last = layers.length - 1;
+    conds.push({ name: fresh, ifLayers: [String(last - 2), String(last - 1)], thenLayer: String(last) });
+    renderCondLayers();
+  };
+}
+
 function renderComboPanel(el) {
   const combos = state.data.combos || (state.data.combos = []);
   const c = currentCombo();
@@ -434,7 +470,13 @@ function renderComboPanel(el) {
     ${layerBoxes}
     <button class="apply primary" id="combo-apply">Aplicar ao combo</button>
     <button class="apply" id="combo-del">Apagar combo</button>` : ""}
+    <hr />
+    <h2>Layers condicionais</h2>
+    <p class="pos">Com todas as layers marcadas ativas, liga outra sozinha (ex.: tri-layer).</p>
+    <div id="cond-list"></div>
+    <button id="cond-add">+ Layer condicional</button>
   `;
+  renderCondLayers();
   el.querySelectorAll("[data-combo]").forEach((b) => (b.onclick = () => { state.comboSel = Number(b.dataset.combo); render(); }));
   $("#combo-add").onclick = () => {
     let n = combos.length;
@@ -652,6 +694,10 @@ function renderVisualFooter(el, v) {
   if (v.combos?.length) {
     const sign = { added: "+", removed: "−", modified: "~" };
     parts.push("<strong>Combos:</strong> " + v.combos.map((c) => sign[c.kind] + escapeHtml(c.name)).join(" · "));
+  }
+  if (v.condLayers?.length) {
+    const sign = { added: "+", removed: "−", modified: "~" };
+    parts.push("<strong>Layers condicionais:</strong> " + v.condLayers.map((c) => sign[c.kind] + escapeHtml(c.name)).join(" · "));
   }
   if (v.layerDelta) parts.push(`<strong>Layers:</strong> ${v.layerDelta > 0 ? "+" : ""}${v.layerDelta}`);
   if (v.behaviors.length) {
