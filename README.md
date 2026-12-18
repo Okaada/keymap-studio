@@ -1,56 +1,63 @@
 # KeebHub
 
-Editor visual de keymaps [ZMK](https://zmk.dev), com build pelo seu próprio GitHub e treino de
-digitação no seu keymap. No ar em **[keebhub.dev](https://keebhub.dev)**; também roda na sua máquina.
+A visual keymap editor for [ZMK](https://zmk.dev) keyboards, with builds on your own GitHub and a
+typing trainer that follows your keymap. Live at **[keebhub.dev](https://keebhub.dev/en/)**; it also
+runs on your machine.
 
-> *English:* KeebHub is a visual ZMK keymap editor. Edit keys in the browser, it opens a pull
-> request on your `zmk-config` repo and GitHub Actions builds the firmware. It also has a typing
-> trainer that follows your own keymap. The interface and docs are in Portuguese for now.
+> **English** · [Português](README.pt-BR.md)
 
-## O que faz
+KeebHub is a hobby project: free, open source, no accounts of its own and no database.
 
-- **Editor visual.** Layers, hold-tap, macros e behaviors no desenho do teclado. Diff visual e
-  textual antes de salvar. O `.keymap` é a fonte única da verdade e só o trecho alterado é reescrito.
-- **Build no seu GitHub.** O editor abre um PR no seu repositório `zmk-config`, acompanha o
-  GitHub Actions e oferece o firmware para baixar. O KeebHub não compila nada.
-- **Treino no seu keymap.** Mostra a tecla a apertar, a layer a segurar e quando precisa de Shift.
-  Modos: palavras (PT/EN), números e símbolos, código.
-- **Coach com IA (opcional).** Analisa seus erros com um modelo da sua conta no OpenRouter.
-- **Edição por agente (modo local).** Um agente como o Claude Code edita o mesmo `.keymap`; veja
+## What it does
+
+- **Visual editor.** Keys, layers, hold-taps, macros, combos, conditional layers and encoders, on
+  your keyboard's own shape. Visual and text diff before saving. The `.keymap` file is the single
+  source of truth and only the part you changed is rewritten.
+- **Builds on your GitHub.** The editor opens a pull request on your `zmk-config` repository,
+  follows GitHub Actions and offers the firmware for download. KeebHub compiles nothing.
+- **Any ZMK keyboard.** The shape is derived from your repository or from ZMK itself, with a plain
+  grid as a last resort. Bundled layouts: **Lily58, Corne, Sofle, Avalanche and roBa**.
+- **Share by link.** A link carries the keymap inside it. Nothing is stored on the site.
+- **Trainer on your keymap.** Shows the key to press, the layer to hold and when Shift is needed.
+  Modes: words (Portuguese or English), numbers and symbols, code. An error map colours the keys
+  you miss most.
+- **AI coach (optional).** Analyses your mistakes with a model from your own OpenRouter account.
+- **Agent editing (local mode).** An agent such as Claude Code edits the same `.keymap`; see
   [`AGENTS.md`](AGENTS.md).
 
-Para quem ainda não tem teclado, a referência no Brasil é a [Tupinikeebs](https://tupinikeebs.com/)
-(detalhes em [keebhub.dev/docs#buy](https://keebhub.dev/docs#buy)).
+There is a user guide at [keebhub.dev/en/docs](https://keebhub.dev/en/docs). The site is available
+in English and Portuguese.
 
-O site tem versão em inglês em [keebhub.dev/en](https://keebhub.dev/en/) e um guia de uso em
-[keebhub.dev/docs](https://keebhub.dev/docs). Online, qualquer teclado ZMK funciona: o desenho é derivado do repositório do usuário ou do ZMK (`src/layout/derive.js`), com uma grade como último recurso. Layouts empacotados: **Lily58, Corne, Sofle, Avalanche e roBa**. Para empacotar outro, veja [Adicionar um teclado](#adicionar-um-teclado).
+No keyboard yet and you are in Brazil? [Tupinikeebs](https://tupinikeebs.com/) builds ergonomic
+split keyboards to order (more at [keebhub.dev/en/docs#buy](https://keebhub.dev/en/docs#buy)).
 
-## Dois jeitos de usar
+## Two ways to use it
 
-| | Online ([keebhub.dev](https://keebhub.dev)) | Local (`npm start`) |
+| | Online ([keebhub.dev](https://keebhub.dev/en/)) | Local (`npm start`) |
 |---|---|---|
-| Onde o keymap fica | Rascunho no navegador | Arquivo em disco |
-| Repo de build | API do GitHub, via login | Clone local + `git`/`gh` |
-| Login | GitHub App (só o repo que você escolher) | Não tem |
-| Teclados | Qualquer teclado ZMK | Os que têm layout em `src/layout/` |
-| Compartilhar por link | Sim | Não |
-| Cheatsheet/PDF | Não | Sim |
-| Edição por agente | Não | Sim |
-| Coach com IA | Conta do OpenRouter ou chave colada | `OPENROUTER_API_KEY` |
+| Where the keymap lives | Draft in your browser | File on disk |
+| Build repository | GitHub API, after sign-in | Local clone + `git`/`gh` |
+| Sign-in | GitHub App (only the repository you choose) | None |
+| Keyboards | Any ZMK keyboard | Those with a layout in `src/layout/` |
+| Share by link | Yes | No |
+| Cheatsheet/PDF | No | Yes |
+| Agent editing | No | Yes |
+| AI coach | OpenRouter account or pasted key | `OPENROUTER_API_KEY` |
+| Interface language | English and Portuguese | Portuguese |
 
 ### Online
 
-1. Abra [keebhub.dev](https://keebhub.dev) e clique **Entrar com GitHub**. Sem login, o editor
-   abre com um keymap de exemplo.
-2. Instale o app **só** no seu repositório `zmk-config`.
-3. No Editor, escolha o repositório no seletor de perfil, edite e clique **Enviar pro build**.
+1. Open [keebhub.dev](https://keebhub.dev/en/) and click **Sign in with GitHub**. Without signing
+   in, the editor opens with a sample keymap.
+2. Install the app on your `zmk-config` repository **only**.
+3. In the Editor, pick the repository in the profile selector, edit, and click **Send to build**.
 
-Ainda não tem um `zmk-config`? Siga o [ZMK User Setup](https://zmk.dev/docs/user-setup). O
-repositório precisa ter o keymap em `config/<teclado>.keymap`.
+No `zmk-config` yet? Follow the [ZMK User Setup](https://zmk.dev/docs/user-setup). The repository
+needs the keymap at `config/<keyboard>.keymap`.
 
 ### Local
 
-Requisitos: **Node ≥ 20**. Sem dependências npm.
+Requirements: **Node ≥ 20**. No npm dependencies.
 
 ```sh
 git clone https://github.com/Okaada/keebhub
@@ -59,75 +66,73 @@ cp config.example.json config.json
 npm start                # http://127.0.0.1:5173
 ```
 
-No primeiro boot o perfil `example` (Lily58) é carregado a partir de
-`keymaps/lily58.example.keymap`.
+On first start the `example` profile (Lily58) is loaded from `keymaps/lily58.example.keymap`.
 
-Opcionais:
+Optional:
 
-- [uv](https://docs.astral.sh/uv/) para o cheatsheet (`uvx keymap-drawer`) e `rsvg-convert`
-  (pacote `librsvg`) para o PDF.
-- `git` e [`gh`](https://cli.github.com) autenticado, para enviar ao repo de build.
-- `OPENROUTER_API_KEY` no ambiente, para o coach com IA.
+- [uv](https://docs.astral.sh/uv/) for the cheatsheet (`uvx keymap-drawer`) and `rsvg-convert`
+  (package `librsvg`) for the PDF.
+- `git` and an authenticated [`gh`](https://cli.github.com), to send to the build repository.
+- `OPENROUTER_API_KEY` in the environment, for the AI coach.
 
-Seus arquivos reais (`config.json`, `profiles/*.json`, `keymaps/*.keymap`) são ignorados pelo git;
-só os `*.example.*` são versionados.
+Your real files (`config.json`, `profiles/*.json`, `keymaps/*.keymap`) are ignored by git; only
+the `*.example.*` files are versioned.
 
 ## Editor
 
-- **Abas de layer** trocam a layer; duplo-clique renomeia (`display-name`).
-- **Clique numa tecla** abre o painel com behaviors e parâmetros.
-- **Cores**: tecla comum, modificador, hold-tap, layer e função de firmware.
-- **Behaviors**: editar e criar hold-tap, mod-morph, macro e outros.
-- **Pré-visualizar**: o que o Salvar vai gravar, no teclado (verde = adicionada, amarelo =
-  alterada, vermelho = removida) ou em texto.
-- **Tester**: aperte as teclas físicas para conferir o mapeamento.
-- **Enviar pro build**: mostra o diff contra o repositório, cria branch + commit + PR e acompanha
-  o build até o firmware.
-- **Puxar do build**: traz de volta a versão do repositório depois do merge.
+- **Layer tabs** switch layers; double-click renames (`display-name`).
+- **Layers**: create, duplicate, move and delete at any position. `&mo`/`&lt`, combos,
+  conditional layers and layer `#define`s are renumbered together.
+- **Click a key** to open the panel with behaviors and parameters.
+- **Colours**: plain key, modifier, hold-tap, layer and firmware function.
+- **Behaviors**: edit and create hold-tap, mod-morph, macro and others.
+- **Combos** and **conditional layers** (tri-layer), in their own panel.
+- **Encoders**: one button per encoder when the keymap has `sensor-bindings`.
+- **Firmware functions**: Bluetooth, output, mouse, RGB, backlight, power. The required
+  `#include` is added for you.
+- **System layout**: legends for `US` or `ABNT2` (Brazilian).
+- **Preview**: what Save will write, on the board (green = added, yellow = changed, red =
+  removed) or as text.
+- **Tester**: press the physical keys to check the mapping.
+- **Import / Export** the `.keymap` as a file.
+- **Send to build**: shows the diff against the repository, creates branch + commit + pull
+  request, and follows the build until the firmware is ready.
+- **Pull from build**: brings back the repository version after the merge.
 
-- **Layers**: criar, duplicar, mover e apagar em qualquer posição; `&mo`/`&lt`, combos, layers
-  condicionais e `#define` de layer são renumerados juntos.
-- **Combos** e **layers condicionais** (tri-layer), num painel próprio.
-- **Encoders**: um botão por encoder quando o keymap tem `sensor-bindings`.
-- **Funções do firmware**: Bluetooth, saída, mouse, RGB, backlight, energia; o `#include`
-  necessário entra sozinho.
-- **Importar / Exportar** o `.keymap` como arquivo.
-- **Layout do sistema**: legendas em `US` ou `ABNT2`.
+Online only: **Share** copies a link with the keymap inside it.
 
-Só online: **Compartilhar** copia um link com o keymap dentro (nada é guardado no site).
+Local mode only: **Reload** (re-reads the file after an agent edit), **Cheatsheet** and
+**+ Profile**.
 
-Só no modo local: **Recarregar** (relê o arquivo após uma edição do agente), **Cheatsheet** e
-**+ Perfil**.
+## Trainer
 
-## Treino
+`/trainer` uses the keymap of the profile active in the Editor. The text only uses characters
+your keymap can type. Hits and misses per key stay in your browser. `Esc` or `Tab` draws a new
+text; `Enter` repeats at the end of a round.
 
-`/trainer` usa o keymap do perfil ativo no Editor. O texto só usa caracteres que o seu keymap
-consegue digitar. Acertos e erros por tecla ficam no seu navegador. `Esc` ou `Tab` sorteia outro
-texto; `Enter` repete ao fim da rodada.
+**System layout** (`US` or `ABNT2`, also in the Editor): a ZMK keycode names a physical key and
+the operating system decides the character; with `ABNT2`, `SEMI` is `ç` and `FSLH` is `;`. The
+**error map** colours the keyboard by each key's error rate, across all rounds.
 
-**Layout do sistema** (`US` ou `ABNT2`, também no Editor): o keycode do ZMK aponta uma tecla
-física e o sistema decide o caractere; com `ABNT2`, `SEMI` é `ç` e `FSLH` é `;`. **Mapa de erros**
-pinta o teclado pela taxa de erro de cada tecla, somando todas as rodadas.
+Limits: no accented letters (they need a dead key plus a letter); dead keys are left out of
+drills; combos, macros and tap-dance are not part of the character map; the map shows trainer
+errors, not real-world usage.
 
-Limites: sem letras acentuadas (pedem tecla morta + letra); teclas mortas ficam fora dos
-exercícios; combos, macros e tap-dance não entram no mapa de caracteres; o mapa é de erros do
-treino, não de uso real.
+### AI coach
 
-### Coach com IA
+Optional. It uses **your** [OpenRouter](https://openrouter.ai) account, in one of three ways:
 
-Opcional. Usa a **sua** conta no [OpenRouter](https://openrouter.ai), por três caminhos:
+1. **Connect with OpenRouter**: one click; OpenRouter creates a key just for KeebHub, with a
+   spend limit and expiry you confirm.
+2. **Paste a key** `sk-or-…`.
+3. **Local**: `OPENROUTER_API_KEY=sk-or-… npm start`. The key never leaves your machine.
 
-1. **Conectar com OpenRouter**: um clique; o OpenRouter cria uma chave só para o KeebHub, com
-   teto de gasto e validade que você confirma.
-2. **Colar uma chave** `sk-or-…`.
-3. **Local**: `OPENROUTER_API_KEY=sk-or-… npm start`. A chave não sai da sua máquina.
+Only the keymap and the error counters are sent; the panel shows the exact content before
+sending. Details in [`docs/seguranca.md`](docs/seguranca.md) (in Portuguese).
 
-São enviados apenas o keymap e os contadores de erro; o painel mostra o conteúdo exato antes do
-envio. Detalhes em [`docs/seguranca.md`](docs/seguranca.md).
+## Profiles (local mode)
 
-## Perfis (modo local)
-
-Um perfil (`profiles/<nome>.json`) descreve um teclado:
+A profile (`profiles/<name>.json`) describes one keyboard:
 
 ```json
 {
@@ -140,54 +145,61 @@ Um perfil (`profiles/<nome>.json`) descreve um teclado:
 }
 ```
 
-`config.json` é o config global: `{ "activeProfile": "<nome>", "port": 5173 }`. `buildRepo` é
-opcional: sem ele, editor, behaviors, tester e cheatsheet funcionam; só o envio ao build não.
+`config.json` is the global config: `{ "activeProfile": "<name>", "port": 5173 }`. `buildRepo`
+is optional: without it the editor, behaviors, tester and cheatsheet work; only sending to the
+build does not.
 
-> O `board` no `build.yaml` do repo de build precisa casar com a versão do ZMK. No HWMv2 do
-> Zephyr 4.1, `nice_nano_v2` virou `nice_nano//zmk`. Fixar o ZMK em `config/west.yml` evita quebras.
+> The `board` in the build repository's `build.yaml` must match your ZMK version. With HWMv2 in
+> Zephyr 4.1, `nice_nano_v2` became `nice_nano//zmk`. Pinning ZMK in `config/west.yml` avoids
+> breakage.
 
-## Adicionar um teclado
+## Bundling a keyboard
 
-O layout (`src/layout/<teclado>.layout.json`) traz as posições das teclas **na ordem exata dos
-`bindings`**, mais `keyCount`, `rows` e `viewBox`. Gere com o `keymap-drawer`:
+Online, any ZMK keyboard already works. Bundling a layout makes it available in local mode and
+as a sample for visitors who are not signed in.
+
+The layout (`src/layout/<keyboard>.layout.json`) holds the key positions **in the exact order of
+the `bindings`**, plus `keyCount`, `rows` and `viewBox`. Generate it with `keymap-drawer`:
 
 ```sh
-# teclado que o keymap-drawer já conhece
+# a keyboard keymap-drawer already knows
 uvx --from keymap-drawer python scripts/gen-layout.py corne --zmk corne
-# ou a partir do physical layout (devicetree) do shield
-uvx --from keymap-drawer python scripts/gen-layout.py avalanche --dts caminho/avalanche.dtsi --source "de onde veio"
+# or from the shield's physical layout (devicetree)
+uvx --from keymap-drawer python scripts/gen-layout.py avalanche --dts path/to/avalanche.dtsi --source "where it came from"
 ```
 
-No modo local, aponte um perfil para ele. No modo online, inclua o nome em `LAYOUTS`
-(`web/online.js`) e crie `keymaps/<teclado>.example.keymap` (o exemplo do modo demo).
+In local mode, point a profile at it. For the online samples, add the name to `LAYOUTS`
+(`web/online.js`) and create `keymaps/<keyboard>.example.keymap`.
 
-## Desenvolvimento
+## Development
 
 ```sh
-npm start            # modo local
+npm start            # local mode
 npm test             # node --test
-npm run build:web    # gera dist/ (site estático)
-npx wrangler pages dev dist   # site + Functions em http://localhost:8788
+npm run build:web    # builds dist/ (static site)
+npx wrangler pages dev dist   # site + Functions at http://localhost:8788
 ```
 
-Para testar contra uma cópia do keymap: `ZMK_KEYMAP_PATH=/tmp/x.keymap npm start`.
+To try it against a copy of a keymap: `ZMK_KEYMAP_PATH=/tmp/x.keymap npm start`.
 
-## Documentação
+## Documentation
 
-- [`docs/arquitetura.md`](docs/arquitetura.md): módulos, fluxo de dados, modo local × online.
-- [`docs/deploy.md`](docs/deploy.md): Cloudflare Pages, GitHub App, domínio, cache.
-- [`docs/seguranca.md`](docs/seguranca.md): tokens, chaves, proxy, CSP, o que sai do navegador.
-- [`AGENTS.md`](AGENTS.md): regras para editar o `.keymap` por agente.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): convenções e pull requests.
-- `openspec/`: especificações do editor local.
+The technical documents are in Portuguese.
 
-### Idiomas
+- [`docs/arquitetura.md`](docs/arquitetura.md): modules, data flow, local vs. online mode.
+- [`docs/deploy.md`](docs/deploy.md): Cloudflare Pages, GitHub App, domain, caching.
+- [`docs/seguranca.md`](docs/seguranca.md): tokens, keys, proxy, CSP, what leaves the browser.
+- [`AGENTS.md`](AGENTS.md): rules for editing the `.keymap` with an agent.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): conventions and pull requests.
+- `openspec/`: specifications of the local editor.
 
-O português é a fonte. Home e docs têm um arquivo por idioma (`web/home.en.html`,
-`web/docs.en.html`). Editor e treino são traduzidos em tempo de execução por `web/i18n.js`, a
-partir do dicionário `web/en.js`: um texto novo no app aparece em português em `/en/` até ganhar
-uma entrada lá.
+### Languages
 
-## Licença
+Portuguese is the source. The home page and the guide have one file per language
+(`web/home.en.html`, `web/docs.en.html`). The editor and the trainer are translated at runtime
+by `web/i18n.js`, from the dictionary in `web/en.js`: a new string in the app shows up in
+Portuguese under `/en/` until it gets an entry there.
 
-MIT. Veja [`LICENSE`](LICENSE).
+## License
+
+MIT. See [`LICENSE`](LICENSE).
