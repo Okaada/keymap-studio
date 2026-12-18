@@ -53,15 +53,16 @@
             Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>; o KeebHub não cobra nada. É totalmente opcional: o resto do site funciona sem ele.</p>
           <p id="coach-gone" class="note hidden">Chave apagada do KeebHub. Ela continua válida no OpenRouter até expirar: para cancelá-la de vez, apague-a em <a href="https://openrouter.ai/settings/keys" rel="noopener">openrouter.ai/settings/keys</a>.</p>
           <div id="coach-web">
-            <p id="coach-signin" class="note hidden">Para conectar pelos caminhos 1 ou 2, <a href="/api/auth/login">entre com o GitHub</a>: a chave fica guardada, cifrada, na sua conta.</p>
+            <p id="coach-signin" class="note hidden">Para conectar pelas opções 1 ou 2, <a href="/api/auth/login">entre com o GitHub</a>: a chave fica guardada, cifrada, na sua conta.</p>
+            <p class="ways-lead">Basta um dos três jeitos abaixo; escolha o que preferir.</p>
             <div class="ways">
               <article>
-                <h3>1 · Conectar com OpenRouter</h3>
+                <h3>Opção 1 · Conectar com OpenRouter</h3>
                 <p>Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</p>
                 <a id="coach-oauth" class="btn-primary" href="/api/ai/login">Conectar</a>
               </article>
               <article>
-                <h3>2 · Colar uma chave</h3>
+                <h3>Opção 2 · Colar uma chave</h3>
                 <p>Já tem uma chave <code>sk-or-…</code>? Cole aqui. Seu gerenciador de senhas pode guardá-la.</p>
                 <form id="coach-key" class="row">
                   <input type="text" name="username" autocomplete="username" value="openrouter" hidden />
@@ -71,7 +72,7 @@
                 <p id="coach-key-msg" class="pos"></p>
               </article>
               <article>
-                <h3>3 · Rodar na sua máquina</h3>
+                <h3>Opção 3 · Rodar na sua máquina</h3>
                 <p>A chave não passa pelo KeebHub nem exige login: fica numa variável de ambiente no seu computador.</p>
                 <pre class="diff">git clone https://github.com/Okaada/keebhub
 cd keebhub
