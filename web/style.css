@@ -393,6 +393,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 1px 7px; border-radius: 
 .coach-result p { color: var(--text); white-space: pre-wrap; }
 .coach-result h3 { margin: 16px 0 6px; font-size: 14px; }
 .coach-result ul { margin: 0 0 16px; padding-left: 20px; color: var(--muted); line-height: 1.7; }
+.ways-lead { margin: 0 0 12px; color: var(--text); }
 .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .ways article { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
 .ways h3 { margin: 0; font-size: 15px; font-weight: 600; }
