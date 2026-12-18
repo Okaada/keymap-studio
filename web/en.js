@@ -34,6 +34,12 @@ export const EXACT = {
   "Nó `keymap` não encontrado no arquivo.": "No `keymap` node found in the file.",
   "Nenhuma layer com `bindings` encontrada no nó `keymap`.": "No layer with `bindings` found in the `keymap` node.",
   "Arquivo vazio.": "Empty file.",
+  // encoders
+  "Editar encoder": "Edit encoder", "· herdando da layer de baixo": "· inheriting from the layer below",
+  "Girar no sentido horário": "Turn clockwise", "Girar no sentido anti-horário": "Turn counter-clockwise",
+  "tecla enviada a cada passo (ex.: C_VOL_UP, PG_UP, RIGHT)": "key sent on each step (e.g. C_VOL_UP, PG_UP, RIGHT)",
+  "behavior de sensor fora do padrão: texto livre": "non-standard sensor behavior: free text",
+  "Aplicar ao encoder": "Apply to encoder", "Herdar da layer de baixo": "Inherit from the layer below",
   // combos
   "Combos (teclas apertadas juntas) e layers condicionais": "Combos (keys pressed together) and conditional layers",
   "Layers condicionais": "Conditional layers", "Layers condicionais:": "Conditional layers:",
@@ -203,6 +209,11 @@ export const PATTERNS = [
   [/^Adoção falhou: (.*)$/, "Adopt failed: $1"],
   [/^Erro: (.*)$/, "Error: $1"],
   [/^Não importado: (.*)$/, "Not imported: $1"],
+  [/^· encoder (\d+)$/, "· encoder $1"],
+  [/^· encoder (\d+) · herdando da layer de baixo$/, "· encoder $1 · inheriting from the layer below"],
+  [/^encoder (\d+): herda da layer de baixo$/, "encoder $1: inherits from the layer below"],
+  [/^Layer "(.+)", encoder (\d+): &inc_dec_kp precisa de 2 teclas \(horário e anti-horário\)\.$/, 'Layer "$1", encoder $2: &inc_dec_kp needs 2 keys (clockwise and counter-clockwise).'],
+  [/^Layer "(.+)" tem (\d+) encoder\(s\) em sensor-bindings; as outras layers têm (\d+)\.$/, 'Layer "$1" has $2 encoder(s) in sensor-bindings; the other layers have $3.'],
   [/^• (.+)$/, "• $1"], // lista de erros do Pré-visualizar: traduz a mensagem depois do marcador
   [/^Layer condicional "(.+)": nome inválido \(use letras, números e _, começando por letra ou _\)\.$/, 'Conditional layer "$1": invalid name (use letters, digits and _, starting with a letter or _).'],
   [/^Layer condicional "(.+)": já existe outra com este nome\.$/, 'Conditional layer "$1": another one already has this name.'],

@@ -79,7 +79,8 @@ export function serializeKeymap(model, originalByLayer, rows, originalDisplayNam
       const strings = l.bindings.map(bindingToString);
       return `${ni}${l.name} {\n` +
         (l.displayName ? `${pi}display-name = "${sanitizeName(l.displayName)}";\n` : "") +
-        `${pi}bindings = <${formatInner(strings, rowsFor(strings.length), pi)}>;\n${ni}};\n`;
+        `${pi}bindings = <${formatInner(strings, rowsFor(strings.length), pi)}>;\n` +
+        (l.sensors?.length ? `${pi}sensor-bindings = <${l.sensors.map(bindingToString).join(" ")}>;\n` : "") + `${ni}};\n`;
     });
     edits.push({ start: anchor.nodeEnd, end: anchor.nodeEnd, text: "\n" + nodes.join("\n") });
   }
@@ -96,6 +97,15 @@ export function serializeKeymap(model, originalByLayer, rows, originalDisplayNam
     if (bindingsChanged) {
       const indent = indentBefore(model.text, layer.start - 1) || "            ";
       edits.push({ start: layer.start, end: layer.end, text: formatInner(current, rowsFor(current.length), indent) });
+    }
+
+    // (a2) encoders: troca o valor, apaga a linha (volta a herdar) ou cria a linha após o bindings
+    const sensors = layer.sensors?.length ? layer.sensors.map(bindingToString).join(" ") : null;
+    if (sensors !== (layer.sensorsOrig ?? null)) {
+      const p = layer.sensorProp;
+      if (p && sensors != null) edits.push({ start: p.start, end: p.end, text: sensors });
+      else if (p) edits.push({ start: p.lineStart, end: p.lineEnd, text: "" });
+      else if (layer.sensorInsertAt != null) edits.push({ start: layer.sensorInsertAt, end: layer.sensorInsertAt, text: `${layer.dnIndent}sensor-bindings = <${sensors}>;\n` });
     }
 
     // (b) display-name renomeado (só quando o snapshot de nomes foi fornecido)

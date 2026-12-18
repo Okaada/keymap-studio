@@ -554,3 +554,43 @@ test("layers condicionais: validação", () => {
   assert.equal(errs({ ...ok, thenLayer: "99" }), 1);
   assert.equal(errs([ok, ok]), 1);
 });
+
+// ---- encoders (sensor-bindings) ----
+const withSensors = (m) => m.layers.map((l) => ({ displayName: l.displayName, bindings: l.bindings, sensors: l.sensors }));
+
+test("encoders: lê, edita, cria numa layer que herdava e volta a herdar", () => {
+  const s = openSession(SAMPLE);
+  const has = s.model.layers.map((l) => !!l.sensors);
+  assert.ok(has.includes(true) && has.includes(false), "o exemplo tem layer com e sem sensor-bindings");
+  const on = has.indexOf(true), off = has.indexOf(false);
+  assert.deepEqual(s.model.layers[on].sensors, [{ ref: "inc_dec_kp", params: ["C_VOL_UP", "C_VOL_DN"] }]);
+  assert.equal(applyEdits(s, { layers: withSensors(s.model) }, layout).text, SAMPLE, "no-op");
+  assert.equal(applyEdits(s, { layers: plain(s.model) }, layout).text, SAMPLE, "payload sem sensors não mexe");
+
+  const layers = withSensors(s.model);
+  layers[on].sensors = [{ ref: "inc_dec_kp", params: ["PG_UP", "PG_DN"] }];
+  layers[off].sensors = [{ ref: "inc_dec_kp", params: ["C_BRI_UP", "C_BRI_DN"] }];
+  const r = applyEdits(s, { layers }, layout);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  const m = parseKeymap(r.text);
+  assert.deepEqual(m.layers.map((l) => l.sensors), layers.map((l) => l.sensors));
+  assert.deepEqual(m.layers.map((l) => l.bindings), s.model.layers.map((l) => l.bindings));
+
+  const s2 = openSession(r.text);
+  const back = withSensors(s2.model);
+  back[on].sensors = s.model.layers[on].sensors;
+  back[off].sensors = null;
+  assert.equal(applyEdits(s2, { layers: back }, layout).text, SAMPLE);
+});
+
+test("encoders: layer nova leva os dela; validação", () => {
+  const s = openSession(SAMPLE);
+  const layers = withSensors(s.model);
+  const enc = [{ ref: "inc_dec_kp", params: ["LEFT", "RIGHT"] }];
+  const r = applyEdits(s, { layers: [...layers, { displayName: "X", bindings: layers[0].bindings, sensors: enc }] }, layout);
+  assert.deepEqual(parseKeymap(r.text).layers.at(-1).sensors, enc);
+  const errs = (sensors) => { const l = withSensors(s.model); l[0].sensors = sensors; return applyEdits(s, { layers: l }, layout).errors.validation.errors.length; };
+  assert.equal(errs([{ ref: "inc_dec_kp", params: ["LEFT"] }]), 1);
+  const l = withSensors(s.model); l[1].sensors = [...enc, ...enc];
+  assert.equal(applyEdits(s, { layers: l }, layout).errors.validation.errors.length, 1, "contagem diferente da 1ª layer");
+});

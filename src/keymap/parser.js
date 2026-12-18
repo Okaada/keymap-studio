@@ -256,7 +256,16 @@ export function parseKeymap(text) {
     const indentMatch = /\n([\t ]*)[^\n]*bindings\s*=/.exec(layerBody);
     const dnIndent = indentMatch ? indentMatch[1] : "            ";
 
+    // Encoders: `sensor-bindings` é opcional por layer (sem ele, vale o da layer de baixo).
+    const sensor = layerBodyEnd === -1 ? null : cellProp(text.slice(braceBefore + 1, layerBodyEnd), braceBefore + 1, "sensor-bindings");
+    const sensors = sensor ? tokenizeBindings(sensor.text) : null;
+    const afterBindings = text.indexOf("\n", text.indexOf(";", end));
+
     layers.push({
+      sensors,
+      sensorsOrig: sensors ? sensors.map(bindingToString).join(" ") : null,
+      sensorProp: sensor,
+      sensorInsertAt: afterBindings === -1 ? null : afterBindings + 1,
       name,
       displayName: dn ? dn[1] : null,
       start,
