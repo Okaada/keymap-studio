@@ -64,3 +64,35 @@ test("derive: recusa lixo", () => {
   assert.deepEqual(fromDts("keys = <&key_physical_attrs 100 100 0 0>;"), []);
   assert.throws(() => buildLayout("x", "s", []));
 });
+
+import { sanitizeLayout } from "../src/layout/derive.js";
+import { encodeShare, decodeShare } from "../src/keymap/share.js";
+import { readFile } from "node:fs/promises";
+
+test("link: layout de fora é refeito só com números e fica igual ao original", async () => {
+  const ref = JSON.parse(await readFile(new URL("../src/layout/lily58.layout.json", import.meta.url), "utf8"));
+  const l = sanitizeLayout("lily58", { ...ref, evil: "<img>", keys: ref.keys.map((k) => ({ ...k, onclick: "x" })) });
+  assert.equal(l.keyCount, ref.keyCount);
+  assert.deepEqual(l.rows, ref.rows);
+  assert.deepEqual(Object.keys(l.keys[0]), ["x", "y", "w", "h", "r"]);
+  assert.equal(l.evil, undefined);
+  const dx = l.keys[0].x - ref.keys[0].x, dy = l.keys[0].y - ref.keys[0].y; // só desloca o conjunto
+  l.keys.forEach((k, i) => assert.ok(Math.abs(k.x - ref.keys[i].x - dx) < 0.01 && Math.abs(k.y - ref.keys[i].y - dy) < 0.01 && k.r === ref.keys[i].r));
+  assert.throws(() => sanitizeLayout("x", { keys: [{ x: "a", y: 0, w: 1, h: 1, r: 0 }] }));
+  assert.throws(() => sanitizeLayout("x", { keys: [{ x: 0, y: 0, w: 0, h: 1, r: 0 }] }));
+  assert.throws(() => sanitizeLayout("x", {}));
+});
+
+test("link: codifica e decodifica; recusa lixo e link grande demais", async () => {
+  const text = await readFile(new URL("../keymaps/lily58.example.keymap", import.meta.url), "utf8");
+  const code = await encodeShare({ keyboard: "lily58", text });
+  assert.match(code, /^[A-Za-z0-9_-]+$/);
+  assert.ok(code.length < text.length / 2, `link com ${code.length} caracteres para ${text.length} de keymap`);
+  assert.deepEqual(await decodeShare(code), { keyboard: "lily58", text, layout: null });
+  await assert.rejects(decodeShare(""));
+  await assert.rejects(decodeShare("abc$"));
+  await assert.rejects(decodeShare(code.slice(0, 50)));
+  await assert.rejects(decodeShare(await encodeShare({ keyboard: "../x", text })));
+  await assert.rejects(decodeShare(await encodeShare({ keyboard: "a", text: 5 })));
+  await assert.rejects(decodeShare(await encodeShare({ keyboard: "a", text: "x".repeat(300_000) })), /grande demais/);
+});

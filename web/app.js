@@ -166,6 +166,36 @@ async function exportKeymap() {
   URL.revokeObjectURL(a.href);
 }
 
+// ---- compartilhar por link (só online): o keymap vai dentro do próprio link ----
+async function shareLink() {
+  const { ok, json } = await api("/api/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(pending()) });
+  if (!ok) { showValidation(json.validation); return flash("Link não criado: corrija os erros.", true); }
+  try {
+    await navigator.clipboard.writeText(json.url);
+    flash("🔗 Link copiado. Quem abrir vê este keymap e pode editar uma cópia.");
+  } catch {
+    // Sem permissão de área de transferência: o link vai pra barra de endereço.
+    history.replaceState(null, "", json.url);
+    flash("🔗 O link está na barra de endereço: copie de lá.");
+  }
+}
+
+// Leva o keymap do link para o repositório do usuário (vira rascunho; nada é enviado).
+async function adoptShared(confirmed) {
+  const { json } = await api("/api/share/adopt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirmed }) });
+  if (json.code === "no-repo") return needRepo(json);
+  if (json.confirm) {
+    const en = document.documentElement.lang === "en";
+    if (confirm(en ? `Replace your draft in ${json.repo} with this keymap?` : `Substituir o seu rascunho em ${json.repo} por este keymap?`)) adoptShared(true);
+    return;
+  }
+  if (!json.ok) return flash(json.error || "Falhou.", true);
+  state.data = json; state.active = 0; state.selected = null;
+  await refreshProfiles();
+  render();
+  flash("Keymap copiado para o seu repositório como rascunho. Confira e use Enviar pro build.");
+}
+
 async function importKeymap(file) {
   if (!file) return;
   const en = document.documentElement.lang === "en";
@@ -575,6 +605,7 @@ function renderComboPanel(el) {
 
 function render() {
   $("#approx").classList.toggle("hidden", !state.data.layout.approx);
+  $("#shared").classList.toggle("hidden", !state.data.shared);
   renderLayers();
   renderBoard();
   renderEncoders();
@@ -1242,6 +1273,8 @@ $("#add-layer").onclick = () => addLayer(false);
 $("#dup-layer").onclick = () => addLayer(true);
 $("#del-layer").onclick = deleteLayer;
 $("#export").onclick = exportKeymap;
+$("#share").onclick = shareLink;
+$("#adopt-shared").onclick = () => adoptShared(false);
 $("#import").onclick = () => $("#import-file").click();
 $("#import-file").onchange = (e) => { importKeymap(e.target.files[0]); e.target.value = ""; };
 $("#pv-visual").onclick = () => setPreviewView("visual");
@@ -1252,7 +1285,7 @@ $("#close-preview").onclick = () => $("#preview-dialog").close();
 // Online: sem disco nem perfis locais; o repo vem do login com GitHub.
 if (online) {
   for (const id of ["#cheatsheet", "#new-profile", "#reload"]) $(id).classList.add("hidden");
-}
+} else $("#share").classList.add("hidden"); // o link aponta pro site; o modo local não tem um
 
 window.addEventListener("resize", () => state.data && boardSize($("#board")));
 

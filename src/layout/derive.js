@@ -73,3 +73,17 @@ export function buildLayout(keyboard, source, rawKeys, extra = {}) {
 
   return { keyboard, source, keyCount: keys.length, unit: U, viewBox: { w: Math.round(W * U) + 56, h: Math.round(H * U) + 44 }, rows, keys, ...extra };
 }
+
+// Layout vindo de fora (link compartilhado): refaz a partir só dos números das teclas,
+// já no formato final. Qualquer outro campo é descartado.
+export function sanitizeLayout(keyboard, layout) {
+  const keys = Array.isArray(layout?.keys) ? layout.keys : [];
+  if (!keys.length || keys.length > MAX_KEYS) throw new Error("Layout sem teclas ou grande demais.");
+  const clean = keys.map((k) => {
+    const v = ["x", "y", "w", "h", "r"].map((p) => Number(k?.[p]));
+    if (!v.every(Number.isFinite) || v[2] <= 0 || v[3] <= 0) throw new Error("Layout inválido no link.");
+    // de volta a unidades com canto superior esquerdo e giro no próprio centro
+    return { x: (v[0] - v[2] / 2) / U, y: (v[1] - v[3] / 2) / U, w: v[2] / U, h: v[3] / U, r: v[4], rx: v[0] / U, ry: v[1] / U };
+  });
+  return buildLayout(keyboard, "link compartilhado", clean, layout.approx ? { approx: true } : {});
+}
