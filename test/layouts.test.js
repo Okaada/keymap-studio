@@ -36,3 +36,17 @@ for (const kb of layouts) {
     for (const { layer } of map.values()) if (layer) assert.notEqual(layerKeyPos(model.layers, catalog, layer), null, `layer ${layer}`);
   });
 }
+
+import { keymapSvg } from "../web/legend.js";
+
+test("imagem do keymap: uma tecla por posição em cada layer, texto escapado", async () => {
+  const layout = JSON.parse(await read("../src/layout/lily58.layout.json"));
+  const model = parseKeymap(await read("../keymaps/lily58.example.keymap"));
+  const catalog = effectiveCatalog(model.customBehaviors);
+  const { svg, width, height } = keymapSvg(layout, model.layers, catalog, "a<b&c");
+  assert.equal(svg.match(/<rect class="k"/g).length, layout.keyCount * model.layers.length);
+  assert.ok(svg.startsWith("<svg xmlns=") && svg.endsWith("</svg>") && width > 0 && height > 0);
+  assert.ok(svg.includes("a&lt;b&amp;c") && !svg.includes("a<b"));
+  for (const l of model.layers) assert.ok(svg.includes(l.displayName || l.name));
+  assert.equal(svg.match(/<g/g).length, svg.match(/<\/g>/g).length);
+});

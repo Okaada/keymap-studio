@@ -6,7 +6,8 @@ export const EXACT = {
   "KeebHub — treino de digitação": "KeebHub — typing trainer",
   "Início": "Home", "Treino": "Trainer", "Carregando": "Loading",
   "Contato profissional ou para conhecer meu trabalho:": "For professional inquiries or to see my work:", "código aberto": "open source",
-  "Baixar PDF": "Download PDF",
+  "Baixar PDF": "Download PDF", "Imagem": "Image", "Imagem do keymap": "Keymap image", "Baixar SVG": "Download SVG", "Baixar PNG": "Download PNG",
+  "Ver e baixar uma imagem com todas as layers (SVG ou PNG)": "View and download an image with every layer (SVG or PNG)",
   // editor: cabeçalho e barra
   "Perfil ativo": "Active profile", "Criar um novo perfil de teclado": "Create a new keyboard profile", "+ Perfil": "+ Profile",
   "Modo de teste: pressione as teclas físicas": "Test mode: press the physical keys",

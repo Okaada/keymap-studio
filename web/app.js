@@ -1,5 +1,5 @@
 // Frontend do configurador visual (vanilla ES modules).
-import { legendOf, kindOf, setLocale } from "./legend.js";
+import { legendOf, kindOf, setLocale, keymapSvg } from "./legend.js";
 import { LOCALES, savedLocale } from "./charmap.js";
 const SCALE = 1.0;
 const KEY_GAP = 6; // espaçamento visual entre teclas (tecla desenhada menor que a célula)
@@ -169,11 +169,40 @@ async function exportKeymap() {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(pending()),
   });
   if (!ok) { showValidation(json.validation); return flash("Não exportado: corrija os erros.", true); }
+  saveFile(new Blob([json.text], { type: "text/plain" }), state.data.keymapPath.split(/[\\/]/).pop());
+}
+
+function saveFile(blob, filename) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([json.text], { type: "text/plain" }));
-  a.download = state.data.keymapPath.split(/[\\/]/).pop();
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+// ---- imagem do keymap (SVG/PNG): todas as layers como estão na tela, gerada no navegador ----
+function keymapImage() {
+  const name = state.data.keymapPath.split(/[\\/]/).pop().replace(/\.keymap$/, "");
+  return { name, ...keymapSvg(state.data.layout, state.data.layers, state.data.catalog, name) };
+}
+// `data:` e não `blob:`: é o que a CSP da página permite em <img>.
+const svgUrl = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+function openImage() {
+  $("#image-preview").src = svgUrl(keymapImage().svg);
+  $("#image-dialog").showModal();
+}
+function imageSvg() {
+  const { svg, name } = keymapImage();
+  saveFile(new Blob([svg], { type: "image/svg+xml" }), name + ".svg");
+}
+async function imagePng() {
+  const { svg, width, height, name } = keymapImage();
+  const img = new Image();
+  img.src = svgUrl(svg);
+  await img.decode();
+  const canvas = Object.assign(document.createElement("canvas"), { width: width * 2, height: height * 2 }); // 2x: nítido em tela de alta densidade
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob((blob) => saveFile(blob, name + ".png"), "image/png");
 }
 
 // ---- compartilhar por link (só online): o keymap vai dentro do próprio link ----
@@ -1285,6 +1314,10 @@ $("#del-layer").onclick = deleteLayer;
 $("#layer-left").onclick = () => moveLayer(-1);
 $("#layer-right").onclick = () => moveLayer(1);
 $("#export").onclick = exportKeymap;
+$("#image").onclick = openImage;
+$("#image-svg").onclick = imageSvg;
+$("#image-png").onclick = imagePng;
+$("#close-image").onclick = () => $("#image-dialog").close();
 // Layout do sistema: muda só as legendas (o keymap continua com os mesmos keycodes).
 $("#locale").innerHTML = Object.entries(LOCALES).map(([id, l]) => `<option value="${id}">${l.label}</option>`).join("");
 $("#locale").value = savedLocale();

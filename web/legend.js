@@ -94,3 +94,56 @@ export function boardHtml(layout, bindings, catalog, extra = () => "") {
   });
   return { html: keys.join(""), ratio: `${Math.round(W)}/${Math.round(H)}` };
 }
+
+// ---- imagem do keymap ----
+const KIND_COLOR = { "k-key": "#9aa3b8", "k-mod": "#a78bfa", "k-hold": "#f5a524", "k-layer": "#2dd4bf", "k-fn": "#f472b6" };
+// Mistura de duas cores hex: a imagem não pode depender do `color-mix` do CSS.
+const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * t + parseInt(b.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, "0")).join("");
+const fit = (s, max) => (([...s].length > max) ? [...s].slice(0, max - 1).join("") + "…" : s);
+
+// Todas as layers, uma embaixo da outra, num SVG autocontido (sem CSS nem fonte de fora):
+// serve para baixar, postar ou virar PNG. `layers`: [{ name, displayName?, bindings }].
+// shortcut: combos e encoders não entram no desenho; acrescentar se pedirem.
+export function keymapSvg(layout, layers, catalog, title = "") {
+  const GAP = 6, PAD = 28, HEAD = 30, TOP = title ? 54 : 16, FOOT = 30;
+  const x0 = Math.min(...layout.keys.map((k) => k.x - k.w / 2));
+  const y0 = Math.min(...layout.keys.map((k) => k.y - k.h / 2));
+  const W = Math.max(...layout.keys.map((k) => k.x + k.w / 2)) - x0;
+  const H = Math.max(...layout.keys.map((k) => k.y + k.h / 2)) - y0;
+  const width = Math.round(W + PAD * 4), step = HEAD + H + PAD * 2;
+  const height = Math.round(TOP + layers.length * (step + PAD / 2) + FOOT);
+  const n = (v) => +v.toFixed(2);
+
+  const out = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">`,
+    `<rect width="${width}" height="${height}" fill="#0a0b0f"/>`,
+  ];
+  if (title) out.push(`<text x="${PAD}" y="36" text-anchor="start" font-size="20" font-weight="700" fill="#eceef4">${esc(title)}</text>`);
+  layers.forEach((layer, i) => {
+    const top = TOP + i * (step + PAD / 2);
+    out.push(`<rect x="${PAD}" y="${n(top)}" width="${width - PAD * 2}" height="${n(step)}" rx="16" fill="#13151c" stroke="#2c3140"/>`);
+    out.push(`<text x="${PAD * 2}" y="${n(top + PAD + 6)}" text-anchor="start" font-size="13" font-weight="600" fill="#8a90a3">${i} · ${esc(layer.displayName || layer.name || "")}</text>`);
+    out.push(`<g transform="translate(${n(PAD * 2 - x0)} ${n(top + PAD + HEAD - y0)})">`);
+    layout.keys.forEach((k, pos) => {
+      const b = layer.bindings[pos] || { ref: "none", params: [] };
+      const leg = legendOf(b, catalog);
+      const kc = KIND_COLOR[kindOf(b, catalog)] || KIND_COLOR["k-key"];
+      const box = `x="${n(k.x - k.w / 2 + GAP / 2)}" y="${n(k.y - k.h / 2 + GAP / 2)}" width="${n(k.w - GAP)}" height="${n(k.h - GAP)}" rx="9"`;
+      const tap = fit(String(leg.tap ?? ""), 9), len = [...tap].length;
+      const size = len > 4 ? Math.max(8, 14 - (len - 4) * 1.5) : 14;
+      out.push(k.r ? `<g transform="rotate(${k.r} ${k.x} ${k.y})">` : "<g>");
+      if (leg.cls) { // transparente / nenhuma: só o contorno
+        out.push(`<rect class="k" ${box} fill="none" stroke="#2c3140" stroke-dasharray="4 3"/>`);
+        out.push(`<text x="${k.x}" y="${n(k.y + 5)}" font-size="14" fill="#4d5364">${esc(tap)}</text>`);
+      } else {
+        out.push(`<rect class="k" ${box} fill="${mix(kc, "#242833", 0.12)}" stroke="#2c3140"/>`);
+        out.push(`<text x="${k.x}" y="${n(k.y + (leg.hold ? 1 : 5))}" font-size="${n(size)}" font-weight="600" fill="${mix(kc, "#ffffff", 0.55)}">${esc(tap)}</text>`);
+        if (leg.hold) out.push(`<text x="${k.x}" y="${n(k.y + 15)}" font-size="9" fill="${mix(kc, "#8a90a3", 0.7)}">${esc(fit(String(leg.hold), 9))}</text>`);
+      }
+      out.push("</g>");
+    });
+    out.push("</g>");
+  });
+  out.push(`<text x="${width - PAD}" y="${height - 12}" text-anchor="end" font-size="12" fill="#8a90a3">keebhub.dev</text>`, "</svg>");
+  return { svg: out.join(""), width, height };
+}

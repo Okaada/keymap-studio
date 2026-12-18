@@ -27,6 +27,7 @@ your GitHub repository.
 - **Any ZMK keyboard.** The shape is derived from your repository or from ZMK itself, with a plain
   grid as a last resort. Bundled layouts: **Lily58, Corne, Sofle, Avalanche and roBa**.
 - **Share by link.** A link carries the keymap inside it. Nothing is stored on the site.
+- **Keymap image.** Every layer in one SVG or PNG, drawn in your browser, ready to post.
 - **Trainer on your keymap.** Shows the key to press, the layer to hold and when Shift is needed.
   Modes: words (Portuguese or English), numbers and symbols, code. An error map colours the keys
   you miss most.
@@ -49,6 +50,7 @@ split keyboards to order (more at [keebhub.dev/en/docs#buy](https://keebhub.dev/
 | Sign-in | GitHub App (only the repository you choose) | None |
 | Keyboards | Any ZMK keyboard | Those with a layout in `src/layout/` |
 | Share by link | Yes | No |
+| Keymap image (SVG/PNG) | Yes | Yes |
 | Cheatsheet/PDF | No | Yes |
 | Agent editing | No | Yes |
 | AI coach (optional) | OpenRouter account or pasted key, after sign-in | `OPENROUTER_API_KEY` |
@@ -104,6 +106,7 @@ the `*.example.*` files are versioned.
   removed) or as text.
 - **Tester**: press the physical keys to check the mapping.
 - **Import / Export** the `.keymap` as a file.
+- **Image**: every layer in one picture, to download as SVG or PNG.
 - **Send to build**: shows the diff against the repository, creates branch + commit + pull
   request, and follows the build until the firmware is ready.
 - **Pull from build**: brings back the repository version after the merge.
