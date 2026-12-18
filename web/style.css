@@ -73,7 +73,7 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
 button.primary:hover { background: #ffb84a; border-color: #ffb84a; }
 button.ship { border-color: rgba(45,212,191,.5); color: var(--k-layer); background: rgba(45,212,191,.08); }
 button.ship:hover { background: rgba(45,212,191,.16); border-color: var(--k-layer); }
-#tester.active { background: var(--accent); color: var(--accent-ink); }
+#tester.active, #combos.active { background: var(--accent); color: var(--accent-ink); }
 select, input {
   font: inherit; font-size: 13px; color: var(--text);
   background: var(--bg); border: 1px solid var(--key-border); border-radius: 8px; padding: 7px 9px;
@@ -115,6 +115,13 @@ main { display: flex; gap: 20px; padding: 24px 20px 72px; align-items: flex-star
 .key.trans, .key.none { background: transparent; border: 1px dashed var(--key-border); box-shadow: none; }
 .key.trans .tap, .key.none .tap { color: #4d5364; font-weight: 400; }
 .key.selected { box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(245,165,36,.45), 0 3px 0 #0c0e13; filter: brightness(1.15); }
+.key.combo-on { box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(245,165,36,.45), 0 3px 0 #0c0e13; filter: brightness(1.15); }
+.combo-list { display: grid; gap: 6px; margin: 0 0 8px; }
+.combo-list button { text-align: left; font-family: var(--mono); font-size: 13px; }
+.combo-list button.active { border-color: var(--accent); }
+.palette label.check { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
+.palette label.check input { width: auto; }
+.palette hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .key.pressed { translate: 0 2px; background: var(--accent); box-shadow: 0 1px 0 #9a6208, 0 0 20px rgba(245,165,36,.7); }
 .key.pressed .tap, .key.pressed .hold { color: var(--accent-ink); }
 .board.tester .key { cursor: default; }

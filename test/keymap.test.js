@@ -428,3 +428,93 @@ test("catálogo: usar um behavior novo acrescenta o header dele, uma vez só", (
   const v = applyEdits(s, { layers }, layout).errors.validation;
   assert.deepEqual(v.errors.map((e) => e.pos), [2]);
 });
+
+// ---- combos ----
+const COMBOS = `/ {
+    combos {
+        compatible = "zmk,combos";
+
+        combo_esc {
+            timeout-ms = <50>;
+            key-positions = <0  1>; // q + w
+            bindings = <&kp ESC>;
+            require-prior-idle-ms = <150>;
+            slow-release;
+        };
+
+        combo_tab {
+            key-positions = <LT1 LT2>;
+            bindings = <&kp TAB>;
+            layers = <0 1>;
+        };
+    };
+
+`;
+const WITH_COMBOS = SAMPLE.replace(/\/ \{\n(?=[\s\S]*?keymap \{)(?![\s\S]*\/ \{\n[\s\S]*keymap \{)/, COMBOS);
+const combosOf = (m) => m.combos.map((c) => ({ name: c.name, positions: c.positions, binding: c.binding, timeoutMs: c.timeoutMs, layers: c.layers }));
+
+test("combos: lê os nós e o save sem mudança não toca no arquivo", () => {
+  assert.notEqual(WITH_COMBOS, SAMPLE);
+  const s = openSession(WITH_COMBOS);
+  assert.deepEqual(combosOf(s.model), [
+    { name: "combo_esc", positions: ["0", "1"], binding: { ref: "kp", params: ["ESC"] }, timeoutMs: 50, layers: null },
+    { name: "combo_tab", positions: ["LT1", "LT2"], binding: { ref: "kp", params: ["TAB"] }, timeoutMs: null, layers: ["0", "1"] },
+  ]);
+  const r = applyEdits(s, { layers: plain(s.model), combos: combosOf(s.model) }, layout);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.equal(r.text, WITH_COMBOS);
+  assert.equal(applyEdits(s, { layers: plain(s.model) }, layout).text, WITH_COMBOS, "payload sem combos não mexe neles");
+});
+
+test("combos: editar reescreve só o que mudou; criar e apagar", () => {
+  const s = openSession(WITH_COMBOS);
+  const combos = combosOf(s.model);
+  combos[0] = { ...combos[0], positions: ["2", "3", "4"], binding: { ref: "mkp", params: ["LCLK"] }, timeoutMs: null, layers: ["0"] };
+  combos[1] = { ...combos[1], layers: null, timeoutMs: 40 };
+  combos.push({ name: "combo_new", positions: ["10", "11"], binding: { ref: "kp", params: ["RET"] }, timeoutMs: 30, layers: null });
+  const r = applyEdits(s, { layers: plain(s.model), combos }, layout);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.deepEqual(combosOf(parseKeymap(r.text)), combos);
+  assert.match(r.text, /require-prior-idle-ms = <150>;\n\s+slow-release;/, "propriedades que o editor não conhece ficam");
+  assert.match(r.text, /key-positions = <2 3 4>; \/\/ q \+ w/, "comentário da linha fica");
+  assert.ok(r.text.includes("#include <dt-bindings/zmk/pointing.h>"), "header do behavior novo");
+  assert.deepEqual(parseKeymap(r.text).layers.map((l) => l.bindings), s.model.layers.map((l) => l.bindings));
+
+  const s2 = openSession(r.text);
+  const gone = applyEdits(s2, { layers: plain(s2.model), combos: [] }, layout);
+  assert.ok(gone.ok);
+  assert.equal(parseKeymap(gone.text).combos.length, 0);
+});
+
+test("combos: num arquivo sem nó combos, cria o nó antes do keymap", () => {
+  const s = openSession(SAMPLE);
+  assert.equal(s.model.combos.length, 0);
+  const combos = [{ name: "combo_esc", positions: ["0", "1"], binding: { ref: "kp", params: ["ESC"] }, timeoutMs: 50, layers: null }];
+  const r = applyEdits(s, { layers: plain(s.model), combos }, layout);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  const m = parseKeymap(r.text);
+  assert.deepEqual(combosOf(m), combos);
+  assert.ok(r.text.indexOf('compatible = "zmk,combos"') < r.text.indexOf('compatible = "zmk,keymap"'));
+  assert.deepEqual(m.layers.map((l) => l.bindings), s.model.layers.map((l) => l.bindings));
+  // e o caminho de volta ao segundo combo usa o nó já existente
+  const s2 = openSession(r.text);
+  const more = applyEdits(s2, { layers: plain(s2.model), combos: [...combos, { ...combos[0], name: "combo_two", positions: ["2", "3"] }] }, layout);
+  assert.equal(parseKeymap(more.text).combos.length, 2);
+  assert.equal(more.text.split("zmk,combos").length, 2);
+});
+
+test("combos: validação", () => {
+  const s = openSession(SAMPLE);
+  const ok = { name: "c1", positions: ["0", "1"], binding: { ref: "kp", params: ["ESC"] }, timeoutMs: 50, layers: null };
+  const errs = (c) => applyEdits(s, { layers: plain(s.model), combos: [].concat(c) }, layout).errors.validation.errors.length;
+  assert.equal(errs(ok), 0);
+  assert.equal(errs({ ...ok, name: "1 bad" }), 1);
+  assert.equal(errs({ ...ok, positions: ["0"] }), 1);
+  assert.equal(errs({ ...ok, positions: ["0", "0"] }), 1);
+  assert.equal(errs({ ...ok, positions: ["0", String(layout.keyCount)] }), 1);
+  assert.equal(errs({ ...ok, binding: { ref: "kp", params: [] } }), 1);
+  assert.equal(errs({ ...ok, binding: null }), 1);
+  assert.equal(errs({ ...ok, timeoutMs: 0 }), 1);
+  assert.equal(errs({ ...ok, layers: ["99"] }), 1);
+  assert.equal(errs([ok, ok]), 1);
+});

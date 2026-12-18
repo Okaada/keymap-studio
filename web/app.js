@@ -25,6 +25,9 @@ async function api(path, opts) {
   return { ok: res.ok, json };
 }
 
+// O que o Salvar/Pré-visualizar/Exportar enviam: tudo o que está pendente na tela.
+const pending = () => ({ layers: state.data.layers, combos: state.data.combos });
+
 async function load() {
   const { json } = await api("/api/keymap");
   if (!json.layers) {
@@ -132,12 +135,15 @@ function deleteLayer() {
   if (last < 1) return flash("O keymap precisa de pelo menos uma layer.", true);
   if (state.active !== last) return flash("Só a última layer pode ser apagada: as teclas de layer apontam pelo número.", true);
   // Behaviors custom (ex.: `&mo_mt 3 LBKT`) não têm tipos: vale o 1º parâmetro, como no treino.
-  const used = layers.slice(0, last).some((l) => l.bindings.some((b) => {
+  const pointsAt = (b) => {
     const e = behaviorEntry(b.ref);
     return e?.custom ? b.params.length >= 2 && b.params[0] === String(last)
       : (e?.params || []).some((p, i) => p.type === "layer" && b.params[i] === String(last));
-  }));
-  if (used) return flash("Há teclas que ativam esta layer: troque-as antes de apagar.", true);
+  };
+  const combos = state.data.combos || [];
+  const used = layers.slice(0, last).some((l) => l.bindings.some(pointsAt)) ||
+    combos.some((c) => c.layers?.includes(String(last)) || (c.binding && pointsAt(c.binding)));
+  if (used) return flash("Há teclas ou combos que usam esta layer: troque-os antes de apagar.", true);
   layers.pop();
   state.active = last - 1;
   state.selected = null;
@@ -148,7 +154,7 @@ function deleteLayer() {
 // ---- importar / exportar o .keymap como arquivo ----
 async function exportKeymap() {
   const { ok, json } = await api("/api/keymap/export", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ layers: state.data.layers }),
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(pending()),
   });
   if (!ok) { showValidation(json.validation); return flash("Não exportado: corrija os erros.", true); }
   const a = document.createElement("a");
@@ -212,7 +218,7 @@ async function persistRename() {
   const { ok, json } = await api("/api/keymap", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ layers: state.data.layers }),
+    body: JSON.stringify(pending()),
   });
   if (ok) {
     state.data = json;
@@ -256,7 +262,8 @@ function renderBoard() {
     const leg = legend(b);
     const cls = ["key"];
     cls.push(leg.cls || keyKind(b));
-    if (!state.tester && state.selected === pos) cls.push("selected");
+    if (!state.tester && !state.comboMode && state.selected === pos) cls.push("selected");
+    if (state.comboMode && currentCombo()?.positions.includes(String(pos))) cls.push("combo-on");
     if (state.tester && state.pressed.has(pos)) cls.push("pressed");
     div.className = cls.join(" ");
     keyStyle(div, k);
@@ -264,7 +271,8 @@ function renderBoard() {
       `<span class="tap">${escapeHtml(leg.tap)}</span>` +
       (leg.hold ? `<span class="hold">${escapeHtml(leg.hold)}</span>` : "");
     div.title = `pos ${pos}: &${b.ref} ${b.params.join(" ")}`.trim();
-    if (!state.tester) {
+    if (state.comboMode) div.onclick = () => toggleComboKey(pos);
+    else if (!state.tester) {
       div.onclick = () => {
         state.selected = pos;
         render();
@@ -277,6 +285,7 @@ function renderBoard() {
 function renderPalette() {
   const el = $("#palette");
   if (state.tester) return renderTesterPanel(el);
+  if (state.comboMode) return renderComboPanel(el);
   if (state.selected == null) {
     el.innerHTML = '<p class="palette-empty">Selecione uma tecla para ver as funções disponíveis.</p>';
     return;
@@ -285,9 +294,7 @@ function renderPalette() {
   const layer = state.data.layers[state.active];
   const cur = layer.bindings[pos] || { ref: "none", params: [] };
 
-  const options = state.data.catalog
-    .map((b) => `<option value="${b.ref}" ${b.ref === cur.ref ? "selected" : ""}>&${b.ref} — ${escapeHtml(b.label)}</option>`)
-    .join("");
+  const options = behaviorOptions(cur.ref);
 
   // Resumo + link quando a tecla usa um behavior configurável (hold-tap).
   const confBeh = (state.data.behaviors || []).find((b) => b.ref === cur.ref && b.isHoldTap);
@@ -345,22 +352,116 @@ function renderParams(ref, values) {
   host.dataset.kind = "fields";
 }
 
-function applyBehavior() {
+// Lê o binding montado nos campos #beh/#params. `current` = binding que está sendo editado.
+function readBinding(current) {
   const ref = $("#beh").value;
   const entry = behaviorEntry(ref);
   let params = [];
-  const host = $("#params");
   if (entry && entry.params.length) {
-    params = [...host.querySelectorAll("[data-i]")]
+    params = [...$("#params").querySelectorAll("[data-i]")]
       .sort((a, b) => a.dataset.i - b.dataset.i)
       .map((f) => f.value.trim())
       .filter((v, i) => v !== "" || i < (entry.min ?? entry.params.length));
   } else if (!entry) {
-    // behavior fora do catálogo: mantém params atuais
-    params = state.data.layers[state.active].bindings[state.selected].params;
+    params = current?.params || []; // behavior fora do catálogo: mantém params atuais
   }
-  state.data.layers[state.active].bindings[state.selected] = { ref, params };
+  return { ref, params };
+}
+
+const behaviorOptions = (ref) => state.data.catalog
+  .map((b) => `<option value="${b.ref}" ${b.ref === ref ? "selected" : ""}>&${b.ref} — ${escapeHtml(b.label)}</option>`)
+  .join("");
+
+function applyBehavior() {
+  const bindings = state.data.layers[state.active].bindings;
+  bindings[state.selected] = readBinding(bindings[state.selected]);
   render();
+}
+
+// ---- combos: teclas apertadas juntas que disparam outra função ----
+const currentCombo = () => (state.data.combos || [])[state.comboSel] || null;
+
+function toggleCombos() {
+  if (state.tester) toggleTester();
+  state.comboMode = !state.comboMode;
+  $("#combos").classList.toggle("active", state.comboMode);
+  state.selected = null;
+  state.comboSel = state.comboMode && state.data.combos?.length ? 0 : null;
+  render();
+}
+
+function comboKeysText(c) {
+  return c.positions.length ? c.positions.join(" + ") : "nenhuma";
+}
+
+// Clique numa tecla põe/tira ela do combo aberto. Não redesenha o painel, pra não
+// perder o que está sendo digitado nos campos.
+function toggleComboKey(pos) {
+  const c = currentCombo();
+  if (!c) return flash("Crie ou escolha um combo primeiro.", true);
+  const p = String(pos);
+  c.positions = c.positions.includes(p) ? c.positions.filter((x) => x !== p) : [...c.positions, p].sort((a, b) => a - b);
+  renderBoard();
+  $("#combo-keys").textContent = comboKeysText(c);
+}
+
+function renderComboPanel(el) {
+  const combos = state.data.combos || (state.data.combos = []);
+  const c = currentCombo();
+  const list = combos.map((x, i) => {
+    const leg = x.binding ? legend(x.binding) : { tap: "?" };
+    return `<button data-combo="${i}" class="${i === state.comboSel ? "active" : ""}"><b>${escapeHtml(leg.tap)}</b> ${escapeHtml(x.name)} <span class="pos">${escapeHtml(x.positions.join("+"))}</span></button>`;
+  }).join("");
+  const layerBoxes = c ? state.data.layers.map((l, i) =>
+    `<label class="check"><input type="checkbox" data-layer="${i}" ${c.layers?.includes(String(i)) ? "checked" : ""} /> ${i} — ${escapeHtml(l.displayName || l.name)}</label>`).join("") : "";
+  el.innerHTML = `
+    <h2>Combos</h2>
+    <p class="pos">Teclas apertadas juntas disparam outra função.</p>
+    <div class="combo-list">${list}</div>
+    <button id="combo-add">+ Combo</button>
+    ${c ? `
+    <hr />
+    <label>Nome</label>
+    <input id="combo-name" value="${escapeHtml(c.name)}" />
+    <label>Teclas <span class="hint-desc">clique no teclado para escolher</span></label>
+    <p class="pos" id="combo-keys">${escapeHtml(comboKeysText(c))}</p>
+    <label>Função / behavior</label>
+    <select id="beh">${behaviorOptions(c.binding?.ref)}</select>
+    <div id="params"></div>
+    <label>Tempo (ms) <span class="hint-desc">janela para apertar todas as teclas; vazio = padrão do ZMK (50)</span></label>
+    <input id="combo-timeout" type="number" min="1" value="${c.timeoutMs ?? ""}" />
+    <label>Layers <span class="hint-desc">nenhuma marcada = vale em todas</span></label>
+    ${layerBoxes}
+    <button class="apply primary" id="combo-apply">Aplicar ao combo</button>
+    <button class="apply" id="combo-del">Apagar combo</button>` : ""}
+  `;
+  el.querySelectorAll("[data-combo]").forEach((b) => (b.onclick = () => { state.comboSel = Number(b.dataset.combo); render(); }));
+  $("#combo-add").onclick = () => {
+    let n = combos.length;
+    while (combos.some((x) => x.name === "combo_" + n)) n++;
+    combos.push({ name: "combo_" + n, positions: [], binding: { ref: "kp", params: ["ESC"] }, timeoutMs: null, layers: null });
+    state.comboSel = combos.length - 1;
+    render();
+  };
+  if (!c) return;
+  $("#beh").onchange = () => renderParams($("#beh").value, []);
+  renderParams(c.binding?.ref || "kp", c.binding?.params || []);
+  $("#combo-apply").onclick = () => {
+    c.name = $("#combo-name").value.trim();
+    c.binding = readBinding(c.binding);
+    c.timeoutMs = $("#combo-timeout").value === "" ? null : Number($("#combo-timeout").value);
+    const picked = [...el.querySelectorAll("[data-layer]:checked")].map((x) => x.dataset.layer);
+    // Layers escritas com #define não viram caixinha: só troca a lista se o usuário marcou algo ou ela era numérica.
+    if (picked.length || !c.layers?.some((l) => !/^\d+$/.test(l))) c.layers = picked.length ? picked : null;
+    render();
+    flash("Combo atualizado. Salve para gravar.");
+  };
+  $("#combo-del").onclick = () => {
+    combos.splice(state.comboSel, 1);
+    state.comboSel = combos.length ? 0 : null;
+    render();
+    flash("Combo apagado. Salve para gravar.");
+  };
 }
 
 function render() {
@@ -388,7 +489,7 @@ async function save() {
   const { ok, json } = await api("/api/keymap", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ layers: state.data.layers }),
+    body: JSON.stringify(pending()),
   });
   if (ok) {
     state.data = json;
@@ -464,7 +565,7 @@ async function openPreview() {
   const { json } = await api("/api/keymap/preview", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ layers: state.data.layers }),
+    body: JSON.stringify(pending()),
   });
   if (!json.ok) {
     const errs = [...(json.newBehaviorErrors || []), ...(json.behaviorValidation?.errors || []), ...(json.validation?.errors || [])];
@@ -548,6 +649,10 @@ function drawVisualBoard(board, layer, layerDiff) {
 
 function renderVisualFooter(el, v) {
   const parts = [];
+  if (v.combos?.length) {
+    const sign = { added: "+", removed: "−", modified: "~" };
+    parts.push("<strong>Combos:</strong> " + v.combos.map((c) => sign[c.kind] + escapeHtml(c.name)).join(" · "));
+  }
   if (v.layerDelta) parts.push(`<strong>Layers:</strong> ${v.layerDelta > 0 ? "+" : ""}${v.layerDelta}`);
   if (v.behaviors.length) {
     parts.push("<strong>Behaviors:</strong> " + v.behaviors
@@ -806,7 +911,7 @@ async function saveBehaviors() {
   const { ok, json } = await api("/api/keymap", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ behaviors: Object.values(byRef), newBehaviors, layers: state.data.layers }),
+    body: JSON.stringify({ behaviors: Object.values(byRef), newBehaviors, ...pending() }),
   });
   if (ok) {
     state.data = json;
@@ -937,6 +1042,7 @@ function onKeyUp(e) {
 }
 
 function toggleTester() {
+  if (state.comboMode) toggleCombos();
   state.tester = !state.tester;
   $("#tester").classList.toggle("active", state.tester);
   state.pressed = new Set();
@@ -990,6 +1096,7 @@ function escapeHtml(s) {
 
 $("#save").onclick = save;
 $("#tester").onclick = toggleTester;
+$("#combos").onclick = toggleCombos;
 $("#reload").onclick = reload;
 $("#pull-build").onclick = pullFromBuildUI;
 $("#pull-visual-btn").onclick = () => setPullView("visual");

@@ -131,6 +131,73 @@ function parseBehaviors(text) {
   return { list: out, insertAt: text.lastIndexOf("\n", close), childIndent: childIndent || "        " };
 }
 
+// Faixa de um nó inteiro: do começo da linha do nome até depois do `};` (e da quebra de linha).
+function nodeRange(text, nameIdx, closeIdx) {
+  return {
+    nodeStart: text.lastIndexOf("\n", nameIdx) + 1,
+    nodeEnd: closeIdx + 1 + /^\s*;?[\t ]*(\r?\n)?/.exec(text.slice(closeIdx + 1))[0].length,
+  };
+}
+
+const words = (s) => stripComments(s).trim().split(/\s+/).filter(Boolean);
+
+// Propriedade `nome = <...>;` no corpo de um nó: região do valor e da linha inteira.
+function cellProp(body, bodyAbs, dt) {
+  const m = new RegExp("(^|\\n)([\\t ]*)" + dt + "\\s*=\\s*<([^>]*)>\\s*;[\\t ]*").exec(body);
+  if (!m) return null;
+  const lineStart = bodyAbs + m.index + m[1].length;
+  const valStart = bodyAbs + m.index + m[0].indexOf("<") + 1;
+  const lineEnd = bodyAbs + m.index + m[0].length;
+  return { text: m[3], start: valStart, end: valStart + m[3].length, lineStart, lineEnd: lineEnd + (body[lineEnd - bodyAbs] === "\n" ? 1 : 0) };
+}
+
+// Nó `combos { ... }`: cada filho com teclas, binding, timeout e layers. Só o que está
+// escrito como nó é lido; combos gerados por macro (ZMK_COMBO) ficam como estão.
+// Posições e layers são tokens (texto): um arquivo pode usar #define no lugar de números.
+function parseCombos(text, keymapAt) {
+  const lineIndent = (idx) => /^[\t ]*/.exec(text.slice(text.lastIndexOf("\n", idx) + 1))[0];
+  const m = /(?<![\w-])combos\s*\{/.exec(text);
+  const open = m ? text.indexOf("{", m.index) : -1;
+  const close = m ? matchBrace(text, open) : -1;
+  if (close === -1) {
+    // Sem nó combos: um novo entra logo antes do nó keymap.
+    const at = text.lastIndexOf("\n", keymapAt) + 1;
+    return { list: [], insert: { at, indent: lineIndent(keymapAt), wrap: true } };
+  }
+  const list = [];
+  const nodeRe = /([A-Za-z0-9_]+)\s*\{/g;
+  nodeRe.lastIndex = open + 1;
+  let nm;
+  while ((nm = nodeRe.exec(text)) !== null && nm.index < close) {
+    const nodeOpen = text.indexOf("{", nm.index);
+    const nodeClose = matchBrace(text, nodeOpen);
+    if (nodeClose === -1) break;
+    nodeRe.lastIndex = nodeClose;
+    const body = text.slice(nodeOpen + 1, nodeClose);
+    const abs = nodeOpen + 1;
+    const props = {
+      positions: cellProp(body, abs, "key-positions"),
+      binding: cellProp(body, abs, "bindings"),
+      timeoutMs: cellProp(body, abs, "timeout-ms"),
+      layers: cellProp(body, abs, "layers"),
+    };
+    const positions = props.positions ? words(props.positions.text) : [];
+    const binding = (props.binding && tokenizeBindings(props.binding.text)[0]) || null;
+    const timeoutMs = props.timeoutMs ? Number(props.timeoutMs.text.trim()) : null;
+    const layers = props.layers ? words(props.layers.text) : null;
+    list.push({
+      name: nm[1], positions, binding, timeoutMs, layers,
+      // como estava no arquivo, para o serializer só tocar no que mudou
+      orig: { positions: positions.join(" "), binding: binding ? bindingToString(binding) : "", timeoutMs, layers: layers ? layers.join(" ") : null },
+      props,
+      insertAt: text.lastIndexOf("\n", nodeClose) + 1,
+      indent: lineIndent(nm.index) + (lineIndent(nm.index).includes("\t") ? "\t" : "    "),
+      ...nodeRange(text, nm.index, nodeClose),
+    });
+  }
+  return { list, insert: { at: text.lastIndexOf("\n", close) + 1, indent: lineIndent(close) + (lineIndent(close).includes("\t") ? "\t" : "    "), wrap: false } };
+}
+
 export function parseKeymap(text) {
   const region = findKeymapRegion(text);
   if (!region) throw new Error("Nó `keymap` não encontrado no arquivo.");
@@ -193,7 +260,10 @@ export function parseKeymap(text) {
   if (layers.length === 0) throw new Error("Nenhuma layer com `bindings` encontrada no nó `keymap`.");
 
   const beh = parseBehaviors(text);
+  const combos = parseCombos(text, /(?<![\w-])keymap\s*\{/.exec(text).index);
   return {
+    combos: combos.list,
+    combosInsert: combos.insert,
     text,
     layers,
     behaviors: beh.list,

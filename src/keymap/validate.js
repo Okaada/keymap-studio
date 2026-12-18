@@ -7,6 +7,16 @@ import { baseBehavior, arityOf, effectiveCatalog } from "./catalog.js";
 
 export const MAX_LAYERS = 32; // limite do ZMK
 
+// Mensagem de erro de aridade de um binding do catálogo (null = ok ou behavior opaco).
+function arityError(b) {
+  const entry = baseBehavior(b.ref);
+  if (!entry) return null; // custom/desconhecido → opaco
+  const { min, max } = arityOf(entry);
+  const n = b.params.length;
+  if (n >= min && n <= max) return null;
+  return `&${b.ref} recebeu ${n} parâmetro(s), esperado ${min === max ? `${min}` : `${min}–${max}`}.`;
+}
+
 export function validateKeymap(model, keyCount) {
   const errors = [];
   const custom = new Set((model.customBehaviors || []).map((c) => c.ref));
@@ -26,20 +36,28 @@ export function validateKeymap(model, keyCount) {
     }
 
     layer.bindings.forEach((b, pos) => {
-      const entry = baseBehavior(b.ref);
-      if (!entry) return; // custom/desconhecido → opaco
-      const { min, max } = arityOf(entry);
-      const n = b.params.length;
-      if (n < min || n > max) {
-        const exp = min === max ? `${min}` : `${min}–${max}`;
-        errors.push({
-          layer: label,
-          kind: "arity",
-          pos,
-          message: `Layer "${label}", posição ${pos}: &${b.ref} recebeu ${n} parâmetro(s), esperado ${exp}.`,
-        });
-      }
+      const bad = arityError(b);
+      if (bad) errors.push({ layer: label, kind: "arity", pos, message: `Layer "${label}", posição ${pos}: ${bad}` });
     });
+  }
+
+  // Combos. Tokens não numéricos (#define) são opacos: não dá pra conferir daqui.
+  const isNum = (t) => /^\d+$/.test(t);
+  const seen = new Set();
+  for (const c of model.combos || []) {
+    const err = (message) => errors.push({ kind: "combo", combo: c.name, message: `Combo "${c.name}": ${message}` });
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(c.name)) err("nome inválido (use letras, números e _, começando por letra ou _).");
+    if (seen.has(c.name)) err("já existe outro combo com este nome.");
+    seen.add(c.name);
+    if (c.positions.length < 2) err("escolha pelo menos 2 teclas.");
+    if (new Set(c.positions).size !== c.positions.length) err("a mesma tecla aparece duas vezes.");
+    const off = c.positions.find((p) => isNum(p) && Number(p) >= keyCount);
+    if (off != null) err(`a posição ${off} não existe neste teclado (0 a ${keyCount - 1}).`);
+    if (!c.binding) err("falta a função (binding).");
+    else if (arityError(c.binding)) err(arityError(c.binding));
+    if (c.timeoutMs != null && !(Number.isInteger(c.timeoutMs) && c.timeoutMs > 0)) err("o tempo (timeout-ms) deve ser um inteiro maior que 0.");
+    const noLayer = (c.layers || []).find((l) => isNum(l) && Number(l) >= model.layers.length);
+    if (noLayer != null) err(`a layer ${noLayer} não existe.`);
   }
 
   return { valid: errors.length === 0, errors };
