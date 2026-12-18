@@ -104,3 +104,26 @@ export function layerKeyPos(layers, catalog, target) {
   if (pos < 0) pos = base.findIndex((b) => entryOf(b)?.custom && b.params.length >= 2 && String(b.params[0]) === t);
   return pos < 0 ? null : pos;
 }
+
+// Acertos e erros por tecla física, a partir do histórico por caractere do treino: soma os
+// caracteres que moram na mesma posição (com e sem Shift). Chave "layer:pos" → { h, m }.
+export function heatByPos(stats, map) {
+  const out = new Map();
+  for (const [ch, s] of Object.entries(stats || {})) {
+    const loc = locate(map, ch);
+    if (!loc) continue; // caractere que este keymap (ou layout) não alcança
+    const key = `${loc.layer}:${loc.pos}`;
+    const cur = out.get(key) || { h: 0, m: 0 };
+    out.set(key, { h: cur.h + (Number(s.h) || 0), m: cur.m + (Number(s.m) || 0) });
+  }
+  return out;
+}
+
+// Faixa de cor pela taxa de erro: 0 (sem erro) a 4 (mais de 20%). null = menos de 5
+// tentativas, pouco pra dizer qualquer coisa.
+export function heatLevel(cell) {
+  const n = cell ? cell.h + cell.m : 0;
+  if (n < 5) return null;
+  const rate = cell.m / n;
+  return rate === 0 ? 0 : rate <= 0.05 ? 1 : rate <= 0.1 ? 2 : rate <= 0.2 ? 3 : 4;
+}
